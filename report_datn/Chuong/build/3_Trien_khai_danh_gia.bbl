@@ -1,0 +1,200 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.3 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated as
+% required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+\datalist[entry]{none/global//global/global/global}
+  \entry{k3sdocs}{online}{}{}
+    \name{author}{1}{}{%
+      {{hash=R}{%
+         family={{Rancher}},
+         familyi={R\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{R1}
+    \strng{fullhash}{R1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{title}{K3s Documentation}
+    \verb{url}
+    \verb https://docs.k3s.io/
+    \endverb
+    \field{year}{2024}
+  \endentry
+
+  \entry{cloudflaredocs}{online}{}{}
+    \name{author}{1}{}{%
+      {{hash=C}{%
+         family={{Cloudflare}},
+         familyi={C\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{C2}
+    \strng{fullhash}{C2}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{title}{Cloudflare Documentation}
+    \verb{url}
+    \verb https://developers.cloudflare.com/
+    \endverb
+    \field{year}{2026}
+  \endentry
+
+  \entry{verceldocs}{online}{}{}
+    \name{author}{1}{}{%
+      {{hash=V}{%
+         family={{Vercel}},
+         familyi={V\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{V1}
+    \strng{fullhash}{V1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{title}{Vercel Documentation}
+    \verb{url}
+    \verb https://vercel.com/docs
+    \endverb
+    \field{year}{2026}
+  \endentry
+
+  \entry{dockerdocs}{online}{}{}
+    \name{author}{1}{}{%
+      {{hash=D}{%
+         family={{Docker}},
+         familyi={D\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{D1}
+    \strng{fullhash}{D1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{title}{Docker Documentation}
+    \verb{url}
+    \verb https://docs.docker.com/
+    \endverb
+    \field{year}{2024}
+  \endentry
+
+  \entry{helmdocs}{online}{}{}
+    \name{author}{1}{}{%
+      {{hash=C}{%
+         family={{Cloud Native Computing Foundation}},
+         familyi={C\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{C1}
+    \strng{fullhash}{C1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{title}{Helm Documentation}
+    \verb{url}
+    \verb https://helm.sh/docs/
+    \endverb
+    \field{year}{2024}
+  \endentry
+
+  \entry{githubactionsdocs}{online}{}{}
+    \name{author}{1}{}{%
+      {{hash=G}{%
+         family={{GitHub}},
+         familyi={G\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{G1}
+    \strng{fullhash}{G1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{title}{GitHub Actions Documentation}
+    \verb{url}
+    \verb https://docs.github.com/en/actions
+    \endverb
+    \field{year}{2026}
+  \endentry
+
+  \entry{argocddocs}{online}{}{}
+    \name{author}{1}{}{%
+      {{hash=C}{%
+         family={{Cloud Native Computing Foundation}},
+         familyi={C\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{C1}
+    \strng{fullhash}{C1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{title}{Argo {CD} Documentation}
+    \verb{url}
+    \verb https://argo-cd.readthedocs.io/
+    \endverb
+    \field{year}{2024}
+  \endentry
+
+  \entry{neondocs}{online}{}{}
+    \name{author}{1}{}{%
+      {{hash=N}{%
+         family={{Neon}},
+         familyi={N\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{N1}
+    \strng{fullhash}{N1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{title}{Neon Documentation}
+    \verb{url}
+    \verb https://neon.com/docs
+    \endverb
+    \field{year}{2026}
+  \endentry
+
+  \entry{aivendocs}{online}{}{}
+    \name{author}{1}{}{%
+      {{hash=A}{%
+         family={{Aiven}},
+         familyi={A\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{A1}
+    \strng{fullhash}{A1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{title}{Aiven Documentation}
+    \verb{url}
+    \verb https://aiven.io/docs
+    \endverb
+    \field{year}{2026}
+  \endentry
+
+  \entry{k6docs}{online}{}{}
+    \name{author}{1}{}{%
+      {{hash=G}{%
+         family={{Grafana Labs}},
+         familyi={G\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{G2}
+    \strng{fullhash}{G2}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{title}{Grafana k6 Documentation}
+    \verb{url}
+    \verb https://grafana.com/docs/k6/
+    \endverb
+    \field{year}{2024}
+  \endentry
+\enddatalist
+\endinput

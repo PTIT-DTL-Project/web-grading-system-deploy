@@ -144,6 +144,7 @@
 \contentsline {section}{\numberline {B.2}Giao diện web}{107}{section.1.B.2}%
 \contentsline {section}{\numberline {B.3}Hạ tầng chạy trên cụm}{107}{section.1.B.3}%
 \contentsline {section}{\numberline {B.4}Công cụ cài ngoài kho mã nguồn}{108}{section.1.B.4}%
+\contentsline {chapter}{\numberline {C}Đóng góp của các thành viên}{109}{appendix.1.C}%
 \ttl@change@i {\@ne }{chapter}{0.0cm}{\bfseries \vspace {0.3cm}}{{\bfseries {\scshape } \thecontentslabel .\ }}{}{\titlerule *[0.3pc]{.}\contentspage }\relax 
 \ttl@change@v {chapter}{}{}{}\relax 
 \contentsfinish 

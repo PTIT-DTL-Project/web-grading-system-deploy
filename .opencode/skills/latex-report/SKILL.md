@@ -614,6 +614,21 @@ and briefly describe the fields needed to use them. Avoid reproducing long
 implementation flows, executor internals, deployment settings, or operational
 configuration unless explicitly requested.
 
+## Member contribution appendix (Phụ lục C)
+
+One appendix, `Chuong/Phu_luc_C.tex`, registered with `\subfile{Chuong/Phu_luc_C}` after
+`Phu_luc_B` in `BTL.tex`. It holds one three-column table - student ID, full name,
+contribution - with names and IDs copied from `Bia.tex`; never invent a member or ID.
+One short intro sentence states the split principle, then the table carries the content.
+
+Each member owns a whole feature group, not a layer, so one compact cell per member is
+enough: name the group, then "phân tích, thiết kế, lập trình giao diện và máy chủ, vẽ biểu
+đồ, viết các mục báo cáo tương ứng", plus any extra duty such as deployment. The user
+rejected long itemized cells - do not list endpoints, services, diagram types, or chapter
+numbers. Current split: platform and grading plus deployment (Vũ Công Tuấn Dương), AI
+assistant (Hoàng Văn Khuyến); verify against `git log --author=... --name-only` before
+rewording so the listed work stays traceable.
+
 ## One hyphen in prose; `--` only where syntax requires (mandatory)
 
 Normal text, table cells, captions, and list items use exactly one

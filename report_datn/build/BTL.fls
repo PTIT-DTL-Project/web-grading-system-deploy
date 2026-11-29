@@ -893,6 +893,12 @@ INPUT Chuong/Phu_luc_B.tex
 INPUT ./Chuong/Phu_luc_B.tex
 INPUT ./Chuong/Phu_luc_B.tex
 INPUT Chuong/Phu_luc_B.tex
+INPUT ./Chuong/Phu_luc_C.tex
+INPUT ./Chuong/Phu_luc_C.tex
+INPUT Chuong/Phu_luc_C.tex
+INPUT ./Chuong/Phu_luc_C.tex
+INPUT ./Chuong/Phu_luc_C.tex
+INPUT Chuong/Phu_luc_C.tex
 INPUT build/BTL.aux
 INPUT build/BTL.out
 INPUT build/BTL.out

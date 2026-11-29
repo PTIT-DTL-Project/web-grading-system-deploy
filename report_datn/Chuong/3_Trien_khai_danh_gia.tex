@@ -580,7 +580,6 @@ Việc tách mỗi dịch vụ thành một Deployment riêng, một cơ sở d�
 
 Mô hình GitOps tạo ra một chuỗi truy vết đầy đủ từ commit mã nguồn đến image và commit cấu hình. Mọi thay đổi trạng thái mong muốn của cụm đều nằm trong Git, nên có thể xem lại lịch sử, so sánh hai phiên bản và quay lại phiên bản trước bằng một commit. Cơ chế selfHeal và prune giảm các sai lệch do thao tác thủ công, còn việc tách workflow build khỏi workflow phát hành giúp chỉ những commit đã vượt qua kiểm thử mới được tạo image phát hành.
 
-Luồng chấm bài bất đồng bộ giúp thao tác nộp bài không phải chờ kết quả chấm. Thiết kế các cơ chế theo dõi và phục hồi trạng thái được trình bày tại \hyperref[sec:grading-saga]{tiểu mục Nhất quán dữ liệu trong quy trình chấm bài với Grading Saga} ở Chương~2.
 
 Việc dùng các dịch vụ quản lý cho PostgreSQL và Kafka giảm công sức vận hành tầng dữ liệu, đồng thời cho phép tập trung vào phần tính toán và nghiệp vụ. Cách đóng gói image nhiều tầng, truyền cấu hình qua biến môi trường và dùng Helm values giúp cùng một image có thể chạy ở nhiều môi trường mà không phải sửa mã nguồn.
 
