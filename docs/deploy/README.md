@@ -26,6 +26,7 @@
 | 8 | [08-van-hanh-va-xu-ly-su-co.md](08-van-hanh-va-xu-ly-su-co.md) | Cài lần đầu, deploy phiên bản mới, rollback, đổi log level, scale, chẩn đoán lỗi — lệnh nào, kiểm tra gì? |
 | 9 | [09-thuyet-trinh-va-hoi-dap.md](09-thuyet-trinh-va-hoi-dap.md) | Dàn ý thuyết trình 10 phút, số liệu nên trích, 25 câu hỏi – đáp án, các lỗi hay bị hỏi vặn. |
 | 10 | [../design/backend-concepts-va-system-design.md](../design/backend-concepts-va-system-design.md) | Kiến thức nền tảng phản biện: sync/async, polling vs push, layer của một request, reverse/forward proxy, idempotency, khó khăn microservices, circuit breaker, orchestration, HA/scalability, public/private subnet, object/block/file storage — mỗi mục gắn với ví dụ thật trong đồ án. |
+| 11 | [../kafka/README.md](../kafka/README.md) | Kết nối Aiven Kafka: SASL/SCRAM chạy thế nào, vì sao cần TLS + truststore, chuỗi JAAS, lỗi thường gặp, xoay vòng credential? |
 
 ---
 

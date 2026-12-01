@@ -6,7 +6,8 @@
 > **Decisions:** SASL **SCRAM-SHA-256** (option 2) over SSL · single generalized
 > topic `wgs-events` with `action` envelope · DinD sidecar per executor pod ·
 > Kafbat Kafka UI exposed publicly via Cloudflare Zero Trust
-> **Related:** system-design-v1.0.md §5 (topics) · execute-plan-v1.0.md §7
+> **Related:** system-design-v1.0.md §5 (topics) · execute-plan-v1.0.md §7 ·
+> [kafka/README.md](../kafka/README.md) (cơ chế SASL/SCRAM, TLS, chẩn đoán lỗi)
 
 ---
 

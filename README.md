@@ -111,6 +111,7 @@ kubectl apply -f generated/
 - **[config-services/README.md](./config-services/README.md)** - Config repository documentation
 - **[deploy/argocd-apps/README.md](./deploy/argocd-apps/README.md)** - ArgoCD setup guide
 - **[docs/deploy/README.md](./docs/deploy/README.md)** - Bộ tài liệu triển khai k3s chi tiết (kiến trúc, từng file, từng tham số, runbook, Q&A thuyết trình)
+- **[docs/kafka/README.md](./docs/kafka/README.md)** - Kết nối Aiven Kafka: SASL/SCRAM hoạt động thế nào, TLS truststore, chuỗi JAAS, lỗi thường gặp và cách kiểm tra
 
 ## 🎮 Lifecycle Management Scripts
 

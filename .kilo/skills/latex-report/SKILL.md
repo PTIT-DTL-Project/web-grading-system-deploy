@@ -125,6 +125,42 @@ at 1.23:1 is larger upright). Delete `pdflscape`/`capt-of` imports once no
 landscape page remains. Always render the affected pages and check the
 caption falls inside the text block.
 
+Diagrams edited in Excalidraw have two artifacts: the `.excalidraw` source in
+`docs/figures/` and its PNG export in `Hinhve/`; update both together. A file
+converted from a Mermaid render can hold two or more overlapping copies of the same
+diagram (duplicate labels, negative coordinates) plus nodes from another figure.
+Before editing, count elements and check the bounding box; when a label appears
+twice, rebuild one clean layout instead of nudging duplicates. Prefer a grid of
+aligned cards with one arrow per data flow and Vietnamese labels, and export at
+about 300 ppi so `width=\textwidth` stays sharp. Size the canvas for the printed width:
+a 2800-unit-wide diagram prints its 14 px labels near 3 pt, so keep the canvas around
+1400–1600 units and check legibility by computing label size, not by zooming the PNG.
+An arrow into an external dependency (database, broker, LLM) must start at the
+concrete service card that uses it — Kafka UI → Kafka, not namespace frame → Kafka;
+when several services share one external, list the services in a single column beside
+it so every edge stays a short horizontal line, and label the shared card with the
+per-service names (database schema, publish/consume).
+Verify geometry with a script (text bounding boxes overlapping, arrows crossing cards
+and arrows crossing their own labels) instead of reading the exported image back; a label
+placed on the arrow line always ends up half-covered, so offset it perpendicular to the
+segment and re-run the check.
+
+Flow figures for one service name the real classes: entry consumer, handler, orchestrator,
+one card per saga step listing the collaborators it calls, the tracker that persists the
+steps, and the classes that store or reset the result. Phase labels alone ("fetch config") do not say who does it, and a step that calls
+another service shows the call itself: the target service card sits at that step's right
+edge with the method and path in its body (`POST /api/v1/internal/results`), so the reader
+sees what leaves the service, not just "ghi kết quả". The step that starts the
+student's environment is never one "boot" box: draw the chain the reader cannot guess —
+unzipped submission (compose + Dockerfile) → port claimed from the pool → compose file
+patched (published port, resource limits) → ComposeContainer booted on the DinD sidecar
+building the student's Dockerfile — ending with the app and DB ports it produced.
+Render the DinD daemon as a dashed host frame titled with its address
+(`DOCKER_HOST=tcp://localhost:2375`) and place the booted student containers
+*inside* that frame, so the reader sees the servers come up from the daemon
+rather than appearing from nowhere; steps that talk to those containers
+(HTTP steps → app port, DB steps → DB port) point into the same frame.
+
 Screenshots of the running system go in an own section, one figure per
 screen, with a caption naming that screen (`Hinh 3.11: Trang đăng nhập
 Keycloak của hệ thống.`). Name the asset after the screen, not after the

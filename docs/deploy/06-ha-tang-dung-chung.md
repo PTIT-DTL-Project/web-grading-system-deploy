@@ -150,6 +150,10 @@ metadata). Đây là lý do phần "Hướng phát triển" của báo cáo có 
 
 ## 4. Kafka (Aiven) + Kafka UI
 
+> Cơ chế **SASL/SCRAM**, TLS truststore, chuỗi JAAS và cách chẩn đoán lỗi
+> kết nối: xem [docs/kafka/README.md](../kafka/README.md). Mục dưới đây chỉ nêu
+> cấu hình đang chạy trong cụm.
+
 ### 4.1 Kafka managed
 
 | Thông số | Giá trị | Ghi chú |
