@@ -55,12 +55,12 @@ Tiền điều kiện & Người dùng đã được cấp tài khoản trên h�
 Hậu điều kiện & Người dùng có phiên làm việc hợp lệ; các chức năng tiếp theo được phân quyền theo vai trò. \\ \hline
 Kịch bản chính &
 \begin{enumerate}[leftmargin=*, nosep]
-    \item Người dùng truy cập hệ thống và chọn chức năng đăng nhập
-    \item Hệ thống hiển thị trang đăng nhập.
-    \item Người dùng nhập tên đăng nhập và mật khẩu và nhấn đăng nhập
-    \item Nếu tài khoản còn yêu cầu đổi mật khẩu bắt buộc (tài khoản cấp mới bằng mật khẩu tạm), hệ thống yêu cầu người dùng đổi mật khẩu trước khi tiếp tục.
-    \item Người dùng nhập mật khẩu mới và xác nhận mật khẩu mới và nhấn vào nút xác nhận
-    \item Hệ thống xác nhận đăng nhập thành công và thiết lập phiên làm việc cho người dùng, mở giao diện tương ứng với vai trò của người dùng (quản trị viên, giảng viên hoặc sinh viên).
+    \item Người dùng truy cập hệ thống.
+    \item Hệ thống chuyển người dùng sang trang đăng nhập.
+    \item Người dùng nhập tên đăng nhập và mật khẩu rồi nhấn nút đăng nhập.
+    \item Hệ thống xác thực thông tin đăng nhập; nếu tài khoản còn yêu cầu đổi mật khẩu bắt buộc (tài khoản cấp mới bằng mật khẩu tạm), hệ thống yêu cầu người dùng đổi mật khẩu trước khi tiếp tục.
+    \item Người dùng nhập mật khẩu mới và nhấn nút xác nhận.
+    \item Hệ thống xác nhận đăng nhập thành công, thiết lập phiên làm việc cho người dùng và mở giao diện tương ứng với vai trò của người dùng (quản trị viên, giảng viên hoặc sinh viên).
 \end{enumerate} \\ \hline
 Kịch bản ngoại lệ &
 \begin{itemize}[leftmargin=*, nosep]
@@ -87,8 +87,8 @@ Kịch bản chính &
 \begin{enumerate}[leftmargin=*, nosep]
     \item Người dùng mở menu tài khoản và chọn chức năng Đổi mật khẩu.
     \item Hệ thống hiển thị hộp thoại gồm ba trường: mật khẩu hiện tại, mật khẩu mới và xác nhận mật khẩu mới.
-    \item Người dùng nhập thông tin; giao diện kiểm tra ngay độ dài tối thiểu và sự trùng khớp giữa mật khẩu mới với phần xác nhận trước khi gửi yêu cầu.
-    \item Hệ thống xác minh mật khẩu hiện tại, sau đó đặt mật khẩu mới cho tài khoản và thông báo đổi mật khẩu thành công và đóng hộp thoại.
+    \item Người dùng nhập mật khẩu hiện tại, mật khẩu mới và xác nhận mật khẩu mới.
+    \item Hệ thống kiểm tra ngay độ dài tối thiểu và sự trùng khớp giữa mật khẩu mới với phần xác nhận trước khi gửi yêu cầu, xác minh mật khẩu hiện tại, đặt mật khẩu mới cho tài khoản, thông báo đổi mật khẩu thành công và đóng hộp thoại.
 \end{enumerate} \\ \hline
 Kịch bản ngoại lệ &
 \begin{itemize}[leftmargin=*, nosep]
@@ -115,9 +115,9 @@ Tiền điều kiện & Quản trị viên đã đăng nhập bằng tài khoả
 Hậu điều kiện & Các tài khoản mới sẵn sàng đăng nhập bằng mật khẩu tạm; người dùng bắt buộc đổi mật khẩu ở lần đăng nhập đầu tiên. \\ \hline
 Kịch bản chính &
 \begin{enumerate}[leftmargin=*, nosep]
-    \item Tại giao diện trang chủ dành cho quản trị viên, quản trị viên chọn chức năng nhập tài khoản
-    \item Hệ thống hiển thị giao diện nhập danh sách tài khoản gồm nút nhập tài khoản
-    \item Quản trị viên nhấn nút nhập tài khoản và chọn tệp CSV gồm các cột: tên đăng nhập, họ tên, email và vai trò (giảng viên hoặc sinh viên) và nhấn nút gửi
+    \item Tại giao diện trang chủ dành cho quản trị viên, quản trị viên chọn chức năng nhập tài khoản.
+    \item Hệ thống hiển thị giao diện nhập danh sách tài khoản gồm nút nhập tài khoản.
+    \item Quản trị viên nhấn nút nhập tài khoản, chọn tệp CSV gồm các cột: tên đăng nhập, họ tên, email và vai trò (giảng viên hoặc sinh viên), rồi nhấn nút gửi.
     \item Hệ thống trả về kết quả nhập tài khoản gồm số tài khoản đã tạo theo từng vai trò, số dòng bị bỏ qua và danh sách dòng lỗi kèm lý do.
 \end{enumerate} \\ \hline
 Kịch bản ngoại lệ &
@@ -179,19 +179,19 @@ Kịch bản chính (tiếp) &
 \begin{enumerate}[leftmargin=*, nosep, start=9]
     \item Giảng viên nhấn vào thẻ Sinh viên trong giao diện quản lý lớp chi tiết.
     \item Hệ thống hiển thị thẻ danh sách sinh viên gồm nút nhập CSV, liên kết tải tệp mẫu và bảng danh sách sinh viên hiện có.
-    \item Giảng viên nhấn nút nhập danh sách sinh viên và chọn tệp CSV tương ứng.
+    \item Giảng viên nhấn nút nhập CSV và chọn tệp CSV tương ứng.
     \item Hệ thống báo số sinh viên được thêm và số dòng bị bỏ qua.
-    \item Giảng viên nhấn vào phần thành phần điểm trên giao diện quản lý chi tiết lớp học
-    \item Hệ thống hiển thị giao diện thành phần điểm của lớp với danh sách các thành phần điểm và nút thêm thành phần điểm
-    \item Giảng viên nhấn nút thêm thành phần điểm của lớp
-    \item Hệ thống hiển thị hộp thoại thêm thành phần điểm, với danh sách các loại điểm thành phần để chọn và trọng số để giảng viên nhập
-    \item Giảng viên cấu hình các thành phần điểm của lớp (chuyên cần, bài tập, thi cuối kỳ) cùng trọng số tương ứng và nhấn tạo
+    \item Giảng viên nhấn vào thẻ Thành phần điểm.
+    \item Hệ thống hiển thị giao diện thành phần điểm của lớp với danh sách các thành phần điểm và nút thêm thành phần điểm.
+    \item Giảng viên nhấn nút thêm thành phần điểm.
+    \item Hệ thống hiển thị hộp thoại thêm thành phần điểm, với danh sách các loại điểm thành phần để chọn và trọng số để giảng viên nhập.
+    \item Giảng viên cấu hình các thành phần điểm của lớp (chuyên cần, bài tập, thi cuối kỳ) cùng trọng số tương ứng và nhấn nút tạo.
     \item Hệ thống kiểm tra các ràng buộc về trọng số và lưu cấu trúc điểm.
-    \item Giảng viên nhấn sang màn bảng điểm để xem bảng điểm của lớp.
-    \item Hệ thống hiển thị màn bảng điểm của cả lớp là một bảng với các cột thông tin sinh viên và điểm thành phần cũng như xếp loại và GPA của sinh viên, kèm thêm thao tác nhập điểm thủ công cho từng sinh viên
-    \item Giảng viên nhấn vào nút nhập điểm
-    \item Hệ thống hiển thị giao diện nhập điểm thủ công cho từng sinh viên, gồm các thành phần điểm có thể nhập được
-    \item Giảng viên nhập điểm và nhấn nút lưu
+    \item Giảng viên nhấn sang thẻ Bảng điểm.
+    \item Hệ thống hiển thị bảng điểm của cả lớp là một bảng với các cột thông tin sinh viên và điểm thành phần cũng như xếp loại và GPA của sinh viên, kèm thêm thao tác nhập điểm thủ công cho từng sinh viên.
+    \item Giảng viên nhấn vào nút nhập điểm.
+    \item Hệ thống hiển thị giao diện nhập điểm thủ công cho từng sinh viên, gồm các thành phần điểm có thể nhập được.
+    \item Giảng viên nhập điểm cho từng thành phần và nhấn nút lưu.
     \item Hệ thống thông báo nhập điểm thành công và lấy điểm thành phần bài tập từ kết quả chấm bài nộp và tính điểm tổng kết, điểm chữ, điểm hệ 4.
 \end{enumerate} \\ \hline
 Kịch bản ngoại lệ &
@@ -226,13 +226,12 @@ Tiền điều kiện & Giảng viên đã đăng nhập; lớp được chọn 
 Hậu điều kiện & Bài tập cùng các bước chấm được lưu; bài tập đã công bố xuất hiện trong danh sách bài tập của sinh viên đã ghi danh. \\ \hline
 Kịch bản chính &
 \begin{enumerate}[leftmargin=*, nosep]
-    \item Giảng viên mở danh sách bài tập của lớp cần quản lý.
+    \item Giảng viên mở tab Bài tập trong giao diện chi tiết lớp cần quản lý.
     \item Hệ thống hiển thị danh sách bài tập gồm tên, chủ đề, trạng thái nháp hoặc đã công bố và ngày tạo, kèm bộ lọc theo chủ đề.
     \item Giảng viên nhấn vào nút Thêm bài tập.
     \item Hệ thống hiển thị biểu mẫu gồm tiêu đề, chủ đề, mô tả và cấu hình môi trường chấm (cổng ứng dụng, thời gian khởi động, thời gian thực thi, giới hạn bộ nhớ và CPU).
-    \item Giảng viên nhập thông tin bài tập và nhấn lưu.
+    \item Giảng viên nhập thông tin bài tập và nhấn nút lưu.
     \item Hệ thống lưu bài tập ở trạng thái nháp và chuyển giảng viên sang màn hình câu kiểm tra của bài tập.
-    \item Giảng viên soạn các câu kiểm tra và bước chấm tự động cho bài tập: mỗi câu gồm tên, mô tả, trọng số và các bước như gửi yêu cầu kiểm thử tới ứng dụng của sinh viên, kiểm tra dữ liệu và trích xuất biến để dùng cho các bước sau.
     \end{enumerate} \\ \hline
 \end{tabularx}
 \caption{Kịch bản chức năng Quản lý bài tập.}
@@ -246,14 +245,17 @@ Kịch bản chính &
 Tên mục & Nội dung mô tả \\ \hline
 Kịch bản chính (tiếp) &
 \begin{enumerate}[leftmargin=*, nosep, start=8]
-    \item Giảng viên nhấn vào nút thêm câu kiểm tra
-    \item Hệ thống hiển thị hộp thoại thêm câu kiểm tra với những thông tin như: tên câu kiểm tra, mô tả, trọng số và nút lưu
-    \item Giảng viên nhập thông tin câu kiểm tra, mô tả và nhấn nút lưu
-    \item Hệ thống thông báo lưu thành công
-    \item Tiếp tục tại câu đó, giảng viên tiến hành tạo bước cho câu đó bằng cách nhấn vào nút thêm bước
-    \item Hệ thống hiển thị chi tiết giao diện cấu hình bước chấm để giảng viên có thể cấu hình theo ý của mình và nhấn nút lưu sau khi cấu hình xong.
-    \item Hệ thống kiểm tra tính hợp lệ của các bước chấm và thông báo thành công.
-    \item Sau khi tạo xong các bước chấm, giảng viên nhấn công bố bài tập.
+    \item Giảng viên nhấn vào nút thêm câu kiểm tra.
+    \item Hệ thống hiển thị hộp thoại thêm câu kiểm tra gồm tên câu kiểm tra, mô tả, trọng số và nút lưu.
+    \item Giảng viên nhập thông tin câu kiểm tra và nhấn nút lưu.
+    \item Hệ thống thông báo lưu thành công.
+    \item Giảng viên nhấn vào nút thêm bước tại câu vừa thêm.
+    \item Hệ thống hiển thị giao diện cấu hình bước chấm.
+    \item Giảng viên chọn loại bước (gửi yêu cầu HTTP tới ứng dụng của sinh viên, kiểm tra dữ liệu cơ sở dữ liệu hoặc trích xuất biến dùng cho các bước sau), nhập cấu hình của bước và nhấn nút lưu.
+    \item Hệ thống kiểm tra tính hợp lệ của bước chấm và thông báo thành công.
+    \item Giảng viên lặp lại thao tác thêm bước cho đến khi đủ các bước của câu, và lặp lại thao tác thêm câu cho đến khi đủ các câu của bài tập.
+    \item Hệ thống hiển thị danh sách các câu kiểm tra kèm trọng số; mỗi câu mở rộng được để xem các bước bên trong.
+    \item Giảng viên nhấn nút công bố bài tập.
     \item Hệ thống chuyển bài tập sang trạng thái đã công bố và hiển thị bài tập cho sinh viên đã ghi danh.
 \end{enumerate} \\ \hline
 Kịch bản ngoại lệ &
