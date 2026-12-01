@@ -17,7 +17,7 @@ Hình \ref{fig:usecase-tong-quan} mô tả các ca chức năng tổng quan củ
 
 \begin{figure}[H]
 \centering
-\includegraphics[max width=\textwidth]{Hinhve/Hinh2_6_usecase_tong_quan.png}
+\includegraphics[max width=\textwidth]{Hinhve/Hinh2_6_usecase_tong_quan.jpg}
 \caption{Biểu đồ usecase tổng quan của hệ thống.}
 \label{fig:usecase-tong-quan}
 \end{figure}
@@ -145,6 +145,8 @@ Hình \ref{fig:uc-classes-management} mô tả chi tiết usecase Quản lý l�
 
 \begin{table}[H]
 \centering
+\caption{Kịch bản chức năng Quản lý lớp học.}
+\label{tab:uc-classes-management}
 \begin{tabularx}{\textwidth}{|p{3.2cm}|X|}
 \hline
 Tên mục & Nội dung mô tả \\ \hline
@@ -154,29 +156,29 @@ Tiền điều kiện & Giảng viên đã đăng nhập bằng tài khoản có
 Hậu điều kiện & Lớp học, danh sách sinh viên, cấu trúc điểm và điểm số được lưu trong hệ thống; lớp đã lưu trữ chỉ còn xem và không thể mở lại. \\ \hline
 Kịch bản chính &
 \begin{enumerate}[leftmargin=*, nosep]
-    \item Tại giao diện trang chủ dành cho giảng viên, giảng viên nhấn vào nút Vào lớp của tôi.
+    \item Tại giao diện trang chủ dành cho giảng viên, giảng viên nhấn vào nút Vào lớp học.
     \item Hệ thống hiển thị giao diện quản lý lớp học gồm danh sách lớp của giảng viên kèm trạng thái, có tìm kiếm theo tên lớp, học kỳ và bộ lọc theo trạng thái.
-    \item Giảng viên nhấn vào nút tạo lớp mới.
+    \item Giảng viên nhấn vào nút Tạo lớp học.
     \item Hệ thống hiển thị giao diện tạo lớp mới với các trường thông tin như tên lớp và học kỳ.
     \item Giảng viên nhập thông tin lớp và nhấn nút tạo.
     \item Hệ thống tạo lớp ở trạng thái đang hoạt động.
-    \item Tại dòng có hiển thị thông tin lớp, giảng viên nhấn nút Mở.
-    \item Hệ thống hiển thị giao diện quản lý lớp chi tiết của giảng viên gồm các phần danh sách lớp, nhập danh sách sinh viên, thành phần điểm và bảng điểm của lớp.
+    \item Giảng viên nhấn vào tên lớp trong danh sách.
+    \item Hệ thống hiển thị giao diện quản lý lớp chi tiết gồm bốn thẻ: bài tập, sinh viên, thành phần điểm và bảng điểm.
 \end{enumerate} \\ \hline
 \end{tabularx}
-\caption{Kịch bản chức năng Quản lý lớp học.}
-\label{tab:uc-classes-management}
 \end{table}
 
 \begin{table}[H]
 \centering
+\caption{Kịch bản chức năng Quản lý lớp học (tiếp).}
+\label{tab:uc-classes-management-2}
 \begin{tabularx}{\textwidth}{|p{3.2cm}|X|}
 \hline
 Tên mục & Nội dung mô tả \\ \hline
 Kịch bản chính (tiếp) &
 \begin{enumerate}[leftmargin=*, nosep, start=9]
-    \item Giảng viên nhấn vào phần nhập danh sách sinh viên lớp.
-    \item Hệ thống hiển thị giao diện nhập danh sách sinh viên lớp gồm bảng kết quả nhập và nút nhập danh sách sinh viên.
+    \item Giảng viên nhấn vào thẻ Sinh viên trong giao diện quản lý lớp chi tiết.
+    \item Hệ thống hiển thị thẻ danh sách sinh viên gồm nút nhập CSV, liên kết tải tệp mẫu và bảng danh sách sinh viên hiện có.
     \item Giảng viên nhấn nút nhập danh sách sinh viên và chọn tệp CSV tương ứng.
     \item Hệ thống báo số sinh viên được thêm và số dòng bị bỏ qua.
     \item Giảng viên nhấn vào phần thành phần điểm trên giao diện quản lý chi tiết lớp học
@@ -201,8 +203,6 @@ Kịch bản ngoại lệ &
     \item Một thành phần điểm nhập tay chưa có điểm: điểm tổng kết, điểm chữ và điểm hệ 4 để trống trên bảng điểm. Riêng thành phần điểm bài tập chấm tự động, sinh viên chưa nộp bài nào được tính 0 điểm.
 \end{itemize} \\ \hline
 \end{tabularx}
-\caption{Kịch bản chức năng Quản lý lớp học (tiếp).}
-\label{tab:uc-classes-management-2}
 \end{table}
 
 
@@ -227,14 +227,13 @@ Hậu điều kiện & Bài tập cùng các bước chấm được lưu; bài 
 Kịch bản chính &
 \begin{enumerate}[leftmargin=*, nosep]
     \item Giảng viên mở danh sách bài tập của lớp cần quản lý.
-    \item Hệ thống hiển thị danh sách bài tập kèm bộ lọc theo trạng thái công bố và ô tìm kiếm theo tiêu đề.
-    \item Giảng viên nhấn nút tạo bài tập mới.
-    \item Hệ thống hiển thị biểu mẫu gồm tiêu đề và cấu hình chấm (chiến lược chấm, thời gian chờ và giới hạn tài nguyên khi chấm).
-    \item Giảng viên nhập tiêu đề và cấu hình chấm cho bài tập.
-    \item Hệ thống lưu bài tập ở trạng thái chưa công bố.
-    \item Giảng viên soạn các bước chấm tự động cho bài tập: gửi yêu cầu kiểm thử tới ứng dụng của sinh viên, kiểm tra dữ liệu và trích xuất biến để dùng cho các bước sau; mỗi bộ bước như vậy tương ứng với một câu của bài tập.
-    \item Hệ thống thông báo tạo bài tập thành công
-\end{enumerate} \\ \hline
+    \item Hệ thống hiển thị danh sách bài tập gồm tên, chủ đề, trạng thái nháp hoặc đã công bố và ngày tạo, kèm bộ lọc theo chủ đề.
+    \item Giảng viên nhấn vào nút Thêm bài tập.
+    \item Hệ thống hiển thị biểu mẫu gồm tiêu đề, chủ đề, mô tả và cấu hình môi trường chấm (cổng ứng dụng, thời gian khởi động, thời gian thực thi, giới hạn bộ nhớ và CPU).
+    \item Giảng viên nhập thông tin bài tập và nhấn lưu.
+    \item Hệ thống lưu bài tập ở trạng thái nháp và chuyển giảng viên sang màn hình câu kiểm tra của bài tập.
+    \item Giảng viên soạn các câu kiểm tra và bước chấm tự động cho bài tập: mỗi câu gồm tên, mô tả, trọng số và các bước như gửi yêu cầu kiểm thử tới ứng dụng của sinh viên, kiểm tra dữ liệu và trích xuất biến để dùng cho các bước sau.
+    \end{enumerate} \\ \hline
 \end{tabularx}
 \caption{Kịch bản chức năng Quản lý bài tập.}
 \label{tab:uc-assignment-management}
@@ -246,9 +245,9 @@ Kịch bản chính &
 \hline
 Tên mục & Nội dung mô tả \\ \hline
 Kịch bản chính (tiếp) &
-\begin{enumerate}[leftmargin=*, nosep, start=9]
+\begin{enumerate}[leftmargin=*, nosep, start=8]
     \item Giảng viên nhấn vào nút thêm câu kiểm tra
-    \item Hệ thống hiển thị hộp thoại thêm câu kiểm tra với những thông tin như: tên câu kiểm tra và mô tả, và nút lưu
+    \item Hệ thống hiển thị hộp thoại thêm câu kiểm tra với những thông tin như: tên câu kiểm tra, mô tả, trọng số và nút lưu
     \item Giảng viên nhập thông tin câu kiểm tra, mô tả và nhấn nút lưu
     \item Hệ thống thông báo lưu thành công
     \item Tiếp tục tại câu đó, giảng viên tiến hành tạo bước cho câu đó bằng cách nhấn vào nút thêm bước
@@ -259,7 +258,7 @@ Kịch bản chính (tiếp) &
 \end{enumerate} \\ \hline
 Kịch bản ngoại lệ &
 \begin{itemize}[leftmargin=*, nosep]
-    \item Tiêu đề bài tập trùng trong cùng lớp: hệ thống báo lỗi và không tạo bài tập.
+    \item Tiêu đề bài tập trùng với một bài tập khác của giảng viên: hệ thống báo lỗi và không tạo bài tập.
     \item Lớp không thuộc giảng viên: hệ thống báo không tìm thấy.
     \item Cấu hình chấm thiếu thông tin bắt buộc hoặc bước chấm trùng thứ tự: hệ thống báo lỗi kèm vị trí vi phạm.
     \item Bài tập đã xoá: không còn xuất hiện với cả giảng viên và sinh viên.
@@ -652,7 +651,7 @@ STT & Miền chức năng & Mô tả \\ \hline
 
 Sau khi phân rã, mỗi miền chức năng được thiết kế thành một dịch vụ độc lập với cơ sở dữ liệu riêng. Các mục dưới đây trình bày biểu đồ lớp chi tiết của từng dịch vụ.
 
-Ở mức dịch vụ, kết quả bước chấm được lưu ở hai dạng: GradingStepResult là bản ghi thực thi của dịch vụ thực thi chấm, còn StepResult là bản đã chấm do dịch vụ kết quả chấm lưu; cả hai tương ứng với lớp StepResult trong mô hình toàn hệ thống ở mục 2.1.4.
+Ở mức dịch vụ, kết quả bước chấm được lưu ở hai dạng: GradingStepResult là bản ghi thực thi của dịch vụ thực thi chấm, còn StepResult là bản đã chấm do dịch vụ kết quả chấm lưu; cả hai tương ứng với lớp StepResult trong mô hình toàn hệ thống ở mục~\ref{sec:system-class-diagram}.
 
 \subsubsection{Biểu đồ lớp pha phân tích miền Xác thực và phân quyền}
 

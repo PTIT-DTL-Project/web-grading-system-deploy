@@ -197,11 +197,11 @@ Việc chọn RustFS cũng được cân nhắc với các lựa chọn thay th�
     \item So với Ceph: Ceph là nền tảng lưu trữ phân tán đầy đủ tính năng nhưng nặng về tài nguyên và phức tạp trong vận hành, vượt quá nhu cầu của một cụm k3s một node. RustFS đóng gói thành một file thực thi duy nhất, nhẹ, và vẫn đáp ứng các nhóm API S3 mà hệ thống dùng: quản lý bucket, upload đa phần (multipart), presigned URL và thông báo sự kiện.
 \end{itemize}
 
-Một cơ chế quan trọng được áp dụng là presigned URL: server tạo một đường dẫn truy cập tạm thời (kèm chữ ký) cho phép sinh viên upload/download trực tiếp bài nộp vào object storage mà không cần đi qua server ứng dụng~\cite{awss3docs}. Cơ chế này giúp:
+Một cơ chế quan trọng được áp dụng là presigned URL: server tạo một đường dẫn truy cập tạm thời (kèm chữ ký) cho phép người dùng upload/download trực tiếp bài nộp vào object storage mà không cần đi qua server ứng dụng~\cite{awss3docs}. Cơ chế này giúp:
 \begin{itemize}
     \item Giảm tải cho backend (không phải truyền file qua server).
     \item Tiết kiệm băng thông và tài nguyên của server.
-    \item Tăng tốc độ upload cho sinh viên.
+    \item Tăng tốc độ upload cho người dùng.
 \end{itemize}
 
 \section{Đóng gói và điều phối ứng dụng}
@@ -219,12 +219,28 @@ Docker Compose là công cụ định nghĩa và chạy các ứng dụng đa co
 
 Kubernetes (thường gọi tắt là K8s) là hệ thống điều phối container (container orchestration), tự động hóa việc triển khai, mở rộng và quản lý các container trên một cụm máy chủ~\cite{kubernetesdocs}. k3s là phiên bản Kubernetes nhẹ, được tối ưu cho môi trường edge và các cụm nhỏ~\cite{k3sdocs} - phù hợp với hạ tầng hiện tại của hệ thống.
 
-Trong kiến trúc vi dịch vụ, mỗi dịch vụ được đóng gói thành một Docker image và được Kubernetes điều phối, giúp tự động khởi động lại (restart) khi có sự cố, cân bằng tải và mở rộng số lượng bản sao theo nhu cầu.
+Trong kiến trúc vi dịch vụ, mỗi dịch vụ được đóng gói thành một Docker image và được Kubernetes điều phối, giúp tự động khởi động lại khi có sự cố, cân bằng tải và mở rộng số lượng bản sao theo nhu cầu.
+
+Người dùng khai báo trạng thái mong muốn của hệ thống bằng các tệp YAML (manifest), trong đó mô tả các đối tượng (object) tiêu chuẩn; Kubernetes liên tục đối chiếu trạng thái thực tế của cụm với trạng thái đã khai báo và tự điều chỉnh lại. Các đối tượng được sử dụng trong đồ án gồm:
+
+\begin{itemize}
+    \item Pod: đơn vị triển khai nhỏ nhất của Kubernetes, gồm một hoặc nhiều container chia sẻ cùng địa chỉ mạng, không gian cổng và vòng đời; các container trong cùng một Pod gọi nhau qua localhost. Một Pod bị lỗi hoặc bị xoá sẽ được tạo lại theo mô tả, chứ không được sửa chữa tại chỗ.
+    \item ReplicaSet: đối tượng bảo đảm luôn có đúng số lượng bản sao Pod được chỉ định đang chạy; khi một Pod chết, ReplicaSet tự tạo Pod thay thế.
+    \item Deployment: đối tượng quản lý nhóm Pod ở tầng cao hơn, khai báo số bản sao, image, biến môi trường và tài nguyên của mỗi Pod, đồng thời điều khiển ReplicaSet để đạt trạng thái đó. Khi image thay đổi, Deployment cập nhật dần từng Pod (rolling update) để dịch vụ không gián đoạn, và cho phép quay lại phiên bản trước khi bản mới gặp lỗi.
+    \item Service: địa chỉ truy cập ổn định cho một nhóm Pod liên tục thay đổi, đồng thời phân tải yêu cầu giữa các Pod đang sẵn sàng. Kiểu ClusterIP chỉ cho phép truy cập trong cụm; kiểu NodePort mở thêm một cổng trên node. Service chọn Pod đích thông qua nhãn (label) gắn trên Pod.
+    \item Ingress: tập quy tắc định tuyến HTTP(S) từ bên ngoài vào các Service theo tên miền và đường dẫn; Ingress controller (ở hệ thống là Traefik) là thành phần thực thi các quy tắc đó. Nhờ có Ingress, một cụm chỉ cần một điểm vào duy nhất thay vì mở cổng cho từng dịch vụ.
+    \item Namespace: phân vùng logic bên trong cụm, dùng để nhóm tài nguyên theo môi trường hoặc nhóm chức năng, giúp giới hạn phạm vi tìm kiếm, phân quyền và xoá dọn.
+    \item Secret và ConfigMap: hai loại đối tượng lưu cấu hình ngoài image. Secret chứa dữ liệu nhạy cảm (mật khẩu, khóa API), ConfigMap chứa cấu hình thông thường; Pod nhận giá trị qua biến môi trường hoặc tệp gắn vào (volume mount). Cách này cho phép dùng chung một image cho nhiều môi trường mà không cần build lại.
+    \item PersistentVolume (PV) và PersistentVolumeClaim (PVC): cơ chế lưu trữ bền của cụm. PVC là yêu cầu dung lượng do người dùng khai báo, Kubernetes gán cho một volume phù hợp; dữ liệu trên volume tồn tại độc lập với vòng đời của Pod nên không mất khi Pod được tạo lại.
+    \item Sidecar: container phụ chạy cùng container chính trong cùng một Pod để bổ sung năng lực cho Pod, ví dụ Docker daemon chạy bên cạnh ứng dụng để phục vụ việc dựng môi trường chấm bài.
+\end{itemize}
+
+Các đối tượng trên có quan hệ phân cấp rõ ràng: Deployment điều khiển ReplicaSet, ReplicaSet duy trì số lượng Pod, còn Service và Ingress dẫn truy cập tới các Pod đó. Đây chính là nền tảng cho cách đóng gói bằng Helm và đồng bộ tự động bằng ArgoCD được trình bày ở mục~\ref{section:1.7.3}.
 
 \subsection{Helm và ArgoCD}
 \label{section:1.7.3}
 
-Helm là công cụ quản lý gói (package manager) cho Kubernetes, cho phép đóng gói cấu hình deployment của một dịch vụ thành một chart (bao gồm template Kubernetes và các giá trị cấu hình). Việc sử dụng Helm giúp quản lý phiên bản và tái sử dụng cấu hình cho nhiều môi trường (local, staging, production)~\cite{helmdocs}.
+Helm là công cụ quản lý gói cho Kubernetes, cho phép đóng gói cấu hình deployment của một dịch vụ thành một chart (bao gồm template Kubernetes và các giá trị cấu hình). Việc sử dụng Helm giúp quản lý phiên bản và tái sử dụng cấu hình cho nhiều môi trường (local, staging, production)~\cite{helmdocs}.
 
 ArgoCD là công cụ triển khai theo mô hình GitOps: toàn bộ cấu hình hệ thống được lưu trữ trong Git, và ArgoCD tự động đồng bộ hóa trạng thái của cụm với Git. Khi cấu hình thay đổi, ArgoCD phát hiện và áp dụng thay đổi một cách liên tục, đồng thời tự động phát hiện và sửa lỗi nếu cụm bị lệch khỏi cấu hình (self-healing)~\cite{argocddocs}. Quy trình này giúp việc triển khai trở nên minh bạch, có thể kiểm soát và dễ dàng rollback. Cả Helm và ArgoCD đều là các giải pháp mã nguồn mở, giúp hệ thống có công cụ versioning và GitOps mà không phát sinh chi phí giấy phép.
 
@@ -282,7 +298,7 @@ Hình \ref{fig:auth-flow} vẽ lại luồng xác thực JWT qua API Gateway.
 \subsection{Xác thực trên trình duyệt - Authorization Code Flow và PKCE}
 \label{section:1.8.4}
 
-Luồng ở mục 1.8.3 mô tả mô hình xác thực dùng JWT qua gateway. Phần này trình bày cách triển khai luồng đó trên client trình duyệt - nơi có những ràng buộc bảo mật đặc thù.
+Luồng ở mục~\ref{section:1.8.3} mô tả mô hình xác thực dùng JWT qua gateway. Phần này trình bày cách triển khai luồng đó trên client trình duyệt - nơi có những ràng buộc bảo mật đặc thù.
 
 Vì ứng dụng frontend là một SPA (Single Page Application) chạy 100\% trên trình duyệt, nó là một client công cộng (public client) - không thể lưu trữ một bí mật (client secret) an toàn trong code JavaScript, vì bất kỳ bí mật nào cũng có thể bị đọc được. Do đó, hệ thống không dùng password grant (yêu cầu client giữ mật khẩu người dùng) mà dùng Authorization Code Grant kết hợp với PKCE (Proof Key for Code Exchange, chuẩn hóa trong RFC 7636 và bắt buộc đối với client công cộng theo RFC 8252)~\cite{rfc7636,rfc8252}.
 

@@ -1,9 +1,9 @@
 \documentclass[../BTL.tex]{subfiles}
 \begin{document}
-\chapter{Tham khảo cấu hình bài kiểm thử}
+\chapter{Tham khảo cấu hình bài kiểm thử và tệp nhập liệu}
 \label{phu-luc:chapter}
 
-Phụ lục này tóm tắt các loại bước kiểm thử, assertion và cách khai báo biến trích xuất; mỗi loại có ví dụ ngắn để tra cứu khi tạo câu.
+Phụ lục này tóm tắt các loại bước kiểm thử, assertion và cách khai báo biến trích xuất; đồng thời mô tả cấu trúc hai loại tệp CSV dùng để nhập dữ liệu hàng loạt vào hệ thống. Mỗi phần có ví dụ ngắn để tra cứu khi sử dụng.
 
 \section{Cấu trúc câu và bước chấm}
 
@@ -120,6 +120,62 @@ Loại bước & Cấu hình chính \\ \hline
     {"kind": "PRIMARY_KEY", "table_name": "books", "column": "id"}
   ]
 }
+\end{lstlisting}
+
+\section{Quy tắc chung của tệp CSV nhập liệu}
+
+Cả hai loại tệp CSV nhập liệu dùng chung một bộ quy tắc xử lý: mã hóa UTF-8, phân tách cột bằng dấu phẩy, bỏ qua dòng trống và không hỗ trợ bao quanh giá trị bằng ngoặc kép (nên tránh dùng dấu phẩy ngay trong giá trị). Dòng tiêu đề là tùy chọn: nếu dòng đầu tiên có cột đầu trùng tên cột chuẩn thì hệ thống tự bỏ qua dòng đó. Giá trị mỗi ô được cắt khoảng trắng hai đầu trước khi dùng.
+
+\section{Tệp nhập danh sách sinh viên vào lớp}
+
+Giảng viên tải tệp này lên khi nạp danh sách sinh viên của một lớp học. Mỗi dòng hợp lệ tạo một bản ghi sinh viên trong danh sách lớp; kết quả trả về gồm số dòng được nạp và số dòng bị bỏ qua.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|p{2.9cm}|p{1.6cm}|X|}
+\hline
+Cột & Bắt buộc & Ý nghĩa \\ \hline
+\textnormal{studentCode} & Có & Mã sinh viên, ví dụ \textnormal{B22DCCN002}; cột trống thì dòng bị bỏ qua; mã đã có trong cùng lớp thì dòng bị bỏ qua để tránh nạp trùng. \\ \hline
+\textnormal{studentName} & Có & Họ và tên sinh viên hiển thị trong danh sách lớp. \\ \hline
+\textnormal{email} & Không & Email của sinh viên; dùng để liên kết tài khoản hệ thống khi sinh viên lần đầu truy cập lớp (khớp theo email). Dòng thiếu cột này vẫn hợp lệ. \\ \hline
+Cột thứ tư trở đi & Không & Bị bỏ qua; không dùng để gán tài khoản. \\ \hline
+\end{tabularx}
+\caption{Các cột của tệp nhập danh sách sinh viên.}
+\label{tab:csv-students-import}
+\end{table}
+
+\begin{lstlisting}[caption={Ví dụ tệp nhập danh sách sinh viên},label={lst:csv-students}]
+studentCode,studentName,email
+B22DCCN002,Nguyen Van An,b22dccn002@ptit.edu.vn
+B22DCCN003,Tran Thi Binh,b22dccn003@ptit.edu.vn
+\end{lstlisting}
+
+\section{Tệp nhập tài khoản hàng loạt}
+
+Quản trị viên tải tệp này lên khi tạo tài khoản hàng loạt cho giảng viên và sinh viên. Mỗi dòng hợp lệ tạo một tài khoản mới với mật khẩu tạm thời trùng tên đăng nhập; người dùng bị buộc đổi mật khẩu ngay ở lần đăng nhập đầu tiên.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|p{2.3cm}|p{1.6cm}|X|}
+\hline
+Cột & Bắt buộc & Ý nghĩa \\ \hline
+\textnormal{username} & Có & Tên đăng nhập; hệ thống chuyển về chữ thường trước khi lưu; đồng thời là mật khẩu tạm thời ở lần đầu. \\ \hline
+\textnormal{fullName} & Nên có & Họ tên đầy đủ; được tách thành tên và họ cho hồ sơ tài khoản; nếu trống thì dùng tên đăng nhập thay thế. \\ \hline
+\textnormal{email} & Có & Email của tài khoản; trống thì dòng lỗi; email đã tồn tại thì dòng bị bỏ qua. \\ \hline
+\textnormal{role} & Không & \textnormal{STUDENT} hoặc \textnormal{LECTURER} (chấp nhận tiền tố \textnormal{ROLE\_}); để trống thì mặc định là \textnormal{STUDENT}; giá trị khác hai giá trị trên thì dòng lỗi. \\ \hline
+\end{tabularx}
+\caption{Các cột của tệp nhập tài khoản hàng loạt.}
+\label{tab:csv-users-import}
+\end{table}
+
+Một dòng lỗi không làm dừng cả tệp; lỗi của từng dòng được ghi vào báo cáo kết quả. Một tệp có tối đa 2000 dòng và dung lượng 2 MB. Chạy lại cùng một tệp là an toàn: tài khoản đã có mật khẩu bị bỏ qua, còn tài khoản bị tạo dở ở lần chạy trước được bổ sung mật khẩu và vai trò.
+
+\begin{lstlisting}[caption={Ví dụ tệp nhập tài khoản hàng loạt},label={lst:csv-users}]
+username,fullName,email,role
+b22dccn002,Nguyen Van An,b22dccn002@ptit.edu.vn,
+loc.ptit,Tran Ba Loc,loc@ptit.edu.vn,LECTURER
 \end{lstlisting}
 
 \end{document}

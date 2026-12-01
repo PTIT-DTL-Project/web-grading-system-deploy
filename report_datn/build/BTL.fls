@@ -1,7 +1,7 @@
 PWD /home/duongvct/Documents/workspace/PTIT/web-grading-system-deploy/report_datn
 INPUT /usr/share/texmf-dist/web2c/texmf.cnf
 INPUT /var/lib/texmf/web2c/pdftex/pdflatex.fmt
-INPUT BTL.tex
+INPUT /home/duongvct/Documents/workspace/PTIT/web-grading-system-deploy/report_datn/BTL.tex
 OUTPUT build/BTL.log
 INPUT /usr/share/texmf-dist/tex/latex/base/report.cls
 INPUT /usr/share/texmf-dist/tex/latex/base/report.cls
@@ -494,11 +494,11 @@ INPUT Chuong/2_Phan_tich_thiet_ke.tex
 INPUT ./Chuong/2_Phan_tich_thiet_ke.tex
 INPUT ./Chuong/2_Phan_tich_thiet_ke.tex
 INPUT Chuong/2_Phan_tich_thiet_ke.tex
-INPUT ./Hinhve/Hinh2_6_usecase_tong_quan.png
-INPUT ./Hinhve/Hinh2_6_usecase_tong_quan.png
-INPUT Hinhve/Hinh2_6_usecase_tong_quan.png
-INPUT ./Hinhve/Hinh2_6_usecase_tong_quan.png
-INPUT ./Hinhve/Hinh2_6_usecase_tong_quan.png
+INPUT ./Hinhve/Hinh2_6_usecase_tong_quan.jpg
+INPUT ./Hinhve/Hinh2_6_usecase_tong_quan.jpg
+INPUT Hinhve/Hinh2_6_usecase_tong_quan.jpg
+INPUT ./Hinhve/Hinh2_6_usecase_tong_quan.jpg
+INPUT ./Hinhve/Hinh2_6_usecase_tong_quan.jpg
 INPUT ./Hinhve/lecturer-class-management-uc.jpg
 INPUT ./Hinhve/lecturer-class-management-uc.jpg
 INPUT Hinhve/lecturer-class-management-uc.jpg
