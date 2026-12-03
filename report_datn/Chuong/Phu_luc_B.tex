@@ -3,7 +3,7 @@
 \chapter{Phiên bản công nghệ sử dụng}
 \label{phu-luc:versions}
 
-Phụ lục này tổng hợp phiên bản được khai báo trong mã nguồn, tệp khóa phụ thuộc và cấu hình triển khai của hệ thống. Với thư viện được quản lý qua BOM, bảng ghi phiên bản BOM thay vì tự suy ra phiên bản riêng của từng thư viện. Phiên bản container được ghi đúng theo image tag trong cấu hình; tag không chỉ rõ bản vá thì không suy diễn thêm. Với công cụ cài qua trình quản lý gói của hệ điều hành, bảng chỉ ghi phiên bản đang cài trên máy tại thời điểm viết báo cáo.
+Phụ lục này tổng hợp phiên bản được khai báo trong mã nguồn, tệp khóa phụ thuộc và cấu hình triển khai của hệ thống. Với thư viện được quản lý qua BOM, bảng ghi phiên bản BOM thay vì tự suy ra phiên bản riêng của từng thư viện. Phiên bản container được ghi đúng theo image tag trong cấu hình. Với công cụ cài qua trình quản lý gói của hệ điều hành, bảng chỉ ghi phiên bản đang cài trên máy tại thời điểm viết báo cáo.
 
 \section{Ngôn ngữ và công nghệ backend}
 
@@ -13,7 +13,7 @@ Phụ lục này tổng hợp phiên bản được khai báo trong mã nguồn,
 \begin{tabularx}{\textwidth}{|p{4.0cm}|p{2.0cm}|X|}
 \hline
 Công nghệ & Phiên bản & Phạm vi / nguồn khai báo \\ \hline
-Java & 21 & Thuộc tính \textnormal{java.version} trong các tệp \textnormal{pom.xml}; image xây dựng và chạy dùng Eclipse Temurin 21. \\ \hline
+Java & 21 & Thuộc tính \textnormal{java.version} trong các tệp \textnormal{pom.xml}. Image xây dựng và chạy dùng Eclipse Temurin 21. \\ \hline
 Spring Boot & 4.1.0 & Phiên bản parent Maven dùng chung cho sáu dịch vụ backend. \\ \hline
 Spring Cloud & 2025.1.2 & BOM quản lý các thư viện Spring Cloud trong sáu dịch vụ. \\ \hline
 Spring AI & 2.0.2 & BOM của \textnormal{ai-assistant-service}. \\ \hline
@@ -21,7 +21,7 @@ Apache Maven & 3.9.16 & Maven Wrapper trong sáu dịch vụ backend. \\ \hline
 MapStruct & 1.6.3 & Khai báo trong \textnormal{course-service}, \textnormal{executor-service}, \textnormal{result-service} và \textnormal{submission-service}. \\ \hline
 Springdoc OpenAPI & 3.1.0 & Khai báo trong \textnormal{course-service}, \textnormal{executor-service}, \textnormal{result-service} và \textnormal{submission-service}. \\ \hline
 Spring AI OpenAI starter & 2.0.2 & Phiên bản do BOM Spring AI quản lý trong \textnormal{ai-assistant-service}. \\ \hline
-Testcontainers & Theo BOM Spring Boot & Thư viện kiểm thử tích hợp; phiên bản do quản lý phụ thuộc Spring Boot cung cấp. \\ \hline
+Testcontainers & Theo BOM Spring Boot & Thư viện kiểm thử tích hợp. Phiên bản do quản lý phụ thuộc Spring Boot cung cấp. \\ \hline
 AWS SDK for Java S3 & 2.25.15 & Thư viện client S3 dùng để gọi RustFS trong \textnormal{submission-service}. \\ \hline
 MinIO Java SDK & 8.5.14 & Thư viện client S3 dùng để gọi RustFS trong \textnormal{submission-service} và \textnormal{executor-service}. \\ \hline
 JsonPath & 2.9.0 & Thư viện đọc đường dẫn JSON trong \textnormal{executor-service}. \\ \hline
@@ -31,7 +31,7 @@ Micrometer datasource observation & 2.3.0 & Thư viện quan sát lệnh cơ s�
 \label{tab:versions-backend}
 \end{table}
 
-Các thư viện Spring Boot và Spring Cloud không ghi phiên bản riêng trong từng dependency được quản lý theo BOM tương ứng; vì vậy phiên bản BOM là mốc khai báo có thể xác minh trực tiếp trong cấu hình dự án.
+Các thư viện Spring Boot và Spring Cloud không ghi phiên bản riêng trong từng dependency được quản lý theo BOM tương ứng, vì vậy phiên bản BOM là mốc khai báo có thể xác minh trực tiếp trong cấu hình dự án.
 
 \section{Giao diện web}
 
@@ -50,13 +50,13 @@ Ant Design & 6.6.5 & Bộ thành phần giao diện. \\ \hline
 React Router & 8.4.0 & Thư viện định tuyến phía trình duyệt. \\ \hline
 TanStack Query & 5.104.1 & Quản lý và lưu đệm trạng thái dữ liệu từ API. \\ \hline
 Keycloak JavaScript adapter & 26.2.4 & Thư viện tích hợp đăng nhập trên giao diện. \\ \hline
-Vitest & 5.1.0 & Phiên bản khóa trong \textnormal{package-lock.json}; \textnormal{package.json} khai báo khoảng \textnormal{\textasciicircum 5.0.5}. \\ \hline
-Axios & 1.20.0 & Gửi yêu cầu tới API; phiên bản khóa trong tệp khóa. \\ \hline
-i18next & 26.4.2 & Thư viện đa ngôn ngữ; phiên bản khóa trong tệp khóa. \\ \hline
-React i18next & 17.0.15 & Tích hợp đa ngôn ngữ với React; phiên bản khóa trong tệp khóa. \\ \hline
-React Markdown & 10.1.0 & Hiển thị nội dung Markdown; phiên bản khóa trong tệp khóa. \\ \hline
-Monaco Editor React & 4.7.0 & Tích hợp trình soạn thảo Monaco; phiên bản khóa trong tệp khóa. \\ \hline
-Ant Design Icons & 6.3.4 & Bộ biểu tượng giao diện; phiên bản khóa trong tệp khóa. \\ \hline
+Vitest & 5.1.0 & Phiên bản khóa trong \textnormal{package-lock.json}. \textnormal{package.json} khai báo khoảng \textnormal{\textasciicircum 5.0.5}. \\ \hline
+Axios & 1.20.0 & Gửi yêu cầu tới API. Phiên bản khóa trong tệp khóa. \\ \hline
+i18next & 26.4.2 & Thư viện đa ngôn ngữ. Phiên bản khóa trong tệp khóa. \\ \hline
+React i18next & 17.0.15 & Tích hợp đa ngôn ngữ với React. Phiên bản khóa trong tệp khóa. \\ \hline
+React Markdown & 10.1.0 & Hiển thị nội dung Markdown. Phiên bản khóa trong tệp khóa. \\ \hline
+Monaco Editor React & 4.7.0 & Tích hợp trình soạn thảo Monaco. Phiên bản khóa trong tệp khóa. \\ \hline
+Ant Design Icons & 6.3.4 & Bộ biểu tượng giao diện. Phiên bản khóa trong tệp khóa. \\ \hline
 \end{tabularx}
 \caption{Phiên bản các công nghệ chính của giao diện web.}
 \label{tab:versions-frontend}
@@ -72,7 +72,7 @@ Bảng sau ghi các image tag được khai báo cho cụm k3s. Đây là tag c�
 \begin{tabularx}{\textwidth}{|p{3.4cm}|p{3.2cm}|X|}
 \hline
 Thành phần & Image tag & Nguồn / phạm vi \\ \hline
-Keycloak & \textnormal{26.0} & Image tag khai báo trong cấu hình triển khai; không ghim số hiệu bản vá. \\ \hline
+Keycloak & \textnormal{26.0} & Image tag khai báo trong cấu hình triển khai. Không ghim số hiệu bản vá. \\ \hline
 RustFS & \textnormal{1.0.5} & Image tag trong cấu hình triển khai tại \textnormal{deploy/rustfs}. \\ \hline
 Docker-in-Docker & \textnormal{27-dind} & Image tag dùng cho executor trong Helm chart. \\ \hline
 Kafka UI & \textnormal{v1.5.0} & Image tag trong cấu hình triển khai tại \textnormal{deploy/kafka-ui}. \\ \hline
@@ -103,6 +103,25 @@ Argo CD & v3.6.1 \\ \hline
 \end{tabular}
 \caption{Phiên bản công cụ cài ngoài kho mã nguồn tại thời điểm viết báo cáo.}
 \label{tab:versions-tools}
+\end{table}
+
+\section{Kho mã nguồn}
+
+Hệ thống được phát triển trên bốn kho mã nguồn công khai trên GitHub. Bảng~\ref{tab:source-repos} liệt kê nội dung chính và địa chỉ của từng kho.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.9cm}|X|>{\raggedright\arraybackslash}p{5.6cm}|}
+\hline
+Kho & Nội dung chính & Địa chỉ \\ \hline
+web-grading-system-fe & Mã nguồn giao diện web (React, TypeScript). & \url{https://github.com/PTIT-DTL-Project/web-grading-system-fe} \\ \hline
+web-grading-system-backend-services & Mã nguồn API Gateway và sáu dịch vụ backend. & \url{https://github.com/PTIT-DTL-Project/web-grading-system-backend-services} \\ \hline
+web-grading-system-deploy & Kho triển khai: kịch bản dựng cụm, cấu hình Ingress, tài liệu vận hành và báo cáo. & \url{https://github.com/PTIT-DTL-Project/web-grading-system-deploy} \\ \hline
+web-grading-system-services-config & Kho cấu hình GitOps: chart Helm cho từng dịch vụ, tệp values theo môi trường và danh sách Application của ArgoCD. & \url{https://github.com/PTIT-DTL-Project/web-grading-system-services-config} \\ \hline
+\end{tabularx}
+\caption{Các kho mã nguồn của hệ thống.}
+\label{tab:source-repos}
 \end{table}
 
 \end{document}

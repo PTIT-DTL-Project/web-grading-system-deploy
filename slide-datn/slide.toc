@@ -1,0 +1,5 @@
+\xpg@aux {}{vietnamese}
+\beamer@sectionintoc {1}{Đặt vấn đề và giải pháp}{3}{0}{1}
+\beamer@sectionintoc {2}{Phân tích và thiết kế hệ thống}{7}{0}{2}
+\beamer@sectionintoc {3}{Triển khai hệ thống}{16}{0}{3}
+\beamer@sectionintoc {4}{Kết luận}{20}{0}{4}

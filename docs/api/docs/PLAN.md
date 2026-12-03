@@ -42,10 +42,15 @@ Thư mục lưu trữ: `docs/api/docs/<service>/<controller-name>.md`
 - [x] `result-internal-controller.md` — ResultInternalController + ResultService (điểm trung bình có trọng số, by assignment, by submission, tạo kết quả chấm)
 - [x] `result-service.md` — **ResultService** (công thức 2 tầng max-per-plan, plan chưa nộp = 0, cách tính plan từ step_results, hạ latest + flush, map request↔entity↔response)
 
-### submission-service (3 controller + 1 service)
+### submission-service (3 controller + 4 service)
 - [x] `submission-controller.md` — SubmissionController (presigned-url, danh sách nộp của mình, chi tiết nộp, health, version)
 - [x] `submission-internal-controller.md` — SubmissionInternalController (danh sách nộp theo assignment, cập nhật status)
 - [x] `submission-webhook-controller.md` — SubmissionWebhookController (webhook RustFS ObjectCreated:Put, khởi động chấm điểm qua Kafka)
+- [x] `submission-zip-viewer-controller.md` — SubmissionController (tree/file/download: xem nội dung zip read-only, presigned tải zip)
+- [x] `submission-service.md` — **SubmissionService** (từng hàm: requestUpload, handleUploadComplete, listByStudent/listByAssignment, getById, updateStatus, getSubmissionTree/getZipFileContent/getSubmissionDownloadUrl, requireOwnedSubmission, buildTree, detectMime/isTextMime, hằng chống zip bomb, luồng end-to-end)
+- [x] `rustfs-service.md` — **RustFSService** (ensureBucketExists, presigned upload/download qua publicMinioClient, buildObjectName, downloadObject, registerWebhookNotification S3 SDK)
+- [x] `event-wgs-events-producer.md` — **WgsEventsProducer** (topic wgs-events, envelope WgsEvent, action GRADE_SUBMISSION, key=submissionId, idempotency)
+- [x] `http-log-service.md` — **HttpLogService** (lưu http_logs, redact header nhạy cảm + tham số presigned, truncate 20K, isFileContentType)
 
 ### ai-assistant-service (5 controller)
 - [x] `ai-explanation-controller.md` — AiExplanationController (giải thích AI cho sinh viên/giảng viên, cache-only lecturer)

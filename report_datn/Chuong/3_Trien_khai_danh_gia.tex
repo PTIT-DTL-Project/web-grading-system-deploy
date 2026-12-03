@@ -1,30 +1,30 @@
 \documentclass[../BTL.tex]{subfiles}
 \begin{document}
 
-Chương này trình bày cách hệ thống được đóng gói, triển khai trên cụm Kubernetes và vận hành với các dịch vụ hạ tầng dùng chung; sau đó trình bày các tiêu chí, kịch bản đánh giá và những hạn chế còn lại. Nội dung được tổ chức thành ba phần chính: triển khai hệ thống (mục~\ref{section:3.1}), đánh giá hệ thống (mục~\ref{section:3.2}) và hướng phát triển (mục~\ref{section:3.3}).
+Chương này trình bày cách hệ thống được đóng gói, triển khai trên cụm Kubernetes và vận hành với các dịch vụ hạ tầng dùng chung, sau đó trình bày các tiêu chí, kịch bản đánh giá và những hạn chế còn lại. Nội dung được tổ chức thành ba phần chính: triển khai hệ thống (mục~\ref{section:3.1}), đánh giá hệ thống (mục~\ref{section:3.2}) và hướng phát triển (mục~\ref{section:3.3}).
 
 \section{Triển khai hệ thống}
 \label{section:3.1}
 
-Mục này trình bày môi trường và kiến trúc triển khai, cách đóng gói dịch vụ, quy trình CI/CD và GitOps, các dịch vụ hạ tầng dùng chung, giao diện các màn hình chính, cùng kết quả triển khai. Thiết kế quy trình chấm và các cơ chế nhất quán đã được trình bày ở Chương 2, chương này chỉ xem xét chúng qua các kịch bản đánh giá và những rủi ro vận hành còn lại.
+Mục này trình bày môi trường và kiến trúc triển khai, cách đóng gói dịch vụ, quy trình CI/CD và GitOps, các dịch vụ hạ tầng dùng chung và giao diện các màn hình chính.
 
 \subsection{Môi trường và kiến trúc triển khai}
 \label{section:3.1.1}
 
 Hệ thống được triển khai theo mô hình lai. Giao diện web chạy trên Vercel, các dịch vụ backend chạy trong cụm k3s~\cite{k3sdocs}, còn PostgreSQL và Kafka được thuê dưới dạng dịch vụ quản lý. Cách chia này giữ phần tính toán trong cụm để chủ động cấu hình, đồng thời chuyển việc sao lưu, vá lỗi và mở rộng dung lượng của tầng dữ liệu cho nhà cung cấp.
 
-Luồng truy cập từ Internet đi qua Cloudflare Zero Trust Tunnel~\cite{cloudflaredocs}. Một tiến trình cloudflared chạy phía trong cụm chủ động mở kết nối ra Cloudflare và giữ kết nối đó thường trực, nên yêu cầu từ Internet được đẩy xuống theo kết nối sẵn có thay vì gọi vào máy chủ. Cloudflare kết thúc TLS ở lớp biên; nhờ cách này máy chủ không cần địa chỉ IP công khai và không cần mở cổng vào trên tường lửa. Trong cụm, Traefik nhận yêu cầu và định tuyến theo tên miền tới Service tương ứng, sau đó Service chuyển tiếp tới các Pod. Hình~\ref{fig:deployment} mô tả kiến trúc triển khai tổng thể.
+Luồng truy cập từ Internet đi qua Cloudflare Zero Trust Tunnel~\cite{cloudflaredocs}. Một tiến trình cloudflared chạy phía trong cụm chủ động mở kết nối ra Cloudflare và giữ kết nối đó thường trực, nên yêu cầu từ Internet được đẩy xuống theo kết nối sẵn có thay vì gọi vào máy chủ. Cloudflare kết thúc TLS ở lớp biên, nhờ cách này máy chủ không cần địa chỉ IP công khai và không cần mở cổng vào trên tường lửa. Trong cụm, Traefik nhận yêu cầu và định tuyến theo tên miền tới Service tương ứng, sau đó Service chuyển tiếp tới các Pod. Hình~\ref{fig:deployment} mô tả kiến trúc triển khai tổng thể.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{Hinhve/Hinh3_1_kien_truc_toan_he_thong.png}
 \caption{Kiến trúc triển khai của hệ thống trên cụm k3s.}
 \label{fig:deployment}
 \end{figure}
 
-Bảng~\ref{tab:deploy-components} liệt kê các thành phần chính, cổng, cơ sở dữ liệu và điểm truy cập. Các tên miền trong bảng dùng chung hậu tố vucongtuanduong.dpdns.org; cột điểm truy cập chỉ ghi phần tên miền đứng trước hậu tố này.
+Bảng~\ref{tab:deploy-components} liệt kê các thành phần chính, cổng, cơ sở dữ liệu và điểm truy cập. Các tên miền trong bảng dùng chung hậu tố vucongtuanduong.dpdns.org. Cột điểm truy cập chỉ ghi phần tên miền đứng trước hậu tố này.
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \footnotesize
 \begin{tabularx}{\textwidth}{|p{3.1cm}|p{1.6cm}|p{3.2cm}|p{1.3cm}|X|}
@@ -45,31 +45,31 @@ Kafka UI & 8080 & Không & 1 & web-dev1-kafka-ui \\ \hline
 \label{tab:deploy-components}
 \end{table}
 
-Hệ thống dùng ba namespace: web-grading chứa ứng dụng, observability chứa bộ thành phần quan sát và argocd chứa ArgoCD. Các Service đều thuộc kiểu ClusterIP; truy cập từ ngoài đi qua Ingress, do Traefik làm bộ điều khiển Ingress. Mỗi tên miền trỏ tới một Service, còn Service chọn Pod theo nhãn ứng dụng. Cách tổ chức này giữ địa chỉ nội bộ ổn định khi Pod được tạo lại. Prometheus, Grafana và Tempo chạy trong namespace observability; chỉ Grafana có điểm truy cập riêng qua Traefik để xem dashboard, còn Prometheus và Tempo chỉ phục vụ trong cụm.
+Hệ thống dùng ba namespace: web-grading chứa ứng dụng, observability chứa bộ thành phần quan sát và argocd chứa ArgoCD. Các Service đều thuộc kiểu ClusterIP và chọn Pod theo nhãn ứng dụng. Prometheus, Grafana và Tempo chạy trong namespace observability. Chỉ Grafana có điểm truy cập riêng qua Traefik để xem dashboard, còn Prometheus và Tempo chỉ phục vụ trong cụm.
 
-Giao diện web được triển khai trên Vercel~\cite{verceldocs}. Cấu hình của Vercel chuyển mọi yêu cầu /api sang API Gateway, nhờ đó trình duyệt chỉ gọi cùng một origin và không phát sinh yêu cầu CORS cho các API nghiệp vụ; các đường dẫn còn lại được chuyển về index.html để React Router xử lý điều hướng phía client. Keycloak được cấu hình tên miền công khai và danh sách redirect URI tương ứng với miền của giao diện.
+Giao diện web được triển khai trên Vercel~\cite{verceldocs}. Cấu hình của Vercel chuyển mọi yêu cầu /api sang API Gateway, nhờ đó trình duyệt chỉ gọi cùng một origin và không phát sinh yêu cầu CORS cho các API nghiệp vụ. Các đường dẫn còn lại được chuyển về index.html để React Router xử lý điều hướng phía client. Keycloak được cấu hình tên miền công khai và danh sách redirect URI tương ứng với miền của giao diện.
 
 \subsection{Đóng gói và cấu hình triển khai}
 \label{section:3.1.2}
 
 Mỗi dịch vụ backend có một Dockerfile riêng theo mẫu build nhiều tầng~\cite{dockerdocs}. Tầng thứ nhất dùng image có bộ công cụ phát triển Java 21 để biên dịch mã nguồn và đóng gói thành tệp JAR. Tầng thứ hai chỉ giữ môi trường chạy Java 21 cùng tệp JAR và khởi động dịch vụ từ tệp đó. Cách đóng gói này giữ image chạy nhỏ hơn image build, không chứa mã nguồn và công cụ biên dịch, đồng thời bảo đảm mọi môi trường dùng cùng một phiên bản Java 21.
 
-Toàn bộ cấu hình được truyền qua biến môi trường thay vì ghi vào image. Các giá trị nhạy cảm như thông tin kết nối cơ sở dữ liệu, khóa Kafka và khóa RustFS được lấy từ Secret của Kubernetes, các giá trị không nhạy cảm như tên cơ sở dữ liệu, cổng dịch vụ và mức tài nguyên được khai báo trong tệp values của Helm. Nhờ vậy, cùng một image có thể chạy ở nhiều môi trường mà không cần build lại.
+Toàn bộ cấu hình được truyền qua biến môi trường thay vì ghi vào image. Các giá trị nhạy cảm như thông tin kết nối cơ sở dữ liệu, khóa Kafka và khóa RustFS được lấy từ Secret của Kubernetes, các giá trị không nhạy cảm như tên cơ sở dữ liệu, cổng dịch vụ và mức tài nguyên được khai báo trong tệp values của Helm.
 
-Dịch vụ thực thi chấm là trường hợp đặc biệt vì cần Docker để dựng môi trường chấm của bài nộp. Mỗi Pod của dịch vụ này gồm hai container: container ứng dụng và container chạy Docker daemon riêng. Container ứng dụng kết nối tới daemon đó qua địa chỉ nội bộ của Pod; container Docker chạy ở chế độ đặc quyền, không dùng TLS vì chỉ giao tiếp trong Pod, và dùng chung một volume tạm cho dữ liệu của daemon. Mỗi Pod có Docker daemon riêng nên các bài chấm không dùng chung daemon; volume là tạm thời nên dữ liệu Docker không tồn tại sau khi Pod bị thay thế. Dịch vụ này chạy hai bản sao để tăng khả năng xử lý đồng thời, trong khi các dịch vụ còn lại chạy một bản sao. Chiến lược cập nhật không cho phép tạo thêm Pod trong lúc thay image, nên cụm không bao giờ có Pod thứ ba.
+Dịch vụ thực thi chấm là trường hợp đặc biệt vì cần Docker để dựng môi trường chấm của bài nộp. Mỗi Pod của dịch vụ này gồm hai container: container ứng dụng và container chạy Docker daemon riêng. Container ứng dụng kết nối tới daemon đó qua địa chỉ nội bộ của Pod. Container Docker chạy ở chế độ đặc quyền, không dùng TLS vì chỉ giao tiếp trong Pod, và dùng chung một volume tạm cho dữ liệu của daemon. Mỗi Pod có Docker daemon riêng nên các bài chấm không dùng chung daemon. Volume là tạm thời nên dữ liệu Docker không tồn tại sau khi Pod bị thay thế. Dịch vụ này chạy hai bản sao để tăng khả năng xử lý đồng thời, trong khi các dịch vụ còn lại chạy một bản sao. Chiến lược cập nhật không cho phép tạo thêm Pod trong lúc thay image, nên cụm không bao giờ có Pod thứ ba.
 
-Cấu hình triển khai được đóng gói bằng Helm~\cite{helmdocs}. Kho cấu hình chứa một chart cho mỗi dịch vụ, gồm Deployment và Service; các Ingress được quản lý riêng trong kho triển khai. Mỗi môi trường có một tệp values riêng chứa phiên bản image, cấu hình ứng dụng, tài nguyên và số bản sao; tệp dùng cho staging là values-stg.yaml. Mỗi container có mức tài nguyên yêu cầu và mức giới hạn riêng, container Docker có mức riêng vì nhu cầu cao hơn.
+Cấu hình triển khai được đóng gói bằng Helm~\cite{helmdocs}. Kho cấu hình chứa một chart cho mỗi dịch vụ, gồm Deployment và Service. Các Ingress được quản lý riêng trong kho triển khai. Mỗi môi trường có một tệp values riêng chứa phiên bản image, cấu hình ứng dụng, tài nguyên và số bản sao. Tệp dùng cho staging là values-stg.yaml. Mỗi container có mức tài nguyên yêu cầu và mức giới hạn riêng, container Docker có mức riêng vì nhu cầu cao hơn.
 
 \subsection{Tích hợp liên tục với GitHub Actions}
 \label{section:3.1.3}
 
 Quy trình CI/CD cho sáu dịch vụ backend dùng GitHub Actions~\cite{githubactionsdocs} với hai workflow: workflow thứ nhất xây dựng và kiểm thử mã nguồn, workflow thứ hai phát hành image và cập nhật cấu hình.
 
-Workflow build chạy khi có thay đổi trên các nhánh phát triển hoặc khi mở pull request vào nhánh chính. Một bước lọc đường dẫn xác định dịch vụ nào bị ảnh hưởng, từ đó chỉ build và kiểm thử các dịch vụ đó thay vì toàn bộ hệ thống. Mỗi dịch vụ được build bằng JDK 21 có cache thư viện phụ thuộc, đóng gói thành tệp JAR rồi chạy bộ kiểm thử; các lớp kiểm thử cần hạ tầng bên ngoài mới khởi động được bị loại trừ, phần còn lại gồm kiểm thử tích hợp với PostgreSQL và MySQL dựng tạm bằng Testcontainers. Danh sách dịch vụ thay đổi được lưu lại để workflow phát hành dùng tiếp.
+Workflow build chạy khi có thay đổi trên các nhánh phát triển hoặc khi mở pull request vào nhánh chính. Một bước lọc đường dẫn xác định dịch vụ nào bị ảnh hưởng, từ đó chỉ build và kiểm thử các dịch vụ đó thay vì toàn bộ hệ thống. Mỗi dịch vụ được build bằng JDK 21 có cache thư viện phụ thuộc, đóng gói thành tệp JAR rồi chạy bộ kiểm thử. Các lớp kiểm thử cần hạ tầng bên ngoài mới khởi động được bị loại trừ, phần còn lại gồm kiểm thử tích hợp với PostgreSQL và MySQL dựng tạm bằng Testcontainers. Danh sách dịch vụ thay đổi được lưu lại để workflow phát hành dùng tiếp.
 
 Workflow phát hành chạy sau khi workflow build hoàn tất trên nhánh main và chỉ tiếp tục khi kết quả thành công. Workflow đọc danh sách dịch vụ đã thay đổi, xác định phiên bản kế tiếp theo quy ước đánh số của dự án và tạo GitHub Release kèm tệp JAR. Sau đó workflow đăng nhập Docker Hub, build và push image với hai tag: tag phiên bản và tag mới nhất. Job cuối cùng clone kho cấu hình, cập nhật tag image của từng dịch vụ, commit và push thay đổi. Hình~\ref{fig:cicd} mô tả luồng từ mã nguồn đến cụm triển khai.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 % Sơ đồ nguồn Mermaid: Hinhve/Hinh3_2_quy_trinh_cicd.mmd
 \includegraphics[width=\textwidth]{Hinhve/gitops-cicd.png}
@@ -77,7 +77,7 @@ Workflow phát hành chạy sau khi workflow build hoàn tất trên nhánh main
 \label{fig:cicd}
 \end{figure}
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \small
 \begin{tabularx}{\textwidth}{|p{3.5cm}|p{6.4cm}|X|}
@@ -100,16 +100,16 @@ Cách tách build và publish giúp một commit chỉ tạo ra một bộ image
 
 ArgoCD được cài trong namespace argocd từ manifest chính thức~\cite{argocddocs}. Service của ArgoCD giữ kiểu ClusterIP và chỉ Ingress mới mở đường truy cập. Cách cấu hình này tránh phải mở thêm cổng và giữ toàn bộ giao diện quản trị trong cùng một luồng truy cập đã có.
 
-Kho cấu hình chứa một chart Helm cho mỗi dịch vụ và một tệp danh sách các dịch vụ cần triển khai. Một script đọc danh sách này, điền tên dịch vụ vào mẫu chung và tạo một Application cho mỗi dịch vụ. Mỗi Application trỏ tới kho cấu hình, theo dõi nhánh main, dùng chart tại thư mục của dịch vụ, nạp tệp values của môi trường staging, triển khai vào namespace web-grading và bật đồng bộ tự động kèm prune và selfHeal.
+Kho cấu hình này còn chứa một tệp danh sách các dịch vụ cần triển khai. Một script đọc danh sách này, điền tên dịch vụ vào mẫu chung và tạo một Application cho mỗi dịch vụ. Mỗi Application trỏ tới kho cấu hình, theo dõi nhánh main, dùng chart tại thư mục của dịch vụ, nạp tệp values của môi trường staging, triển khai vào namespace web-grading và bật đồng bộ tự động kèm prune và selfHeal.
 
-Luồng triển khai bắt đầu khi workflow phát hành cập nhật tag image trong kho cấu hình. ArgoCD phát hiện commit mới, render chart với values tương ứng rồi so sánh với trạng thái thực tế trong cụm; nếu có khác biệt, ArgoCD áp dụng thay đổi để đưa cụm về đúng mô tả trong Git. Cơ chế selfHeal tự sửa các thay đổi thủ công trên cụm, còn prune xóa tài nguyên không còn trong chart. Khi cần quay lại phiên bản trước, có thể đảo commit cấu hình hoặc chỉnh tag về phiên bản cũ; ArgoCD sẽ đồng bộ lại theo Git thay vì phải thao tác trực tiếp trên cụm.Cách làm này phù hợp với mô hình GitOps: Git là nguồn mô tả trạng thái mong muốn, còn cụm chỉ là nơi thực thi trạng thái đó.
+Luồng triển khai bắt đầu khi workflow phát hành cập nhật tag image trong kho cấu hình. ArgoCD phát hiện commit mới, render chart với values tương ứng rồi so sánh với trạng thái thực tế trong cụm. Nếu có khác biệt, ArgoCD áp dụng thay đổi để đưa cụm về đúng mô tả trong Git. Cơ chế selfHeal tự sửa các thay đổi thủ công trên cụm, còn prune xóa tài nguyên không còn trong chart. Khi cần quay lại phiên bản trước, có thể đảo commit cấu hình hoặc chỉnh tag về phiên bản cũ. ArgoCD sẽ đồng bộ lại theo Git thay vì phải thao tác trực tiếp trên cụm.
 
 Giao diện ArgoCD liệt kê sáu Application của hệ thống, mỗi Application hiển thị trạng thái sức
 khoẻ, trạng thái đồng bộ, kho cấu hình, nhánh theo dõi và thời điểm đồng bộ gần nhất
 (Hình~\ref{fig:argocd-apps}). Cả sáu đều ở trạng thái Healthy và Synced, nghĩa là trạng thái
 thực tế trong cụm khớp với mô tả trong kho cấu hình.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.95\textwidth]{Hinhve/deploy-ui/argocd-danh-sach-ung-dung.png}
 \caption{Danh sách sáu Application của hệ thống trên ArgoCD.}
@@ -121,7 +121,7 @@ Service, ReplicaSet và các Pod, kèm chỉ báo sức khoẻ ở từng nút v
 nhất (Hình~\ref{fig:argocd-tree}). Với dịch vụ thực thi, cây tài nguyên cho thấy hai Pod đang
 chạy, khớp với số bản sao khai báo trong chart.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.95\textwidth]{Hinhve/deploy-ui/argocd-cay-tai-nguyen.png}
 \caption{Cây tài nguyên của Application dịch vụ thực thi.}
@@ -131,9 +131,9 @@ chạy, khớp với số bản sao khai báo trong chart.
 \subsection{Hạ tầng dùng chung}
 \label{section:3.1.5}
 
-Mỗi dịch vụ có một cơ sở dữ liệu PostgreSQL riêng trên nền tảng quản lý Neon~\cite{neondocs}; tên từng cơ sở dữ liệu được liệt kê trong Bảng~\ref{tab:deploy-components}. Dịch vụ API Gateway không cần cơ sở dữ liệu. Thông tin kết nối được lấy từ Secret của cụm. Mỗi dịch vụ có cơ sở dữ liệu chạy Flyway khi khởi động để áp dụng migration, còn Hibernate được đặt ở chế độ validate để chỉ kiểm tra schema, không tự sửa cấu trúc bảng. Cách này giữ migration trong mã nguồn và tránh hai phiên bản dịch vụ cùng tự thay đổi schema.
+Mỗi dịch vụ có một cơ sở dữ liệu PostgreSQL riêng trên nền tảng quản lý Neon~\cite{neondocs}, và tên từng cơ sở dữ liệu được liệt kê trong Bảng~\ref{tab:deploy-components}. Dịch vụ API Gateway không cần cơ sở dữ liệu. Mỗi dịch vụ có cơ sở dữ liệu chạy Flyway khi khởi động để áp dụng migration, còn Hibernate được đặt ở chế độ validate để chỉ kiểm tra schema, không tự sửa cấu trúc bảng. Cách này giữ migration trong mã nguồn và tránh hai phiên bản dịch vụ cùng tự thay đổi schema.
 
-Kafka được thuê trên Aiven~\cite{aivendocs}. Gói miễn phí giới hạn số topic nên hệ thống dùng một topic chung cho toàn bộ sự kiện. Sự kiện được gửi với khóa là mã bài nộp để các sự kiện của cùng một bài nộp đi vào cùng một partition và giữ đúng thứ tự. Kết nối tới Kafka được xác thực bằng tài khoản và chứng chỉ CA; chứng chỉ được đóng gói trong Secret và mount vào container.
+Kafka được thuê trên Aiven~\cite{aivendocs}. Gói miễn phí giới hạn số topic nên hệ thống dùng một topic chung cho toàn bộ sự kiện. Sự kiện được gửi với khóa là mã bài nộp để các sự kiện của cùng một bài nộp đi vào cùng một partition và giữ đúng thứ tự. Kết nối tới Kafka được xác thực bằng tài khoản và chứng chỉ CA.
 
 Kafka UI cho phép mở từng topic để xem bản ghi theo offset, partition và khoá
 (Hình~\ref{fig:kafka-ui}). Với topic wgs-events-deploy, khoá của bản ghi là mã bài nộp và phần
@@ -141,7 +141,7 @@ thân là JSON của sự kiện, trong đó sự kiện GRADE\_SUBMISSION mang 
 mã sinh viên và đường dẫn tệp trên RustFS. Nhờ vậy có thể đối chiếu một sự kiện cụ thể với bản
 ghi trong cơ sở dữ liệu khi cần tìm nguyên nhân.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.95\textwidth]{Hinhve/deploy-ui/kafka-ui-topic-wgs-events.png}
 \caption{Xem bản ghi sự kiện trong topic wgs-events-deploy trên Kafka UI.}
@@ -149,13 +149,13 @@ ghi trong cơ sở dữ liệu khi cần tìm nguyên nhân.
 \end{figure}
 
 
-RustFS chạy trong cụm với một PVC 10Gi chỉ cho phép một Pod ghi tại một thời điểm. RustFS mở một cổng cho API S3 và một cổng cho giao diện quản trị. Dịch vụ nộp bài cấp \mbox{presigned} URL để sinh viên tải tệp trực tiếp lên RustFS, sau đó RustFS gọi webhook báo hoàn tất tới dịch vụ nộp bài; dịch vụ này cập nhật trạng thái bài nộp và phát sự kiện chấm. Cách làm này tránh truyền tệp lớn qua gateway và giảm tải cho dịch vụ nộp bài.
+RustFS chạy trong cụm với một PVC 10Gi chỉ cho phép một Pod ghi tại một thời điểm. RustFS mở một cổng cho API S3 và một cổng cho giao diện quản trị. Dịch vụ nộp bài cấp \mbox{presigned} URL để sinh viên tải tệp trực tiếp lên RustFS, sau đó RustFS gọi webhook báo hoàn tất tới dịch vụ nộp bài. Dịch vụ này cập nhật trạng thái bài nộp và phát sự kiện chấm.
 
 Giao diện quản trị của RustFS cho phép duyệt bucket submission-files và xem các tệp ZIP đã tải
 lên kèm kích thước và thời điểm sửa đổi (Hình~\ref{fig:rustfs-console}). Tên tệp chính là mã bài
 nộp nên đối chiếu được trực tiếp với bản ghi bài nộp trong cơ sở dữ liệu.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.95\textwidth]{Hinhve/deploy-ui/rustfs-bucket-submission-files.png}
 \caption{Bucket submission-files trên giao diện quản trị RustFS.}
@@ -163,11 +163,11 @@ nộp nên đối chiếu được trực tiếp với bản ghi bài nộp tron
 \end{figure}
 
 
-Keycloak chạy trong cụm, dùng PostgreSQL quản lý làm kho dữ liệu và được cấu hình tên miền công khai cùng chế độ hoạt động sau proxy TLS. Realm ptit-wgs chứa các client cho giao diện web, dịch vụ người dùng và luồng kiểm tra mật khẩu; client của giao diện web là loại public dùng PKCE, còn client của các dịch vụ backend xác thực bằng Client Credentials Grant. Keycloak cấp JWT để API Gateway kiểm tra chữ ký, thời hạn và vai trò trước khi chuyển tiếp yêu cầu.
+Keycloak chạy trong cụm, dùng PostgreSQL quản lý làm kho dữ liệu và được cấu hình tên miền công khai cùng chế độ hoạt động sau proxy TLS. Realm ptit-wgs chứa các client cho giao diện web, dịch vụ người dùng và luồng kiểm tra mật khẩu. Client của giao diện web là loại public dùng PKCE, còn client của các dịch vụ backend xác thực bằng Client Credentials Grant. Keycloak cấp JWT để API Gateway kiểm tra chữ ký, thời hạn và vai trò trước khi chuyển tiếp yêu cầu.
 
-Ngoài các thành phần trên, Kafka UI dùng để xem topic, partition và tiến độ consumer trong quá trình vận hành. Dịch vụ trợ lý AI dùng thêm một Secret riêng để giữ khóa API, tên mô hình và địa chỉ nhà cung cấp mô hình. Các Secret được tạo từ tệp môi trường cục bộ và không được commit vào kho mã nguồn. Bảng~\ref{tab:deploy-secrets} tóm tắt các Secret chính.
+Ngoài các thành phần trên, Kafka UI dùng để xem topic, partition và tiến độ consumer trong quá trình vận hành. Bảng~\ref{tab:deploy-secrets} tóm tắt các Secret chính.
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \small
 \begin{tabularx}{\textwidth}{|p{3.6cm}|p{6.2cm}|X|}
@@ -191,12 +191,12 @@ app-config & Mức log của ứng dụng & Điều chỉnh mức ghi log khi v�
 Cụm triển khai hệ thống quan sát và giám sát tập trung để theo dõi độ trễ, tỷ lệ lỗi, mức sử dụng tài nguyên và hành vi của từng công việc chấm. Hệ thống gồm ba thành phần chính:
 
 \begin{itemize}
-    \item \textbf{Prometheus}: hệ thống lưu trữ và truy vấn số liệu (metrics) dạng time-series. Prometheus định kỳ lấy số liệu từ endpoint giám sát của mỗi dịch vụ Spring Boot và lưu lại trong vài ngày để truy vấn.
-    \item \textbf{Grafana}: nền tảng trực quan hóa, cung cấp dashboard cho metrics, logs và traces. Grafana kết nối với hai nguồn dữ liệu: Prometheus cho số liệu và Tempo cho truy vết.
-    \item \textbf{Tempo}: hệ thống lưu trữ và truy vấn traces (tracing). Tempo nhận dữ liệu truy vết theo giao thức OTLP từ các dịch vụ Spring Boot và lưu trong một ngày. Tempo cũng sinh RED metrics (tần suất span, thời gian phản hồi) và gửi về Prometheus để hiển thị trên Grafana.
+    \item \textbf{Prometheus}: định kỳ lấy số liệu từ endpoint giám sát của mỗi dịch vụ Spring Boot và lưu lại trong vài ngày để truy vấn.
+    \item \textbf{Grafana}: kết nối với hai nguồn dữ liệu là Prometheus cho số liệu và Tempo cho truy vết.
+    \item \textbf{Tempo}: nhận dữ liệu truy vết theo giao thức OTLP từ các dịch vụ Spring Boot và lưu trong một ngày, đồng thời sinh RED metrics (tần suất span, thời gian phản hồi) gửi về Prometheus để hiển thị trên Grafana.
 \end{itemize}
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{Hinhve/Hinh3_3_he-thong-quan-sat.png}
 \caption{Hệ thống quan sát và giám sát (Observability).}
@@ -208,7 +208,7 @@ Boot hiển thị thời gian hoạt động, mức sử dụng heap và non-hea
 CPU và load average của tiến trình, lấy từ endpoint Actuator của dịch vụ
 (Hình~\ref{fig:grafana-jvm}).
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.95\textwidth]{Hinhve/deploy-ui/grafana-dashboard-jvm.png}
 \caption{Dashboard JVM của một dịch vụ Spring Boot trên Grafana.}
@@ -219,7 +219,7 @@ Màn hình Drilldown liệt kê các số liệu Prometheus đang thu thập, v�
 yêu cầu HTTP theo thời gian, số yêu cầu đang xử lý và lượng bộ nhớ JVM đã cấp phát
 (Hình~\ref{fig:grafana-metrics}).
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.95\textwidth]{Hinhve/deploy-ui/grafana-so-lieu-drilldown.png}
 \caption{Danh sách số liệu Prometheus trên Grafana.}
@@ -230,7 +230,7 @@ Với Tempo, màn hình Traces Drilldown hiển thị biểu đồ phân bố đ
 và số lỗi, kèm danh sách các trace chậm nhất để mở xem chi tiết từng span
 (Hình~\ref{fig:grafana-traces}).
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.95\textwidth]{Hinhve/deploy-ui/grafana-truy-vet-drilldown.png}
 \caption{Truy vết phân tán trên Grafana với nguồn dữ liệu Tempo.}
@@ -243,7 +243,7 @@ và số lỗi, kèm danh sách các trace chậm nhất để mở xem chi ti�
 
 Mục này giới thiệu các màn hình chính của giao diện web, đi theo hai vai trò giảng viên và
 sinh viên. Mỗi hình tương ứng một màn hình của hệ thống, chụp với dữ liệu thử trong quá trình
-kiểm thử. Giao diện viết bằng React và dùng thư viện thành phần Ant Design; phần xác thực do
+kiểm thử. Giao diện viết bằng React và dùng thư viện thành phần Ant Design. Phần xác thực do
 Keycloak đảm nhiệm nên ứng dụng không tự quản lý mật khẩu. Các màn hình quản trị của
 ArgoCD, Kafka UI, RustFS và Grafana đã được trình bày ở các mục~\ref{section:3.1.4},
 \ref{section:3.1.5} và~\ref{section:3.1.6}.
@@ -254,10 +254,10 @@ ArgoCD, Kafka UI, RustFS và Grafana đã được trình bày ở các mục~\r
 
 Khi người dùng mở ứng dụng, giao diện chuyển hướng sang Keycloak để đăng nhập theo
 Authorization Code Flow kèm PKCE (Hình~\ref{fig:ui-dang-nhap}). Sau khi xác thực thành công,
-trình duyệt quay lại ứng dụng kèm token; các yêu cầu tiếp theo được gửi tới API Gateway và
+trình duyệt quay lại ứng dụng kèm token. Các yêu cầu tiếp theo được gửi tới API Gateway và
 mang theo token đó.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.95\textwidth]{Hinhve/ui-photos/ui-01-dang-nhap-keycloak.png}
 \caption{Trang đăng nhập Keycloak của hệ thống.}
@@ -267,7 +267,7 @@ mang theo token đó.
 Sau khi đăng nhập, giảng viên thấy trang chủ với tên và vai trò của mình cùng bốn lối tắt tới
 các nhóm chức năng chính (Hình~\ref{fig:ui-trang-chu-gv}).
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.95\textwidth]{Hinhve/ui-photos/ui-02-trang-chu-giang-vien.png}
 \caption{Trang chủ sau khi giảng viên đăng nhập.}
@@ -280,7 +280,7 @@ Màn hình lớp học liệt kê các lớp thuộc giảng viên, có bộ l�
 trang và nút tạo lớp mới (Hình~\ref{fig:ui-ds-lop}). Mỗi dòng hiển thị học kỳ, trạng thái và
 ngày tạo.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.95\textwidth]{Hinhve/ui-photos/ui-03-danh-sach-lop-hoc.png}
 \caption{Danh sách lớp học của giảng viên.}
@@ -291,7 +291,7 @@ Bên trong một lớp có bốn thẻ: bài tập, sinh viên, thành phần đ
 liệt kê các bài tập của lớp kèm chủ đề, trạng thái nháp hoặc đã công bố, và cho phép lọc theo
 chủ đề (Hình~\ref{fig:ui-ct-lop-baitap}).
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.95\textwidth]{Hinhve/ui-photos/ui-04-chi-tiet-lop-bai-tap.png}
 \caption{Chi tiết lớp học với danh sách bài tập.}
@@ -302,13 +302,13 @@ Danh sách sinh viên của lớp được nạp từ tệp CSV, hiển thị m�
 (Hình~\ref{fig:ui-ds-sinh-vien}). Thành phần điểm cấu hình trọng số của điểm chuyên cần, điểm
 bài tập và điểm thi cuối kỳ, kèm kiểm tra tổng trọng số bằng 1 (Hình~\ref{fig:ui-thanh-phan-diem}).
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.95\textwidth]{Hinhve/ui-photos/ui-05-danh-sach-sinh-vien.png}
 \caption{Danh sách sinh viên của lớp.}
 \label{fig:ui-ds-sinh-vien}
 \end{figure}
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.95\textwidth]{Hinhve/ui-photos/ui-06-thanh-phan-diem.png}
 \caption{Cấu hình thành phần điểm của lớp.}
@@ -321,13 +321,13 @@ cột riêng với tên tiếng Việt kèm trọng số, ví dụ Điểm chuy�
 Điểm thi cuối kỳ (70\%). Cột điểm bài tập là thành phần chấm tự động nên chỉ đọc: hệ thống lấy
 điểm cao nhất của mỗi câu trong từng bài, tính theo trọng số câu rồi lấy trung bình giữa các
 bài, và sinh viên chưa nộp bài nào được tính 0 điểm. Điểm tổng kết bằng tổng điểm từng thành
-phần nhân với trọng số tương ứng; xếp loại tính theo thang điểm 10 và quy đổi sang điểm hệ 4,
+phần nhân với trọng số tương ứng. Xếp loại tính theo thang điểm 10 và quy đổi sang điểm hệ 4,
 trong đó một thành phần điểm bằng 0 hoặc điểm tổng kết dưới 4 bị xếp loại F (các dòng F trong
 Hình~\ref{fig:ui-bang-diem} là những sinh viên chưa nộp bài nên điểm bài tập bằng 0). Bảng có ô
 tìm kiếm theo mã hoặc tên sinh viên (lọc phía máy chủ) và nút nhập điểm thủ công cho các thành
 phần không chấm tự động.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.95\textwidth]{Hinhve/ui-photos/ui-07-bang-diem.png}
 \caption{Bảng điểm của lớp.}
@@ -340,7 +340,7 @@ Bài tập được chia thành các câu, mỗi câu là một kế hoạch ch�
 hình liệt kê các câu kèm mô tả và cho phép mở rộng để xem các bước bên trong
 (Hình~\ref{fig:ui-cau-kiem-tra}).
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.95\textwidth]{Hinhve/ui-photos/ui-08-danh-sach-cau-kiem-tra.png}
 \caption{Danh sách câu kiểm tra của một bài tập.}
@@ -351,7 +351,7 @@ Mỗi bước chấm có một màn hình chi tiết riêng theo loại bước.
 dữ liệu, màn hình hiển thị thông tin kết nối tới cơ sở dữ liệu trong Docker Compose của bài
 nộp và danh sách kiểm tra như bảng tồn tại, cột tồn tại, khoá chính (Hình~\ref{fig:ui-buoc-csdl}).
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.95\textwidth]{Hinhve/ui-photos/ui-09-buoc-kiem-tra-csdl.png}
 \caption{Chi tiết bước kiểm tra cấu trúc cơ sở dữ liệu.}
@@ -361,7 +361,7 @@ nộp và danh sách kiểm tra như bảng tồn tại, cột tồn tại, kho�
 Với bước gọi HTTP, màn hình hiển thị phương thức, đường dẫn, phần thân JSON và các điều kiện
 kiểm tra áp lên phản hồi (Hình~\ref{fig:ui-buoc-http}).
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.95\textwidth]{Hinhve/ui-photos/ui-10-buoc-goi-http.png}
 \caption{Chi tiết bước gọi HTTP của một câu kiểm tra.}
@@ -374,7 +374,7 @@ Trợ lý AI được mở từ thanh công cụ ở mọi màn hình. Khi ngư�
 đổi dữ liệu, trợ lý không thực hiện ngay mà hiển thị suy luận, tham số sẽ gửi và yêu cầu xác
 nhận (Hình~\ref{fig:ui-tro-ly-ai}).
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.95\textwidth]{Hinhve/ui-photos/ui-11-tro-ly-ai-xac-nhan.png}
 \caption{Trợ lý AI đề xuất thao tác và chờ người dùng xác nhận.}
@@ -382,9 +382,9 @@ nhận (Hình~\ref{fig:ui-tro-ly-ai}).
 \end{figure}
 
 Danh sách bài nộp của một bài tập hiển thị sinh viên, tệp đã nộp, trạng thái chấm và đánh dấu
-bài nộp mới nhất; danh sách lọc được theo từng sinh viên (Hình~\ref{fig:ui-ds-bai-nop}).
+bài nộp mới nhất. Danh sách lọc được theo từng sinh viên (Hình~\ref{fig:ui-ds-bai-nop}).
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.95\textwidth]{Hinhve/ui-photos/ui-12-danh-sach-bai-nop.png}
 \caption{Danh sách bài nộp của một bài tập.}
@@ -398,23 +398,23 @@ tương ứng với bước đó. Mở rộng một bước cho thấy yêu cầ
 tế, bảng đối chiếu giữa kỳ vọng và thực tế, cùng các biến được trích ra cho bước sau
 (Hình~\ref{fig:ui-buoc-ket-qua}).
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.95\textwidth]{Hinhve/ui-photos/ui-13-ket-qua-cham-bai.png}
 \caption{Kết quả chấm bài của một bài nộp.}
 \label{fig:ui-ket-qua-cham}
 \end{figure}
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.95\textwidth]{Hinhve/ui-photos/ui-14-chi-tiet-buoc-cham.png}
 \caption{Chi tiết một bước chấm trong kết quả.}
 \label{fig:ui-buoc-ket-qua}
 \end{figure}
 
-Giảng viên cũng có thể mở tệp bài nộp để đối chiếu mã nguồn với kết quả chấm; màn hình hiển
+Giảng viên cũng có thể mở tệp bài nộp để đối chiếu mã nguồn với kết quả chấm. Màn hình hiển
 thị cây thư mục của tệp ZIP và nội dung từng tệp (Hình~\ref{fig:ui-xem-tep}).
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.95\textwidth]{Hinhve/ui-photos/ui-15-xem-tep-bai-nop.png}
 \caption{Xem nội dung tệp trong bài nộp.}
@@ -427,7 +427,7 @@ Sinh viên đăng nhập bằng cùng một trang Keycloak nhưng thấy thanh �
 tôi, bài tập, luyện tập và bài nộp của tôi. Màn hình lớp của tôi chỉ liệt kê các lớp mà sinh
 viên đã được ghi danh (Hình~\ref{fig:ui-sv-lop}).
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.95\textwidth]{Hinhve/ui-photos/ui-16-sv-lop-cua-toi.png}
 \caption{Danh sách lớp của sinh viên.}
@@ -436,19 +436,18 @@ viên đã được ghi danh (Hình~\ref{fig:ui-sv-lop}).
 
 Trong một lớp, sinh viên xem danh sách bài tập đã công bố và nộp bài trực tiếp từ danh sách
 (Hình~\ref{fig:ui-sv-ct-lop}). Thẻ điểm của tôi tổng hợp điểm tổng kết, xếp loại, GPA và điểm
-từng thành phần kèm trọng số của lớp (Hình~\ref{fig:ui-sv-diem}). Điểm bài tập do hệ thống chấm
-tự động nên sinh viên chỉ đọc, kèm dòng ghi chú cách tính: lấy điểm cao nhất của từng câu trong
-mỗi bài, tính theo trọng số câu rồi lấy trung bình giữa các bài. Những thành phần chưa có dữ
-liệu được ghi rõ là không có dữ liệu thay vì hiển thị bằng không, và điểm tổng kết chỉ xuất hiện
-khi đã đủ điểm của mọi thành phần.
+từng thành phần kèm trọng số của lớp (Hình~\ref{fig:ui-sv-diem}). Điểm bài tập là thành phần chấm
+tự động nên hiển thị chỉ đọc với cách tính đã nêu ở phần bảng điểm của giảng viên. Những thành
+phần chưa có dữ liệu được ghi rõ là không có dữ liệu thay vì hiển thị bằng không, và điểm tổng
+kết chỉ xuất hiện khi đã đủ điểm của mọi thành phần.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.95\textwidth]{Hinhve/ui-photos/ui-17-sv-chi-tiet-lop.png}
 \caption{Sinh viên xem chi tiết lớp và danh sách bài tập.}
 \label{fig:ui-sv-ct-lop}
 \end{figure}
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.95\textwidth]{Hinhve/ui-photos/ui-18-sv-diem-cua-toi.png}
 \caption{Điểm của sinh viên trong lớp.}
@@ -458,7 +457,7 @@ khi đã đủ điểm của mọi thành phần.
 Sinh viên cũng xem được danh sách sinh viên cùng lớp, gồm mã sinh viên và họ tên
 (Hình~\ref{fig:ui-sv-ds-sv}).
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.95\textwidth]{Hinhve/ui-photos/ui-19-sv-danh-sach-sinh-vien.png}
 \caption{Danh sách sinh viên cùng lớp theo góc nhìn sinh viên.}
@@ -470,13 +469,13 @@ sách câu (Hình~\ref{fig:ui-sv-bai-tap}). Nội dung từng câu nêu rõ các
 thức, đường dẫn, phần thân JSON và truy vấn cơ sở dữ liệu để sinh viên biết chính xác hệ thống
 kiểm tra gì (Hình~\ref{fig:ui-sv-cau}).
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.95\textwidth]{Hinhve/ui-photos/ui-20-sv-chi-tiet-bai-tap.png}
 \caption{Chi tiết bài tập theo góc nhìn sinh viên.}
 \label{fig:ui-sv-bai-tap}
 \end{figure}
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.95\textwidth]{Hinhve/ui-photos/ui-21-sv-noi-dung-cau-kiem-tra.png}
 \caption{Nội dung một câu kiểm tra mà sinh viên phải đáp ứng.}
@@ -485,22 +484,22 @@ kiểm tra gì (Hình~\ref{fig:ui-sv-cau}).
 
 Lịch sử nộp bài liệt kê các lần nộp kèm tệp, phạm vi câu đã chọn và trạng thái chấm
 (Hình~\ref{fig:ui-sv-lich-su}). Mở một lần nộp cho thấy điểm của lần nộp, điểm cả bài và điểm
-từng câu (Hình~\ref{fig:ui-sv-ket-qua}); chi tiết các bước đã chấm gồm trạng thái đạt, điểm,
+từng câu (Hình~\ref{fig:ui-sv-ket-qua}). Chi tiết các bước đã chấm gồm trạng thái đạt, điểm,
 thời gian chạy và yêu cầu đã gửi (Hình~\ref{fig:ui-sv-buoc}).
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.95\textwidth]{Hinhve/ui-photos/ui-22-sv-lich-su-nop-bai.png}
 \caption{Lịch sử nộp bài của sinh viên.}
 \label{fig:ui-sv-lich-su}
 \end{figure}
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.95\textwidth]{Hinhve/ui-photos/ui-23-sv-ket-qua-bai-nop.png}
 \caption{Kết quả của một lần nộp bài.}
 \label{fig:ui-sv-ket-qua}
 \end{figure}
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.95\textwidth]{Hinhve/ui-photos/ui-24-sv-chi-tiet-buoc.png}
 \caption{Chi tiết các bước đã chấm của một câu.}
@@ -508,17 +507,6 @@ thời gian chạy và yêu cầu đã gửi (Hình~\ref{fig:ui-sv-buoc}).
 \end{figure}
 
 \afterpage{\flushbottom}
-
-\subsection{Tổng hợp kết quả triển khai}
-\label{section:3.1.8}
-
-Cấu hình triển khai hiện tại gồm sáu dịch vụ backend, Keycloak, RustFS và Kafka UI trong namespace web-grading, sáu Application ArgoCD trong namespace argocd và bộ thành phần quan sát trong namespace observability. Ngoài ra còn một Ingress controller Traefik, một tunnel Cloudflare và giao diện web trên Vercel. Các image backend được lấy từ Docker Hub theo tag phiên bản do workflow phát hành tạo ra, còn cấu hình cụm được lấy từ kho cấu hình theo mô hình GitOps.
-
-Bộ thành phần quan sát đã chạy cùng cụm: Prometheus thu số liệu từ các dịch vụ backend, Tempo nhận dữ liệu truy vết theo giao thức OTLP, còn Grafana hiển thị cả hai trên dashboard dùng chung (mục~\ref{section:3.1.6}). Nhờ đó, độ trễ, tỷ lệ lỗi, mức sử dụng tài nguyên và tiến trình của từng công việc chấm đều quan sát được từ một nơi, và mỗi yêu cầu có thể lần theo các dịch vụ.
-
-Về luồng vận hành, một thay đổi mã nguồn đi qua các bước: chạy kiểm thử, tạo image, cập nhật tag trong kho cấu hình, ArgoCD đồng bộ và thay Pod. Mỗi bước đều để lại dấu vết trong GitHub Actions, GitHub Release, lịch sử commit của kho cấu hình và lịch sử đồng bộ của ArgoCD. Nhờ đó, khi một phiên bản gặp lỗi có thể xác định được image nào đang chạy, cấu hình nào đã tạo ra nó và commit nào cần đảo lại.
-
-Mục~\ref{section:3.2} trình bày các tiêu chí và kịch bản đánh giá hệ thống dựa trên môi trường triển khai này.
 
 \section{Đánh giá hệ thống}
 \label{section:3.2}
@@ -528,7 +516,7 @@ Mục này tập trung vào đánh giá định tính kiến trúc triển khai 
 \subsection{Tiêu chí và phương pháp đánh giá}
 \label{section:3.2.1}
 
-Phạm vi đánh giá định lượng gồm hiệu năng của một số API đọc và tính nhất quán dữ liệu sau một lượt chấm thử. Các chỉ số API gồm thời gian phản hồi trung bình, p50, p95, p99, số yêu cầu mỗi giây và tỷ lệ lỗi. Với lượt chấm thử, thời gian được đo từ lúc bắt đầu tải tệp lên đến khi bài nộp đạt trạng thái cuối và có thể đọc kết quả; dữ liệu ở ba cơ sở dữ liệu được truy vấn chỉ đọc để đối chiếu số lượng bản ghi và trạng thái. Bảo mật và khả năng bảo trì được nhận xét định tính từ cấu hình triển khai và quy trình CI/CD ở mục~\ref{section:3.1}. Phạm vi này không bao gồm kiểm thử chức năng toàn diện, kiểm thử tải ở mức cao và thử nghiệm gây gián đoạn trên cụm; các phần đó được nêu ở mục~\ref{section:3.3}.
+Phạm vi đánh giá định lượng gồm hiệu năng của một số API đọc và tính nhất quán dữ liệu sau một lượt chấm thử. Các chỉ số API gồm thời gian phản hồi trung bình, p50, p95, p99, số yêu cầu mỗi giây và tỷ lệ lỗi. Với lượt chấm thử, thời gian được đo từ lúc bắt đầu tải tệp lên đến khi bài nộp đạt trạng thái cuối và có thể đọc kết quả. Dữ liệu ở ba cơ sở dữ liệu được truy vấn chỉ đọc để đối chiếu số lượng bản ghi và trạng thái.
 
 \subsection{Kịch bản kiểm thử hiệu năng}
 \label{section:3.2.2}
@@ -536,9 +524,9 @@ Phạm vi đánh giá định lượng gồm hiệu năng của một số API �
 \raggedbottom
 Ba kịch bản định lượng được thực hiện trên staging. Kịch bản thứ nhất đo tải ba API chỉ đọc gồm danh sách bài tập, chi tiết bài tập và kết quả cá nhân bằng k6~\cite{k6docs}, ở mức một người dùng ảo và ở mức tăng dần từ một lên ba người dùng ảo trong 151 giây. Kịch bản thứ hai thực hiện một lượt nộp và chấm thật đầu-cuối: tài khoản sinh viên test đã được ghi danh vào bài tập công bố nộp một tệp phù hợp với bài tập, sau đó hệ thống chấm và trả kết quả. Kịch bản thứ ba đối soát dữ liệu sau khi chấm bằng truy vấn chỉ đọc trên ba cơ sở dữ liệu của bài nộp, công việc chấm và kết quả.
 
-Bảng~\ref{tab:performance-results} tổng hợp kết quả hiệu năng của ba kịch bản; Bảng~\ref{tab:grading-data} trình bày thời gian đầu-cuối và kết quả đối soát dữ liệu của lượt chấm.
+Bảng~\ref{tab:performance-results} tổng hợp kết quả hiệu năng của ba kịch bản. Bảng~\ref{tab:grading-data} trình bày thời gian đầu-cuối và kết quả đối soát dữ liệu của lượt chấm.
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
@@ -553,7 +541,7 @@ Chấm bài, 1 người dùng ảo, 1 bài nộp & 56 & 466,753 & 786,736 & 1.88
 \label{tab:performance-results}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \small
 \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{5.6cm}|>{\raggedright\arraybackslash}X|}
@@ -571,17 +559,15 @@ Số lần thử lại của công việc chấm & 0 \\ \hline
 \end{table}
 \afterpage{\flushbottom}
 
-Cả ba kịch bản hoàn tất mà không có yêu cầu lỗi. Khi số người dùng ảo tăng từ một lên ba, p95 giảm từ 958,163 ms xuống 652,607 ms trong khi p99 tăng từ 988,601 ms lên 1.720,390 ms, cho thấy đuôi độ trễ dài ra khi có nhiều yêu cầu đồng thời hơn. Lượt chấm hoàn tất sau 174,684 giây và kết quả đọc được sau 175,218 giây; đối soát ghi nhận đúng một bản ghi ở mỗi dịch vụ, cả ba ở trạng thái DONE và không có lần thử lại.
+Cả ba kịch bản hoàn tất mà không có yêu cầu lỗi. Khi số người dùng ảo tăng từ một lên ba, p95 giảm từ 958,163 ms xuống 652,607 ms trong khi p99 tăng từ 988,601 ms lên 1.720,390 ms, cho thấy đuôi độ trễ dài ra khi có nhiều yêu cầu đồng thời hơn. Lượt chấm hoàn tất sau 174,684 giây và kết quả đọc được sau 175,218 giây. Đối soát ghi nhận đúng một bản ghi ở mỗi dịch vụ, cả ba ở trạng thái DONE và không có lần thử lại.
 
 \subsection{Ưu điểm của kiến trúc triển khai}
 \label{section:3.2.3}
 
-Việc tách mỗi dịch vụ thành một Deployment riêng, một cơ sở dữ liệu riêng và một chart Helm riêng cho phép build, kiểm thử, phát hành và quay lại phiên bản của từng dịch vụ mà không ảnh hưởng đến các dịch vụ khác. Khi dịch vụ kết quả gặp lỗi, luồng nộp bài và chấm bài vẫn có thể tiếp tục ở mức độ nhất định; khi dịch vụ trợ lý AI gặp lỗi, các chức năng quản lý lớp học và chấm bài không bị dừng theo.
+Việc tách mỗi dịch vụ thành một Deployment riêng, một cơ sở dữ liệu riêng và một chart Helm riêng cho phép build, kiểm thử, phát hành và quay lại phiên bản của từng dịch vụ mà không ảnh hưởng đến các dịch vụ khác. Khi dịch vụ kết quả gặp lỗi, luồng nộp bài và chấm bài vẫn có thể tiếp tục ở mức độ nhất định. Khi dịch vụ trợ lý AI gặp lỗi, các chức năng quản lý lớp học và chấm bài không bị dừng theo.
 
-Mô hình GitOps tạo ra một chuỗi truy vết đầy đủ từ commit mã nguồn đến image và commit cấu hình. Mọi thay đổi trạng thái mong muốn của cụm đều nằm trong Git, nên có thể xem lại lịch sử, so sánh hai phiên bản và quay lại phiên bản trước bằng một commit. Cơ chế selfHeal và prune giảm các sai lệch do thao tác thủ công, còn việc tách workflow build khỏi workflow phát hành giúp chỉ những commit đã vượt qua kiểm thử mới được tạo image phát hành.
+Mô hình GitOps tạo ra một chuỗi truy vết đầy đủ từ commit mã nguồn đến image và commit cấu hình, cho phép xem lại lịch sử và quay lại phiên bản trước bằng một commit cấu hình.
 
-
-Việc dùng các dịch vụ quản lý cho PostgreSQL và Kafka giảm công sức vận hành tầng dữ liệu, đồng thời cho phép tập trung vào phần tính toán và nghiệp vụ. Cách đóng gói image nhiều tầng, truyền cấu hình qua biến môi trường và dùng Helm values giúp cùng một image có thể chạy ở nhiều môi trường mà không phải sửa mã nguồn.
 
 \subsection{Hạn chế và rủi ro}
 \label{section:3.2.4}
@@ -594,34 +580,34 @@ Thứ hai, Keycloak đang chạy ở chế độ start-dev và giao diện quả
 
 Thứ ba, dịch vụ thực thi chấm dùng Docker-in-Docker với container privileged. Cách làm này cần thiết để dựng môi trường Docker của bài nộp, nhưng nếu một bài nộp khai thác được lỗ hổng trong container thì mức độ ảnh hưởng có thể lan sang node. Hướng khắc phục là dùng Docker daemon không đặc quyền, rootless container hoặc một môi trường cách ly mạnh hơn như Kata Containers hoặc gVisor.
 
-Thứ tư, cơ chế ghi kết quả chưa có bảo đảm giao dịch. Kết quả được gửi tối đa ba lần, nhưng nếu cả ba lần đều thất bại thì công việc vẫn có thể ở trạng thái DONE trong khi dịch vụ kết quả chưa có bản ghi. Ngoài ra, cơ chế quét công việc tồn đọng không xử lý trạng thái RUNNING; nếu Pod chết giữa lúc chạy, cần đặt lại công việc thủ công. Hai trường hợp này cần được đối soát định kỳ hoặc xử lý bằng một outbox/lease trong tương lai.
+Thứ tư, cơ chế ghi kết quả chưa có bảo đảm giao dịch. Kết quả được gửi tối đa ba lần, nhưng nếu cả ba lần đều thất bại thì công việc vẫn có thể ở trạng thái DONE trong khi dịch vụ kết quả chưa có bản ghi. Ngoài ra, cơ chế quét công việc tồn đọng không xử lý trạng thái RUNNING. Nếu Pod chết giữa lúc chạy, cần đặt lại công việc thủ công. Hai trường hợp này cần được đối soát định kỳ hoặc xử lý bằng một outbox/lease trong tương lai.
 
-Thứ năm, hệ thống chỉ dùng một topic Kafka cho toàn bộ sự kiện do giới hạn của gói miễn phí. Cách này đơn giản nhưng không tách được thời gian lưu trữ, quyền truy cập và số partition theo từng miền nghiệp vụ; khi lưu lượng tăng, một topic duy nhất có thể trở thành điểm nghẽn. Việc xử lý từng bản ghi một cũng giới hạn tốc độ của mỗi consumer.
+Thứ năm, hệ thống chỉ dùng một topic Kafka cho toàn bộ sự kiện do giới hạn của gói miễn phí. Cách này đơn giản nhưng không tách được thời gian lưu trữ, quyền truy cập và số partition theo từng miền nghiệp vụ. Khi lưu lượng tăng, một topic duy nhất có thể trở thành điểm nghẽn. Việc xử lý từng bản ghi một cũng giới hạn tốc độ của mỗi consumer.
 
-Thứ sáu, RustFS chạy một bản sao trên một PVC chỉ cho phép một Pod ghi tại một thời điểm; cặp khóa truy cập của RustFS được đọc từ Secret của Kubernetes, cùng Secret mà các dịch vụ khách dùng để ký yêu cầu, nên không còn nằm trong manifest. Một Pod RustFS gặp sự cố sẽ làm gián đoạn việc tải và đọc tệp bài nộp; dữ liệu cũng chưa có phương án sao lưu tự động. Cần bật sao lưu và cân nhắc chạy nhiều bản sao hoặc dùng lưu trữ đối tượng bên ngoài.
+Thứ sáu, RustFS chạy một bản sao trên một PVC chỉ cho phép một Pod ghi tại một thời điểm. Cặp khóa truy cập của RustFS được đọc từ Secret của Kubernetes, cùng Secret mà các dịch vụ khách dùng để ký yêu cầu, nên không còn nằm trong manifest. Một Pod RustFS gặp sự cố sẽ làm gián đoạn việc tải và đọc tệp bài nộp. Dữ liệu cũng chưa có phương án sao lưu tự động. Cần bật sao lưu và cân nhắc chạy nhiều bản sao hoặc dùng lưu trữ đối tượng bên ngoài.
 
-Thứ bảy, cụm k3s hiện tại chưa có cấu hình high availability và chưa có autoscaling. Số bản sao của dịch vụ thực thi cố định là hai, nên không tự tăng khi hàng đợi dài. Hệ thống đã triển khai quan sát và giám sát tập trung (mục~\ref{section:3.1.6}) giúp theo dõi độ trễ, tỷ lệ lỗi, mức sử dụng tài nguyên và hành vi của từng công việc chấm.
+Thứ bảy, cụm k3s hiện tại chưa có cấu hình high availability và chưa có autoscaling. Số bản sao của dịch vụ thực thi cố định là hai, nên không tự tăng khi hàng đợi dài.
 
-Thứ tám, quy trình CI/CD chưa có bước quét lỗ hổng image, tạo danh mục thành phần phần mềm (SBOM) hoặc ký image; kiểm thử chỉ chạy cho các dịch vụ thay đổi và loại trừ các lớp ApplicationTests. Những khoảng trống này không ảnh hưởng đến chức năng nhưng làm giảm mức độ bảo đảm chất lượng khi số lượng thay đổi tăng.
+Thứ tám, quy trình CI/CD chưa có bước quét lỗ hổng image, tạo danh mục thành phần phần mềm (SBOM) hoặc ký image. Kiểm thử chỉ chạy cho các dịch vụ thay đổi và loại trừ các lớp ApplicationTests. Những khoảng trống này không ảnh hưởng đến chức năng nhưng làm giảm mức độ bảo đảm chất lượng khi số lượng thay đổi tăng.
 
 \section{Hướng phát triển}
 \label{section:3.3}
 
 Từ các hạn chế trên, hướng phát triển của hệ thống được chia thành các nhóm sau.
 
-Về khả năng quan sát, hệ thống đã triển khai Prometheus, Grafana và Tempo (xem mục~\ref{section:3.1.6}). Hiện tại hệ thống chưa có hệ thống cảnh báo tự động, lưu trữ nhật ký tập trung và profil hóa, cần bổ sung Alertmanager, Loki (nhật ký tập trung), Alloy (thu thập telemetry) và Pyroscope (profiling) trong tương lai.
+Về khả năng quan sát, hệ thống chưa có cảnh báo tự động, lưu trữ nhật ký tập trung và profil hóa, cần bổ sung Alertmanager, Loki (nhật ký tập trung), Alloy (thu thập telemetry) và Pyroscope (profiling).
 
 Về độ tin cậy và khả năng mở rộng, cần chuyển cụm k3s lên cấu hình nhiều node hoặc dùng dịch vụ Kubernetes quản lý, bổ sung anti-affinity và PodDisruptionBudget cho các dịch vụ quan trọng, đồng thời dùng Horizontal Pod Autoscaler hoặc KEDA để tăng số bản sao dịch vụ thực thi theo độ dài hàng đợi. Với dịch vụ thực thi, cần thay cơ chế Docker-in-Docker privileged bằng một môi trường cách ly an toàn hơn, hoặc tách việc chạy bài nộp sang một cụm worker riêng.
 
-Về dữ liệu, cần tách topic Kafka theo từng miền nghiệp vụ, tăng số partition và đặt chính sách lưu trữ phù hợp; bổ sung outbox hoặc cơ chế lease để bảo đảm kết quả chấm được ghi ít nhất một lần và để xử lý công việc ở trạng thái RUNNING bị treo. Với PostgreSQL và RustFS, cần có phương án sao lưu, phục hồi và kiểm thử phục hồi định kỳ.
+Về dữ liệu, cần tách topic Kafka theo từng miền nghiệp vụ, tăng số partition và đặt chính sách lưu trữ phù hợp. Bổ sung outbox hoặc cơ chế lease để bảo đảm kết quả chấm được ghi ít nhất một lần và để xử lý công việc ở trạng thái RUNNING bị treo. Với PostgreSQL và RustFS, cần có phương án sao lưu, phục hồi và kiểm thử phục hồi định kỳ.
 
 Về bảo mật, cần chuyển Keycloak sang chế độ vận hành chính thức, giới hạn giao diện quản trị, xóa các Ingress không cần thiết, bổ sung NetworkPolicy giữa các namespace và dịch vụ, đưa Secret sang một hệ thống quản lý tập trung như External Secrets hoặc Vault, đồng thời thêm bước quét lỗ hổng, tạo danh mục thành phần phần mềm (SBOM) và ký image vào quy trình CI/CD.
 
 Về kiểm thử, phạm vi hiện tại mới gồm ba kịch bản ở mục~\ref{section:3.2.2}, nên còn những phần sau chưa thực hiện:
 
 \begin{itemize}
-    \item Kiểm thử chức năng đầu-cuối cho toàn bộ luồng nghiệp vụ: tạo lớp và ghi danh, tạo bài tập cùng tiêu chí chấm, nộp bài, chấm, xem kết quả và phúc khảo, kèm các trường hợp biên như tệp sai định dạng, tệp quá dung lượng, nộp muộn và nộp lại; đồng thời khôi phục các lớp kiểm thử tự động đang bị loại trừ trong quy trình CI.
-    \item Kiểm thử hiệu năng ở mức cao hơn: tăng số người dùng ảo vượt mức ba, chạy các mức tải đỉnh và tăng đột biến để tìm điểm bão hoà; đo thêm mức dùng CPU, bộ nhớ, độ dài hàng đợi và thời gian chấm khi nhiều bài được chấm đồng thời.
+    \item Kiểm thử chức năng đầu-cuối cho toàn bộ luồng nghiệp vụ: tạo lớp và ghi danh, tạo bài tập cùng tiêu chí chấm, nộp bài, chấm, xem kết quả và phúc khảo, kèm các trường hợp biên như tệp sai định dạng, tệp quá dung lượng, nộp muộn và nộp lại, đồng thời khôi phục các lớp kiểm thử tự động đang bị loại trừ trong quy trình CI.
+    \item Kiểm thử hiệu năng ở mức cao hơn: tăng số người dùng ảo vượt mức ba, chạy các mức tải đỉnh và tăng đột biến để tìm điểm bão hoà, đồng thời đo thêm mức dùng CPU, bộ nhớ, độ dài hàng đợi và thời gian chấm khi nhiều bài được chấm đồng thời.
     \item Kiểm thử khả năng phục hồi: dừng Pod hoặc dịch vụ giữa lúc chấm, quay lại image trước, phát lại sự kiện Kafka và tạo sự kiện trùng để xác nhận tính bất biến của quy trình chấm, xử lý công việc ở trạng thái RUNNING bị treo.
     \item Kiểm thử nhất quán dữ liệu ở quy mô lớn: tự động đối soát sau mỗi lượt chấm thay vì đối soát thủ công, và kiểm tra trường hợp ghi kết quả thất bại ở cả ba lần thử.
     \item Kiểm thử bảo mật: quét lỗ hổng image và thư viện phụ thuộc, thử truy cập trái phép qua các Ingress nội bộ còn mở, kiểm tra phân quyền theo vai trò tại API Gateway.
@@ -634,8 +620,6 @@ Các kịch bản trên cần một môi trường staging cô lập để khôn
 \label{section:3.4}
 
 Chương này đã trình bày cách hệ thống được đóng gói và triển khai: giao diện trên Vercel, backend trên cụm k3s, PostgreSQL và Kafka dưới dạng dịch vụ quản lý, RustFS và Keycloak trong cụm. Hệ thống dùng Docker để đóng gói, Helm để mô tả tài nguyên, GitHub Actions để build và phát hành, ArgoCD để đồng bộ theo GitOps, và các Secret của Kubernetes để tách cấu hình nhạy cảm khỏi mã nguồn.
-
-Thiết kế quy trình chấm và các cơ chế nhất quán được trình bày ở Chương 2; Chương này tập trung vào việc triển khai các thành phần liên quan, cách đánh giá chúng và những giới hạn còn tồn tại trong môi trường hiện tại.
 
 Phần đánh giá trình bày kết quả đo ba kịch bản trên staging: tải API đọc ở mức một và ba người dùng ảo, một lượt nộp và chấm thật đầu-cuối, cùng đối soát dữ liệu sau khi chấm. Chương cũng nêu các hạn chế trong môi trường triển khai, các phần kiểm thử chưa thực hiện và hướng cải thiện tương ứng trước khi đưa hệ thống vào vận hành chính thức.
 

@@ -129,7 +129,7 @@ Apache Kafka là một hệ thống trao đổi tin nhắn phân tán, được 
 
 Trong kiến trúc vi dịch vụ, Kafka thường được dùng làm hàng đợi sự kiện nối các dịch vụ xử lý bất đồng bộ: dịch vụ tạo sự kiện (producer) publish tin vào topic sau khi hoàn tất một tác vụ, dịch vụ xử lý (consumer) nhận tin và thực thi. Cách làm này đảm bảo:
 \begin{itemize}
-    \item Producer và consumer là hai quá trình độc lập; bên gửi không phải chờ bên nhận xử lý xong.
+    \item Producer và consumer là hai quá trình độc lập. Bên gửi không phải chờ bên nhận xử lý xong.
     \item Nếu consumer bị quá tải hoặc tạm dừng, các tin nhắn vẫn được lưu bền trong Kafka và sẽ được xử lý khi consumer phục hồi.
     \item Khả năng mở rộng: nhiều consumer có thể cùng đọc từ một topic để xử lý song song~\cite{kreps2011kafka,kafkadocs}.
 \end{itemize}
@@ -144,16 +144,16 @@ Lưu trữ đối tượng (object storage) là phương thức lưu trữ dữ 
 
 Việc sử dụng một máy chủ lưu trữ đối tượng chuyên dụng (object storage server) thay vì lưu bài nộp trực tiếp vào filesystem của server ứng dụng xuất phát từ ba lý do.
 \begin{enumerate}
-    \item Bài nộp của sinh viên là các file zip có kích thước biến động lớn; việc xử lý upload qua server ứng dụng sẽ chiếm dụng tài nguyên (CPU, bộ nhớ, băng thông) của các dịch vụ nghiệp vụ - tách riêng object storage giúp giảm tải cho backend và cho phép scale lưu trữ độc lập.
+    \item Bài nộp của sinh viên là các file zip có kích thước biến động lớn. Việc xử lý upload qua server ứng dụng sẽ chiếm dụng tài nguyên (CPU, bộ nhớ, băng thông) của các dịch vụ nghiệp vụ - tách riêng object storage giúp giảm tải cho backend và cho phép scale lưu trữ độc lập.
     \item Presigned URL cho phép sinh viên tải lên trực tiếp vào object storage mà không cần request đi qua backend, từ đó tăng tốc độ upload và giảm nguy cơ nghẽn ở server ứng dụng.
     \item Object storage cung cấp cơ chế sao lưu, nhân bản và truy cập qua giao thức chuẩn (S3) mà filesystem truyền thống không có, giúp hệ thống đáng tin cậy hơn và dễ phục hồi dữ liệu.
 \end{enumerate}
 
 Ngoài filesystem của server ứng dụng, một phương án hạ tầng khác thường được nhắc tới là dựng riêng một file storage server: máy chủ chia sẻ hoặc truyền tệp qua giao thức mạng truyền thống như NFS hoặc FTP. Cách này cũng tách việc lưu trữ khỏi dịch vụ ứng dụng, nhưng khác object storage ở những điểm quyết định:
 \begin{enumerate}
-    \item Truy cập: file storage server phục vụ dữ liệu theo cấu trúc cây thư mục và thường phải mount volume hoặc dùng client riêng cho từng giao thức; object storage phục vụ qua HTTP REST chuẩn S3, mọi dịch vụ chỉ cần địa chỉ endpoint và cặp khóa truy cập là gọi được bằng SDK có sẵn.
-    \item Mở rộng: file storage server mở rộng chủ yếu theo chiều dọc (nâng ổ đĩa, nâng máy chủ) và khó chia sẻ giữa nhiều máy; object storage mở rộng theo chiều ngang bằng cách thêm node.
-    \item Bảo mật truy cập: phân quyền trên file storage server gắn với thư mục và tài khoản hệ thống; object storage quản quyền theo bucket, bucket policy và hỗ trợ sẵn presigned URL với thời hạn tự hết hạn.
+    \item Truy cập: file storage server phục vụ dữ liệu theo cấu trúc cây thư mục và thường phải mount volume hoặc dùng client riêng cho từng giao thức. Object storage phục vụ qua HTTP REST chuẩn S3, mọi dịch vụ chỉ cần địa chỉ endpoint và cặp khóa truy cập là gọi được bằng SDK có sẵn.
+    \item Mở rộng: file storage server mở rộng chủ yếu theo chiều dọc (nâng ổ đĩa, nâng máy chủ) và khó chia sẻ giữa nhiều máy. Object storage mở rộng theo chiều ngang bằng cách thêm node.
+    \item Bảo mật truy cập: phân quyền trên file storage server gắn với thư mục và tài khoản hệ thống. Object storage quản quyền theo bucket, bucket policy và hỗ trợ sẵn presigned URL với thời hạn tự hết hạn.
     \item Tích hợp sự kiện: object storage phát webhook khi đối tượng được tạo hoặc xóa, còn file storage server không có cơ chế này.
 \end{enumerate}
 
@@ -193,16 +193,11 @@ Tiêu chí lựa chọn RustFS gồm:
 
 Việc chọn RustFS cũng được cân nhắc với các lựa chọn thay thế phổ biến:
 \begin{itemize}
-    \item So với MinIO: MinIO là hệ thống lưu trữ đối tượng tương thích S3 phổ biến nhất và cũng là nguồn cảm hứng trực tiếp cho giao diện của RustFS. Tuy nhiên, từ phiên bản phát hành tháng 5 năm 2025, bản Community Edition của MinIO bị gỡ phần lớn tính năng quản trị trên giao diện web như quản lý người dùng và phân quyền bucket, các tính năng này chỉ còn trong bản thương mại~\cite{minioadminui}; giấy phép của MinIO cũng là AGPL, đặt thêm ràng buộc khi cung cấp phần mềm dưới dạng dịch vụ. RustFS dùng giấy phép Apache 2.0 ít ràng buộc hơn và giữ đầy đủ tính năng quản trị trong bản mã nguồn mở, phù hợp với một đồ án tự vận hành trên cụm riêng.
+    \item So với MinIO: MinIO là hệ thống lưu trữ đối tượng tương thích S3 phổ biến nhất và cũng là nguồn cảm hứng trực tiếp cho giao diện của RustFS. Tuy nhiên, từ phiên bản phát hành tháng 5 năm 2025, bản Community Edition của MinIO bị gỡ phần lớn tính năng quản trị trên giao diện web như quản lý người dùng và phân quyền bucket, các tính năng này chỉ còn trong bản thương mại~\cite{minioadminui}. Giấy phép của MinIO cũng là AGPL, đặt thêm ràng buộc khi cung cấp phần mềm dưới dạng dịch vụ. RustFS dùng giấy phép Apache 2.0 ít ràng buộc hơn và giữ đầy đủ tính năng quản trị trong bản mã nguồn mở, phù hợp với một đồ án tự vận hành trên cụm riêng.
     \item So với Ceph: Ceph là nền tảng lưu trữ phân tán đầy đủ tính năng nhưng nặng về tài nguyên và phức tạp trong vận hành, vượt quá nhu cầu của một cụm k3s một node. RustFS đóng gói thành một file thực thi duy nhất, nhẹ, và vẫn đáp ứng các nhóm API S3 mà hệ thống dùng: quản lý bucket, upload đa phần (multipart), presigned URL và thông báo sự kiện.
 \end{itemize}
 
-Một cơ chế quan trọng được áp dụng là presigned URL: server tạo một đường dẫn truy cập tạm thời (kèm chữ ký) cho phép người dùng upload/download trực tiếp bài nộp vào object storage mà không cần đi qua server ứng dụng~\cite{awss3docs}. Cơ chế này giúp:
-\begin{itemize}
-    \item Giảm tải cho backend (không phải truyền file qua server).
-    \item Tiết kiệm băng thông và tài nguyên của server.
-    \item Tăng tốc độ upload cho người dùng.
-\end{itemize}
+Một cơ chế quan trọng được áp dụng là presigned URL: server tạo một đường dẫn truy cập tạm thời (kèm chữ ký) cho phép người dùng upload/download trực tiếp bài nộp vào object storage mà không cần đi qua server ứng dụng~\cite{awss3docs}. Các lợi ích của cơ chế này đối với quy trình nộp bài đã được nêu ở mục~\ref{section:1.6.1}.
 
 \section{Đóng gói và điều phối ứng dụng}
 \label{section:1.7}
@@ -221,17 +216,17 @@ Kubernetes (thường gọi tắt là K8s) là hệ thống điều phối conta
 
 Trong kiến trúc vi dịch vụ, mỗi dịch vụ được đóng gói thành một Docker image và được Kubernetes điều phối, giúp tự động khởi động lại khi có sự cố, cân bằng tải và mở rộng số lượng bản sao theo nhu cầu.
 
-Người dùng khai báo trạng thái mong muốn của hệ thống bằng các tệp YAML (manifest), trong đó mô tả các đối tượng (object) tiêu chuẩn; Kubernetes liên tục đối chiếu trạng thái thực tế của cụm với trạng thái đã khai báo và tự điều chỉnh lại. Các đối tượng được sử dụng trong đồ án gồm:
+Người dùng khai báo trạng thái mong muốn của hệ thống bằng các tệp YAML (manifest), trong đó mô tả các đối tượng (object) tiêu chuẩn. Kubernetes liên tục đối chiếu trạng thái thực tế của cụm với trạng thái đã khai báo và tự điều chỉnh lại. Các đối tượng được sử dụng trong đồ án gồm:
 
 \begin{itemize}
-    \item Pod: đơn vị triển khai nhỏ nhất của Kubernetes, gồm một hoặc nhiều container chia sẻ cùng địa chỉ mạng, không gian cổng và vòng đời; các container trong cùng một Pod gọi nhau qua localhost. Một Pod bị lỗi hoặc bị xoá sẽ được tạo lại theo mô tả, chứ không được sửa chữa tại chỗ.
-    \item ReplicaSet: đối tượng bảo đảm luôn có đúng số lượng bản sao Pod được chỉ định đang chạy; khi một Pod chết, ReplicaSet tự tạo Pod thay thế.
+    \item Pod: đơn vị triển khai nhỏ nhất của Kubernetes, gồm một hoặc nhiều container chia sẻ cùng địa chỉ mạng, không gian cổng và vòng đời. Các container trong cùng một Pod gọi nhau qua localhost. Một Pod bị lỗi hoặc bị xoá sẽ được tạo lại theo mô tả, chứ không được sửa chữa tại chỗ.
+    \item ReplicaSet: đối tượng bảo đảm luôn có đúng số lượng bản sao Pod được chỉ định đang chạy. Khi một Pod chết, ReplicaSet tự tạo Pod thay thế.
     \item Deployment: đối tượng quản lý nhóm Pod ở tầng cao hơn, khai báo số bản sao, image, biến môi trường và tài nguyên của mỗi Pod, đồng thời điều khiển ReplicaSet để đạt trạng thái đó. Khi image thay đổi, Deployment cập nhật dần từng Pod (rolling update) để dịch vụ không gián đoạn, và cho phép quay lại phiên bản trước khi bản mới gặp lỗi.
-    \item Service: địa chỉ truy cập ổn định cho một nhóm Pod liên tục thay đổi, đồng thời phân tải yêu cầu giữa các Pod đang sẵn sàng. Kiểu ClusterIP chỉ cho phép truy cập trong cụm; kiểu NodePort mở thêm một cổng trên node. Service chọn Pod đích thông qua nhãn (label) gắn trên Pod.
-    \item Ingress: tập quy tắc định tuyến HTTP(S) từ bên ngoài vào các Service theo tên miền và đường dẫn; Ingress controller (ở hệ thống là Traefik) là thành phần thực thi các quy tắc đó. Nhờ có Ingress, một cụm chỉ cần một điểm vào duy nhất thay vì mở cổng cho từng dịch vụ.
+    \item Service: địa chỉ truy cập ổn định cho một nhóm Pod liên tục thay đổi, đồng thời phân tải yêu cầu giữa các Pod đang sẵn sàng. Kiểu ClusterIP chỉ cho phép truy cập trong cụm. Kiểu NodePort mở thêm một cổng trên node. Service chọn Pod đích thông qua nhãn (label) gắn trên Pod.
+    \item Ingress: tập quy tắc định tuyến HTTP(S) từ bên ngoài vào các Service theo tên miền và đường dẫn. Ingress controller (ở hệ thống là Traefik) là thành phần thực thi các quy tắc đó. Nhờ có Ingress, một cụm chỉ cần một điểm vào duy nhất thay vì mở cổng cho từng dịch vụ.
     \item Namespace: phân vùng logic bên trong cụm, dùng để nhóm tài nguyên theo môi trường hoặc nhóm chức năng, giúp giới hạn phạm vi tìm kiếm, phân quyền và xoá dọn.
-    \item Secret và ConfigMap: hai loại đối tượng lưu cấu hình ngoài image. Secret chứa dữ liệu nhạy cảm (mật khẩu, khóa API), ConfigMap chứa cấu hình thông thường; Pod nhận giá trị qua biến môi trường hoặc tệp gắn vào (volume mount). Cách này cho phép dùng chung một image cho nhiều môi trường mà không cần build lại.
-    \item PersistentVolume (PV) và PersistentVolumeClaim (PVC): cơ chế lưu trữ bền của cụm. PVC là yêu cầu dung lượng do người dùng khai báo, Kubernetes gán cho một volume phù hợp; dữ liệu trên volume tồn tại độc lập với vòng đời của Pod nên không mất khi Pod được tạo lại.
+    \item Secret và ConfigMap: hai loại đối tượng lưu cấu hình ngoài image. Secret chứa dữ liệu nhạy cảm (mật khẩu, khóa API), ConfigMap chứa cấu hình thông thường. Pod nhận giá trị qua biến môi trường hoặc tệp gắn vào (volume mount). Cách này cho phép dùng chung một image cho nhiều môi trường mà không cần build lại.
+    \item PersistentVolume (PV) và PersistentVolumeClaim (PVC): cơ chế lưu trữ bền của cụm. PVC là yêu cầu dung lượng do người dùng khai báo, Kubernetes gán cho một volume phù hợp. Dữ liệu trên volume tồn tại độc lập với vòng đời của Pod nên không mất khi Pod được tạo lại.
     \item Sidecar: container phụ chạy cùng container chính trong cùng một Pod để bổ sung năng lực cho Pod, ví dụ Docker daemon chạy bên cạnh ứng dụng để phục vụ việc dựng môi trường chấm bài.
 \end{itemize}
 
@@ -267,7 +262,7 @@ OAuth 2.0 là một khung ủy quyền (authorization framework) mở, cho phép
 OAuth 2.0 định nghĩa một số grant type (phương thức cấp token), mỗi loại phù hợp với một bối cảnh sử dụng:
 \begin{itemize}
     \item Authorization Code Grant - phương thức gồm hai bước: client xin một mã ngắn hạn (authorization code) qua trình duyệt của người dùng, rồi đổi mã đó lấy token tại một endpoint của server mà không qua trình duyệt. Đây là grant type an toàn nhất, phù hợp cho các ứng dụng có backend~\cite{rfc6749}.
-    \item Resource Owner Password Credentials Grant (password grant) cho phép client nhận trực tiếp username/password của người dùng; vì mật khẩu đi qua client nên chỉ được dùng cho các client được tin cậy tuyệt đối, không phù hợp cho ứng dụng web công cộng~\cite{rfc6749}.
+    \item Resource Owner Password Credentials Grant (password grant) cho phép client nhận trực tiếp username/password của người dùng, vì mật khẩu đi qua client nên chỉ được dùng cho các client được tin cậy tuyệt đối, không phù hợp cho ứng dụng web công cộng~\cite{rfc6749}.
     \item Client Credentials Grant dùng cho giao tiếp máy-máy (machine-to-machine), khi client tự xác thực bằng secret của mình mà không cần người dùng~\cite{rfc6749}.
 \end{itemize}
 
@@ -302,11 +297,11 @@ Luồng ở mục~\ref{section:1.8.3} mô tả mô hình xác thực dùng JWT q
 
 Vì ứng dụng frontend là một SPA (Single Page Application) chạy 100\% trên trình duyệt, nó là một client công cộng (public client) - không thể lưu trữ một bí mật (client secret) an toàn trong code JavaScript, vì bất kỳ bí mật nào cũng có thể bị đọc được. Do đó, hệ thống không dùng password grant (yêu cầu client giữ mật khẩu người dùng) mà dùng Authorization Code Grant kết hợp với PKCE (Proof Key for Code Exchange, chuẩn hóa trong RFC 7636 và bắt buộc đối với client công cộng theo RFC 8252)~\cite{rfc7636,rfc8252}.
 
-PKCE là cơ chế bảo vệ authorization code: thay vì dùng client secret, trình duyệt tự sinh một chuỗi ngẫu nhiên entropy cao gọi là code\_verifier, tính giá trị băm (hash) của nó theo phương thức S256 (tức giá trị Base64URL-ENCODE(SHA-256(code\_verifier))) và gửi kèm code\_challenge này vào yêu cầu xin mã xác thực. Sau khi Keycloak trả về authorization code, trình duyệt đổi code thành token bằng cách gửi lại code\_verifier thật; Keycloak tính lại giá trị băm và so khớp với code\_challenge đã lưu. Nếu khớp, token được cấp phát~\cite{rfc7636}.
+PKCE là cơ chế bảo vệ authorization code: thay vì dùng client secret, trình duyệt tự sinh một chuỗi ngẫu nhiên entropy cao gọi là code\_verifier, tính giá trị băm (hash) của nó theo phương thức S256 (tức giá trị Base64URL-ENCODE(SHA-256(code\_verifier))) và gửi kèm code\_challenge này vào yêu cầu xin mã xác thực. Sau khi Keycloak trả về authorization code, trình duyệt đổi code thành token bằng cách gửi lại code\_verifier thật. Keycloak tính lại giá trị băm và so khớp với code\_challenge đã lưu. Nếu khớp, token được cấp phát~\cite{rfc7636}.
 
 Cơ chế này giải quyết bài toán tấn công chặn bắt: nếu một kẻ tấn công có thể chặn hoặc đánh cắp authorization code (ví dụ qua URL redirect bị giả mạo), chúng vẫn không thể đổi code thành token vì không biết code\_verifier - mã chỉ vô dụng nếu không đi kèm chuỗi bí mật sinh tại chỗ~\cite{rfc7636}. Đồng thời, vì mật khẩu người dùng được nhập trực tiếp trên form do Keycloak quản lý (hosted login page) và không bao giờ đi qua ứng dụng frontend, rủi ro lộ mật khẩu tại client cũng được loại bỏ.
 
-Lý do chọn: Authorization Code Flow + PKCE là phương án an toàn nhất có thể áp dụng cho SPA public client; cơ chế đã được chuẩn hóa (RFC) và được hỗ trợ rộng rãi bởi các thư viện như keycloak-js nên không cần tự triển khai; việc giữ token trong bộ nhớ (memory-only) giúp phiên làm việc chỉ tồn tại trong vòng đời tab, hạn chế thiệt hại nếu trình duyệt bị xâm nhập.
+Lý do chọn: Authorization Code Flow + PKCE là phương án an toàn nhất có thể áp dụng cho SPA public client. Cơ chế đã được chuẩn hóa (RFC) và được hỗ trợ rộng rãi bởi các thư viện như keycloak-js nên không cần tự triển khai. Việc giữ token trong bộ nhớ (memory-only) giúp phiên làm việc chỉ tồn tại trong vòng đời tab, hạn chế thiệt hại nếu trình duyệt bị xâm nhập.
 
 Hình \ref{fig:pkce-flow} minh họa luồng PKCE.
 
@@ -359,6 +354,6 @@ Tempo là hệ thống lưu trữ và truy vấn traces (tracing). Tempo nhận 
 \section{Kết luận chương}
 \label{section:1.11}
 
-Chương này đã trình bày các cơ sở lý thuyết và công nghệ được lựa chọn: kiến trúc vi dịch vụ với mẫu DB-per-service; nền tảng Java cùng Spring Boot và Spring AI; lưu trữ quan hệ với ORM; trao đổi tin nhắn bất đồng bộ qua Kafka; lưu trữ đối tượng tương thích S3; đóng gói và điều phối bằng Docker và Kubernetes; quản lý danh tính với OAuth 2.0, OIDC và PKCE; và giao diện React. Các công nghệ được chọn đều là giải pháp mã nguồn mở, ổn định, có cộng đồng hỗ trợ lớn.
+Chương này đã trình bày các cơ sở lý thuyết và công nghệ được lựa chọn. Các công nghệ được chọn đều là giải pháp mã nguồn mở, ổn định, có cộng đồng hỗ trợ lớn và phù hợp với đề tài.
 
 \end{document}

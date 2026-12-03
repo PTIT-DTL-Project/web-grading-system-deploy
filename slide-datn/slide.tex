@@ -1,0 +1,184 @@
+% !TEX program = xelatex
+\documentclass[serif, aspectratio=169]{beamer}
+
+\usepackage{fontspec}
+\newfontfamily\myfont{Liberation Sans}
+\usepackage{polyglossia}
+\setmainlanguage{vietnamese}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{hyperref}
+
+\usepackage{HKUSTstyle}
+\renewcommand{\figurename}{Ảnh}
+\graphicspath{{pic/}}
+\author[Vũ Công Tuấn Dương]{Vũ Công Tuấn Dương -- B22DCKH024\\Nhóm 20}
+\title[Hệ thống chấm bài tự động]{Xây dựng nền tảng quản lý, giao bài và chấm bài\\tự động cho môn Lập trình Web}
+\institute[Khoa CNTT1 - PTIT]{Khoa CNTT1 - Học viện Công nghệ Bưu chính Viễn thông}
+\date{\small \today}
+
+\definecolor{hkustblue}{RGB}{0, 56, 116}
+
+\newcommand{\highlight}[1]{\textbf{\color{hkustblue}#1}}
+
+\begin{document}
+
+% --- Title Slide ---
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% --- Table of Contents ---
+\begin{frame}{Mục lục}
+    \tableofcontents
+\end{frame}
+
+% ============================================================
+\section{Đặt vấn đề và giải pháp}
+
+\begin{frame}{Đặt vấn đề}
+\begin{itemize}
+    \item Chấm bài thực hành thủ công: tốn thời gian, khó chấm đồng loạt, không nhất quán.
+    \item Bài làm của sinh viên dựng khác nhau, khó chạy lại được.
+    \item Yêu cầu: chạy bài trong môi trường cách ly, chấm theo tiêu chí cấu hình trước, chịu được nhiều bài nộp cùng lúc.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Giải pháp}
+\begin{enumerate}
+    \item Giảng viên tạo lớp, giao bài tập kèm các bước chấm cấu hình trước.
+    \item Sinh viên nộp bài dạng zip lên hệ thống lưu trữ đối tượng.
+    \item Chấm \highlight{bất đồng bộ} qua hàng đợi tin nhắn, môi trường cách ly theo bài nộp.
+    \item Kết quả từng bước, điểm tổng hợp hiển thị cho sinh viên và giảng viên.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Phạm vi đồ án}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\highlight{Trong phạm vi}
+\begin{itemize}
+    \item Quản lý lớp học, thành phần điểm, bảng điểm.
+    \item Giao bài tập kèm bước chấm tự động.
+    \item Nộp bài, chấm tự động, xem kết quả.
+    \item Trợ lý AI giải thích kết quả.
+    \item Triển khai k3s, CI/CD, quan sát.
+\end{itemize}
+\end{column}
+\begin{column}{0.44\textwidth}
+\highlight{Ngoài phạm vi}
+\begin{itemize}
+    \item Trắc nghiệm, tự luận.
+    \item Phát hiện đạo văn.
+    \item Quản lý học tập đầy đủ.
+    \item Sao lưu, phục hồi hoàn chỉnh.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ============================================================
+\section{Phân tích và thiết kế hệ thống}
+
+\begin{frame}{Tác nhân và ca chức năng}
+\begin{center}
+    \includegraphics[width=\textwidth,height=0.92\textheight,keepaspectratio]{Hinh2_6_usecase_tong_quan.jpg}
+\end{center}
+\end{frame}
+
+\begin{frame}{Biểu đồ lớp pha thiết kế}
+\begin{center}
+    \includegraphics[width=\textwidth,height=0.92\textheight,keepaspectratio]{Hinh2_29_class_diagram_system.jpg}
+\end{center}
+\end{frame}
+
+\begin{frame}{Biểu đồ quan hệ thực thể (ERD)}
+\begin{center}
+    \includegraphics[width=\textwidth,height=0.92\textheight,keepaspectratio]{vp-erd.jpg}
+\end{center}
+\end{frame}
+
+\begin{frame}{Kiến trúc tổng thể}
+\begin{center}
+    \includegraphics[width=\textwidth,height=0.92\textheight,keepaspectratio]{Hinh2_31_kien_truc_tong_the.png}
+\end{center}
+\end{frame}
+
+\begin{frame}{Giao tiếp giữa các dịch vụ}
+\begin{itemize}
+    \item \highlight{Đồng bộ (REST)}: lấy cấu hình, cập nhật trạng thái, gửi kết quả.
+    \item \highlight{Bất đồng bộ (Kafka)}: chấm không chặn thao tác nộp bài.
+    \item \highlight{RustFS}: sinh viên tải bài trực tiếp bằng presigned URL, webhook kích hoạt chấm.
+    \item \highlight{Keycloak}: JWT kiểm tra tại gateway, các dịch vụ chỉ nhận yêu cầu qua gateway.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Luồng chấm bài tự động}
+\begin{enumerate}
+    \item Sinh viên tải tệp zip lên RustFS.
+    \item Webhook báo hoàn tất, phát sự kiện lên Kafka.
+    \item Thực thi chấm tải cấu hình và tệp nộp.
+    \item Dựng môi trường chạy riêng theo mẫu Docker Compose.
+    \item Chạy lần lượt các câu chấm, dữ liệu sạch giữa các câu.
+    \item Ghi kết quả từng bước, sinh viên xem khi chấm xong.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Thiết kế dịch vụ Thực thi chấm}
+\begin{center}
+    \includegraphics[width=\textwidth,height=0.92\textheight,keepaspectratio]{executor-service-architecture.png}
+\end{center}
+\end{frame}
+
+\begin{frame}{Thiết kế dịch vụ Trợ lý AI}
+\begin{center}
+    \includegraphics[width=\textwidth,height=0.92\textheight,keepaspectratio]{kien_truc_ai_assistant_service_v2.png}
+\end{center}
+\vspace{-0.1cm}
+\begin{itemize}
+    \item Hỏi đáp theo ngữ cảnh bài nộp và kết quả chấm, giải thích lỗi từng bước.
+\end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Triển khai hệ thống}
+
+\begin{frame}{Kiến trúc triển khai trên cụm k3s}
+\begin{center}
+    \includegraphics[width=\textwidth,height=0.92\textheight,keepaspectratio]{Hinh3_1_kien_truc_toan_he_thong.png}
+\end{center}
+\end{frame}
+
+\begin{frame}{Quy trình CI/CD từ mã nguồn đến cụm}
+\begin{center}
+    \includegraphics[width=\textwidth,height=0.92\textheight,keepaspectratio]{gitops-cicd.png}
+\end{center}
+\end{frame}
+
+\begin{frame}{Hệ thống quan sát và giám sát}
+\begin{center}
+    \includegraphics[width=\textwidth,height=0.92\textheight,keepaspectratio]{Hinh3_3_he-thong-quan-sat.png}
+\end{center}
+\end{frame}
+
+% ============================================================
+\section{Kết luận}
+
+\begin{frame}{Kết luận}
+\begin{itemize}
+    \item Nền tảng quản lý, giao bài và chấm bài tự động theo kiến trúc vi dịch vụ: sáu dịch vụ backend, chấm bất đồng bộ trong môi trường cách ly.
+    \item Phát hành tự động đầu-cuối: từ commit mã nguồn đến Pod chạy image mới.
+    \item \highlight{Hướng phát triển:} cách ly an toàn hơn (rootless, gVisor), tách topic Kafka, outbox/lease, cảnh báo tự động.
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\begin{center}
+    {\Large Cảm ơn thầy cô và các bạn đã lắng nghe!}
+\end{center}
+\end{frame}
+
+\end{document}

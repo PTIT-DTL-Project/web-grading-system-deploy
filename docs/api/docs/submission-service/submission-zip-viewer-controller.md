@@ -8,12 +8,13 @@ Mục đích: giải thích chi tiết endpoint xem nội dung file zip nộp b�
 
 ## 1. Tổng quan
 
-`SubmissionController` cung cấp hai endpoint để xem nội dung file zip mà sinh viên nộp:
+`SubmissionController` cung cấp ba endpoint để xem/tải nội dung file zip mà sinh viên nộp:
 
 | Endpoint | Method | Mục đích | Quyền |
 |----------|--------|----------|-------|
 | `/api/v1/submissions/{submissionId}/tree` | GET | Trả về cây thư mục (folder/file) của zip nộp bài | Sinh viên chủ sở hữu HOẶC giảng viên sở hữu lớp của assignment |
 | `/api/v1/submissions/{submissionId}/file` | GET | Trả về nội dung văn bản của một entry trong zip (dùng cho editor read-only) | Sinh viên chủ sở hữu HOẶC giảng viên sở hữu lớp của assignment |
+| `/api/v1/submissions/{submissionId}/download` | GET | Sinh presigned URL tải toàn bộ file zip về máy | Sinh viên chủ sở hữu HOẶC giảng viên sở hữu lớp của assignment |
 
 **Quyền:**
 - Sinh viên: `submission.studentId == callerId` → được xem.
@@ -67,6 +68,15 @@ Nội dung một entry file trong zip, dùng cho editor read-only.
 | `content` | String | Nội dung văn bản (`null` nếu nhị phân) |
 | `truncated` | Boolean | `true` nếu nội dung bị cắt do quá lớn |
 | `message` | String | Thông báo bổ sung (ví dụ "File nhị phân, không thể xem trước") |
+
+### 2.4 `SubmissionZipDownloadResponse` (dto/response)
+URL tải toàn bộ file zip (presigned GET, dùng 1 lần cho trình duyệt tải trực tiếp từ RustFS).
+
+| Trường | Kiểu | Mô tả |
+|--------|------|-------|
+| `submissionId` | UUID | ID submission |
+| `downloadUrl` | String | URL presigned GET (tạo bằng `publicMinioClient`, trình duyệt tải thẳng từ storage, không qua gateway) |
+| `expiresInMinutes` | long | Thời gian hết hạn URL (từ cấu hình `submission.presigned-url-expiry-minutes`) |
 
 ---
 
@@ -222,6 +232,44 @@ X-User-Id: 2be57808-9203-4150-8f29-19aecbe9f725
 
 ---
 
+### 3.3 `download` — Sinh presigned URL tải toàn bộ zip
+
+**Vị trí:** `SubmissionController.download(...)` → `SubmissionService.getSubmissionDownloadUrl(...)` → `RustFSService.generatePresignedDownloadUrl(...)`
+
+**Endpoint:** `GET /api/v1/submissions/{submissionId}/download`
+
+**Path variable:**
+- `submissionId` (UUID)
+
+**Header đầu vào:**
+- `X-User-Id` (String, bắt buộc): ID người gọi (JWT sub). Không phải UUID chính xác → `400`.
+
+**Luồng xử lý:**
+1. Controller kiểm tra `X-User-Id` là UUID canonical.
+2. Gọi `submissionService.getSubmissionDownloadUrl(submissionId, callerId)`.
+3. Service:
+   - `requireOwnedSubmission(submissionId, callerId)` — sinh viên chủ sở hữu hoặc giảng viên sở hữu lớp; khác → 404.
+   - `rustfsService.generatePresignedDownloadUrl(rustfsPath)` — presigned GET URL (endpoint công khai), hạn `presignedUrlExpiryMinutes`.
+4. Trả `SubmissionZipDownloadResponse`; FE đưa URL vào thẳng thẻ tải file (không đi qua gateway, băng thông không tốn backend).
+
+**Ví dụ request:**
+```http
+GET /api/v1/submissions/c49eb1e3-1234-5678-90ab-cdef12345678/download
+X-User-Id: 2be57808-9203-4150-8f29-19aecbe9f725
+```
+
+**Ví dụ response (200):**
+```json
+{"submissionId":"c49eb1e3-1234-5678-90ab-cdef12345678","downloadUrl":"https://storage.../submissions/c49eb1e3-....zip?X-Amz-Algorithm=...&X-Amz-Signature=...","expiresInMinutes":60}
+```
+
+**Mã lỗi:**
+- `400`: `X-User-Id` không phải UUID chính xác.
+- `404`: submission không tồn tại hoặc người gọi không có quyền.
+- `502`: RustFS không khả dụng (khi sinh URL) hoặc course-service không khả dụng (khi kiểm tra lecturer).
+
+---
+
 ## 4. Mã lỗi tóm tắt
 
 | Mã | Nguyên nhân | Ném từ |
@@ -232,7 +280,8 @@ X-User-Id: 2be57808-9203-4150-8f29-19aecbe9f725
 | 404 | Submission không tồn tại | `SubmissionService.requireOwnedSubmission` |
 | 404 | Người gọi không phải chủ sở hữu và không phải giảng viên sở hữu lớp | `SubmissionService.requireOwnedSubmission` |
 | 404 | Entry không tìm thấy trong zip | `SubmissionService.getZipFileContent` |
-| 502 | RustFS không khả dụng | `RustFSService.downloadObject` |
+| 502 | RustFS không khả dụng khi tải zip | `RustFSService.downloadObject` |
+| 502 | RustFS không khả dụng khi sinh URL tải | `RustFSService.generatePresignedDownloadUrl` |
 | 502 | Course-service không khả dụng (khi kiểm tra lecturer) | `CourseServiceClient.getAssignmentOwner` |
 
 ---

@@ -198,6 +198,9 @@
 \citation{rfc6749}
 \abx@aux@cite{0}{rfc6749}
 \abx@aux@segm{0}{0}{rfc6749}
+\citation{rfc6749}
+\abx@aux@cite{0}{rfc6749}
+\abx@aux@segm{0}{0}{rfc6749}
 \@writefile{toc}{\contentsline {subsection}{\numberline {1.7.3}Helm và ArgoCD}{11}{subsection.1.7.3}\protected@file@percent }
 \newlabel{section:1.7.3}{{1.7.3}{11}{Helm và ArgoCD}{subsection.1.7.3}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {1.8}Quản lý danh tính và truy cập}{11}{section.1.8}\protected@file@percent }
@@ -206,9 +209,6 @@
 \newlabel{section:1.8.1}{{1.8.1}{11}{Khái niệm IAM}{subsection.1.8.1}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {1.8.2}OAuth 2.0 - Khái niệm chung về ủy quyền}{11}{subsection.1.8.2}\protected@file@percent }
 \newlabel{section:1.8.2}{{1.8.2}{11}{OAuth 2.0 - Khái niệm chung về ủy quyền}{subsection.1.8.2}{}}
-\citation{rfc6749}
-\abx@aux@cite{0}{rfc6749}
-\abx@aux@segm{0}{0}{rfc6749}
 \citation{rfc6749}
 \abx@aux@cite{0}{rfc6749}
 \abx@aux@segm{0}{0}{rfc6749}
@@ -235,6 +235,8 @@
 \abx@aux@segm{0}{0}{keycloakdocs}
 \@writefile{toc}{\contentsline {subsection}{\numberline {1.8.3}OpenID Connect và JWT}{12}{subsection.1.8.3}\protected@file@percent }
 \newlabel{section:1.8.3}{{1.8.3}{12}{OpenID Connect và JWT}{subsection.1.8.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.8.4}Xác thực trên trình duyệt - Authorization Code Flow và PKCE}{12}{subsection.1.8.4}\protected@file@percent }
+\newlabel{section:1.8.4}{{1.8.4}{12}{Xác thực trên trình duyệt - Authorization Code Flow và PKCE}{subsection.1.8.4}{}}
 \citation{rfc7636}
 \abx@aux@cite{0}{rfc7636}
 \abx@aux@segm{0}{0}{rfc7636}
@@ -247,16 +249,14 @@
 \citation{rfc7636}
 \abx@aux@cite{0}{rfc7636}
 \abx@aux@segm{0}{0}{rfc7636}
-\@writefile{lof}{\contentsline {figure}{\numberline {1.1}{\ignorespaces Luồng xác thực JWT qua API Gateway.}}{13}{figure.caption.11}\protected@file@percent }
-\newlabel{fig:auth-flow}{{1.1}{13}{Luồng xác thực JWT qua API Gateway}{figure.caption.11}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.8.4}Xác thực trên trình duyệt - Authorization Code Flow và PKCE}{13}{subsection.1.8.4}\protected@file@percent }
-\newlabel{section:1.8.4}{{1.8.4}{13}{Xác thực trên trình duyệt - Authorization Code Flow và PKCE}{subsection.1.8.4}{}}
 \citation{reactdocs}
 \abx@aux@cite{0}{reactdocs}
 \abx@aux@segm{0}{0}{reactdocs}
 \citation{typescriptdocs}
 \abx@aux@cite{0}{typescriptdocs}
 \abx@aux@segm{0}{0}{typescriptdocs}
+\@writefile{lof}{\contentsline {figure}{\numberline {1.1}{\ignorespaces Luồng xác thực JWT qua API Gateway.}}{13}{figure.caption.11}\protected@file@percent }
+\newlabel{fig:auth-flow}{{1.1}{13}{Luồng xác thực JWT qua API Gateway}{figure.caption.11}{}}
 \citation{vitedocs}
 \abx@aux@cite{0}{vitedocs}
 \abx@aux@segm{0}{0}{vitedocs}
@@ -316,152 +316,157 @@
 \newlabel{tab:uc-classes-management}{{2.4}{22}{Kịch bản chức năng Quản lý lớp học}{table.caption.18}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {2.5}{\ignorespaces Kịch bản chức năng Quản lý lớp học (tiếp).}}{23}{table.caption.19}\protected@file@percent }
 \newlabel{tab:uc-classes-management-2}{{2.5}{23}{Kịch bản chức năng Quản lý lớp học (tiếp)}{table.caption.19}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {2.3}{\ignorespaces Biểu đồ usecase chi tiết Quản lý bài tập của giảng viên.}}{24}{figure.caption.20}\protected@file@percent }
-\newlabel{fig:uc-assignment-management}{{2.3}{24}{Biểu đồ usecase chi tiết Quản lý bài tập của giảng viên}{figure.caption.20}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {2.6}{\ignorespaces Kịch bản chức năng Quản lý bài tập.}}{24}{table.caption.21}\protected@file@percent }
-\newlabel{tab:uc-assignment-management}{{2.6}{24}{Kịch bản chức năng Quản lý bài tập}{table.caption.21}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {2.7}{\ignorespaces Kịch bản chức năng Quản lý bài tập (tiếp).}}{25}{table.caption.22}\protected@file@percent }
-\newlabel{tab:uc-assignment-management-2}{{2.7}{25}{Kịch bản chức năng Quản lý bài tập (tiếp)}{table.caption.22}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {2.4}{\ignorespaces Biểu đồ usecase chi tiết Xem kết quả chấm của cả lớp dành cho giảng viên.}}{26}{figure.caption.23}\protected@file@percent }
-\newlabel{fig:uc-review-class-results}{{2.4}{26}{Biểu đồ usecase chi tiết Xem kết quả chấm của cả lớp dành cho giảng viên}{figure.caption.23}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {2.8}{\ignorespaces Kịch bản chức năng Xem kết quả chấm của cả lớp.}}{26}{table.caption.24}\protected@file@percent }
-\newlabel{tab:uc-review-class-results}{{2.8}{26}{Kịch bản chức năng Xem kết quả chấm của cả lớp}{table.caption.24}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {2.5}{\ignorespaces Biểu đồ usecase chi tiết Giảng viên trò chuyện với trợ lý AI.}}{27}{figure.caption.25}\protected@file@percent }
-\newlabel{fig:uc-lecturer-chat-ai}{{2.5}{27}{Biểu đồ usecase chi tiết Giảng viên trò chuyện với trợ lý AI}{figure.caption.25}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {2.9}{\ignorespaces Kịch bản chức năng Giảng viên trò chuyện với trợ lý AI.}}{27}{table.caption.26}\protected@file@percent }
-\newlabel{tab:uc-lecturer-chat-ai}{{2.9}{27}{Kịch bản chức năng Giảng viên trò chuyện với trợ lý AI}{table.caption.26}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {d}Kịch bản các chức năng của sinh viên}{28}{subsubsection.2.1.3.4}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2.6}{\ignorespaces Biểu đồ usecase chi tiết Nộp bài tập của sinh viên.}}{28}{figure.caption.27}\protected@file@percent }
-\newlabel{fig:uc-submit-assignment}{{2.6}{28}{Biểu đồ usecase chi tiết Nộp bài tập của sinh viên}{figure.caption.27}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {2.10}{\ignorespaces Kịch bản chức năng Nộp bài tập.}}{29}{table.caption.28}\protected@file@percent }
-\newlabel{tab:uc-submit-assignments}{{2.10}{29}{Kịch bản chức năng Nộp bài tập}{table.caption.28}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {2.7}{\ignorespaces Biểu đồ usecase chi tiết Xem điểm và kết quả cá nhân của sinh viên.}}{30}{figure.caption.29}\protected@file@percent }
-\newlabel{fig:uc-view-scores}{{2.7}{30}{Biểu đồ usecase chi tiết Xem điểm và kết quả cá nhân của sinh viên}{figure.caption.29}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {2.11}{\ignorespaces Kịch bản chức năng Xem điểm và kết quả cá nhân.}}{30}{table.caption.30}\protected@file@percent }
-\newlabel{tab:uc-view-scores}{{2.11}{30}{Kịch bản chức năng Xem điểm và kết quả cá nhân}{table.caption.30}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {2.8}{\ignorespaces Biểu đồ usecase chi tiết Xem kết quả chấm bài tập của bản thân dành cho sinh viên.}}{31}{figure.caption.31}\protected@file@percent }
-\newlabel{fig:uc-review-own-results}{{2.8}{31}{Biểu đồ usecase chi tiết Xem kết quả chấm bài tập của bản thân dành cho sinh viên}{figure.caption.31}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {2.12}{\ignorespaces Kịch bản chức năng Xem kết quả chấm bài tập của bản thân.}}{32}{table.caption.32}\protected@file@percent }
-\newlabel{tab:uc-review-own-results}{{2.12}{32}{Kịch bản chức năng Xem kết quả chấm bài tập của bản thân}{table.caption.32}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {2.9}{\ignorespaces Biểu đồ usecase chi tiết Sinh viên trò chuyện với trợ lý AI.}}{32}{figure.caption.33}\protected@file@percent }
-\newlabel{fig:uc-student-chat-ai}{{2.9}{32}{Biểu đồ usecase chi tiết Sinh viên trò chuyện với trợ lý AI}{figure.caption.33}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {2.13}{\ignorespaces Kịch bản chức năng Sinh viên trò chuyện với trợ lý AI.}}{33}{table.caption.34}\protected@file@percent }
-\newlabel{tab:uc-student-chat-ai}{{2.13}{33}{Kịch bản chức năng Sinh viên trò chuyện với trợ lý AI}{table.caption.34}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.1.4}Biểu đồ lớp toàn hệ thống}{33}{subsection.2.1.4}\protected@file@percent }
-\newlabel{sec:system-class-diagram}{{2.1.4}{33}{Biểu đồ lớp toàn hệ thống}{subsection.2.1.4}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {a}Xác định các lớp của hệ thống}{33}{subsubsection.2.1.4.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {b}Xét quan hệ số lượng giữa các lớp}{34}{subsubsection.2.1.4.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {c}Bổ sung quan hệ đối tượng giữa các lớp}{36}{subsubsection.2.1.4.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {d}Biểu đồ lớp thực thể pha phân tích toàn hệ thống }{39}{subsubsection.2.1.4.4}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2.10}{\ignorespaces Biểu đồ lớp thực thể pha phân tích toàn hệ thống.}}{39}{figure.caption.35}\protected@file@percent }
-\newlabel{fig:class-diagram}{{2.10}{39}{Biểu đồ lớp thực thể pha phân tích toàn hệ thống}{figure.caption.35}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.1.5}Phân rã hệ thống theo miền chức năng}{40}{subsection.2.1.5}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {2.14}{\ignorespaces Phân rã hệ thống thành các miền chức năng.}}{40}{table.caption.36}\protected@file@percent }
-\newlabel{tab:functional-domains}{{2.14}{40}{Phân rã hệ thống thành các miền chức năng}{table.caption.36}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.1.6}Biểu đồ lớp pha phân tích chi tiết từng dịch vụ}{40}{subsection.2.1.6}\protected@file@percent }
-\newlabel{sec:class-design-services}{{2.1.6}{40}{Biểu đồ lớp pha phân tích chi tiết từng dịch vụ}{subsection.2.1.6}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {a}Biểu đồ lớp pha phân tích miền Xác thực và phân quyền}{41}{subsubsection.2.1.6.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2.11}{\ignorespaces Biểu đồ lớp pha phân tích miền Xác thực và phân quyền.}}{41}{figure.caption.37}\protected@file@percent }
-\newlabel{fig:class-auth}{{2.11}{41}{Biểu đồ lớp pha phân tích miền Xác thực và phân quyền}{figure.caption.37}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {b}Biểu đồ lớp pha phân tích dịch vụ quản lý lớp học và điểm}{41}{subsubsection.2.1.6.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2.12}{\ignorespaces Biểu đồ lớp pha phân tích dịch vụ quản lý lớp học và điểm.}}{42}{figure.caption.38}\protected@file@percent }
-\newlabel{fig:class-course}{{2.12}{42}{Biểu đồ lớp pha phân tích dịch vụ quản lý lớp học và điểm}{figure.caption.38}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {c}Biểu đồ lớp pha phân tích dịch vụ nộp bài}{42}{subsubsection.2.1.6.3}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2.13}{\ignorespaces Biểu đồ lớp pha phân tích dịch vụ nộp bài.}}{43}{figure.caption.39}\protected@file@percent }
-\newlabel{fig:class-submission}{{2.13}{43}{Biểu đồ lớp pha phân tích dịch vụ nộp bài}{figure.caption.39}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {d}Biểu đồ lớp pha phân tích dịch vụ thực thi chấm}{43}{subsubsection.2.1.6.4}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2.14}{\ignorespaces Biểu đồ lớp pha phân tích dịch vụ thực thi chấm.}}{43}{figure.caption.40}\protected@file@percent }
-\newlabel{fig:class-executor}{{2.14}{43}{Biểu đồ lớp pha phân tích dịch vụ thực thi chấm}{figure.caption.40}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {e}Biểu đồ lớp pha phân tích dịch vụ kết quả chấm}{43}{subsubsection.2.1.6.5}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2.15}{\ignorespaces Biểu đồ lớp pha phân tích dịch vụ kết quả chấm.}}{44}{figure.caption.41}\protected@file@percent }
-\newlabel{fig:class-result}{{2.15}{44}{Biểu đồ lớp pha phân tích dịch vụ kết quả chấm}{figure.caption.41}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {f}Biểu đồ lớp pha phân tích dịch vụ trợ lý AI}{44}{subsubsection.2.1.6.6}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2.16}{\ignorespaces Biểu đồ lớp pha phân tích dịch vụ trợ lý AI.}}{44}{figure.caption.42}\protected@file@percent }
-\newlabel{fig:class-ai}{{2.16}{44}{Biểu đồ lớp pha phân tích dịch vụ trợ lý AI}{figure.caption.42}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {2.2}Thiết kế hệ thống}{45}{section.2.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.2.1}Biểu đồ lớp thiết kế toàn hệ thống}{45}{subsection.2.2.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2.17}{\ignorespaces Biểu đồ lớp thực thể thiết kế của hệ thống.}}{45}{figure.caption.43}\protected@file@percent }
-\newlabel{fig:he-thong-toan-bo}{{2.17}{45}{Biểu đồ lớp thực thể thiết kế của hệ thống}{figure.caption.43}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2.6}{\ignorespaces Kịch bản chức năng Quản lý lớp học (tiếp).}}{24}{table.caption.20}\protected@file@percent }
+\newlabel{tab:uc-classes-management-3}{{2.6}{24}{Kịch bản chức năng Quản lý lớp học (tiếp)}{table.caption.20}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2.3}{\ignorespaces Biểu đồ usecase chi tiết Quản lý bài tập của giảng viên.}}{25}{figure.caption.21}\protected@file@percent }
+\newlabel{fig:uc-assignment-management}{{2.3}{25}{Biểu đồ usecase chi tiết Quản lý bài tập của giảng viên}{figure.caption.21}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2.7}{\ignorespaces Kịch bản chức năng Quản lý bài tập.}}{25}{table.caption.22}\protected@file@percent }
+\newlabel{tab:uc-assignment-management}{{2.7}{25}{Kịch bản chức năng Quản lý bài tập}{table.caption.22}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2.8}{\ignorespaces Kịch bản chức năng Quản lý bài tập (tiếp).}}{26}{table.caption.23}\protected@file@percent }
+\newlabel{tab:uc-assignment-management-2}{{2.8}{26}{Kịch bản chức năng Quản lý bài tập (tiếp)}{table.caption.23}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2.4}{\ignorespaces Biểu đồ usecase chi tiết Xem kết quả chấm của cả lớp dành cho giảng viên.}}{27}{figure.caption.24}\protected@file@percent }
+\newlabel{fig:uc-review-class-results}{{2.4}{27}{Biểu đồ usecase chi tiết Xem kết quả chấm của cả lớp dành cho giảng viên}{figure.caption.24}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2.9}{\ignorespaces Kịch bản chức năng Xem kết quả chấm của cả lớp.}}{27}{table.caption.25}\protected@file@percent }
+\newlabel{tab:uc-review-class-results}{{2.9}{27}{Kịch bản chức năng Xem kết quả chấm của cả lớp}{table.caption.25}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2.5}{\ignorespaces Biểu đồ usecase chi tiết Giảng viên trò chuyện với trợ lý AI.}}{28}{figure.caption.26}\protected@file@percent }
+\newlabel{fig:uc-lecturer-chat-ai}{{2.5}{28}{Biểu đồ usecase chi tiết Giảng viên trò chuyện với trợ lý AI}{figure.caption.26}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2.10}{\ignorespaces Kịch bản chức năng Giảng viên trò chuyện với trợ lý AI.}}{28}{table.caption.27}\protected@file@percent }
+\newlabel{tab:uc-lecturer-chat-ai}{{2.10}{28}{Kịch bản chức năng Giảng viên trò chuyện với trợ lý AI}{table.caption.27}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {d}Kịch bản các chức năng của sinh viên}{29}{subsubsection.2.1.3.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.6}{\ignorespaces Biểu đồ usecase chi tiết Nộp bài tập của sinh viên.}}{29}{figure.caption.28}\protected@file@percent }
+\newlabel{fig:uc-submit-assignment}{{2.6}{29}{Biểu đồ usecase chi tiết Nộp bài tập của sinh viên}{figure.caption.28}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2.11}{\ignorespaces Kịch bản chức năng Nộp bài tập.}}{30}{table.caption.29}\protected@file@percent }
+\newlabel{tab:uc-submit-assignments}{{2.11}{30}{Kịch bản chức năng Nộp bài tập}{table.caption.29}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2.7}{\ignorespaces Biểu đồ usecase chi tiết Xem điểm và kết quả cá nhân của sinh viên.}}{31}{figure.caption.30}\protected@file@percent }
+\newlabel{fig:uc-view-scores}{{2.7}{31}{Biểu đồ usecase chi tiết Xem điểm và kết quả cá nhân của sinh viên}{figure.caption.30}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2.12}{\ignorespaces Kịch bản chức năng Xem điểm và kết quả cá nhân.}}{31}{table.caption.31}\protected@file@percent }
+\newlabel{tab:uc-view-scores}{{2.12}{31}{Kịch bản chức năng Xem điểm và kết quả cá nhân}{table.caption.31}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2.8}{\ignorespaces Biểu đồ usecase chi tiết Xem kết quả chấm bài tập của bản thân dành cho sinh viên.}}{32}{figure.caption.32}\protected@file@percent }
+\newlabel{fig:uc-review-own-results}{{2.8}{32}{Biểu đồ usecase chi tiết Xem kết quả chấm bài tập của bản thân dành cho sinh viên}{figure.caption.32}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2.13}{\ignorespaces Kịch bản chức năng Xem kết quả chấm bài tập của bản thân.}}{33}{table.caption.33}\protected@file@percent }
+\newlabel{tab:uc-review-own-results}{{2.13}{33}{Kịch bản chức năng Xem kết quả chấm bài tập của bản thân}{table.caption.33}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2.9}{\ignorespaces Biểu đồ usecase chi tiết Sinh viên trò chuyện với trợ lý AI.}}{33}{figure.caption.34}\protected@file@percent }
+\newlabel{fig:uc-student-chat-ai}{{2.9}{33}{Biểu đồ usecase chi tiết Sinh viên trò chuyện với trợ lý AI}{figure.caption.34}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2.14}{\ignorespaces Kịch bản chức năng Sinh viên trò chuyện với trợ lý AI.}}{34}{table.caption.35}\protected@file@percent }
+\newlabel{tab:uc-student-chat-ai}{{2.14}{34}{Kịch bản chức năng Sinh viên trò chuyện với trợ lý AI}{table.caption.35}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1.4}Biểu đồ lớp toàn hệ thống}{34}{subsection.2.1.4}\protected@file@percent }
+\newlabel{sec:system-class-diagram}{{2.1.4}{34}{Biểu đồ lớp toàn hệ thống}{subsection.2.1.4}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {a}Xác định các lớp của hệ thống}{34}{subsubsection.2.1.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {b}Xét quan hệ số lượng giữa các lớp}{35}{subsubsection.2.1.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {c}Bổ sung quan hệ đối tượng giữa các lớp}{37}{subsubsection.2.1.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {d}Biểu đồ lớp thực thể pha phân tích toàn hệ thống }{40}{subsubsection.2.1.4.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.10}{\ignorespaces Biểu đồ lớp thực thể pha phân tích toàn hệ thống.}}{40}{figure.caption.36}\protected@file@percent }
+\newlabel{fig:class-diagram}{{2.10}{40}{Biểu đồ lớp thực thể pha phân tích toàn hệ thống}{figure.caption.36}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1.5}Phân rã hệ thống theo miền chức năng}{41}{subsection.2.1.5}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2.15}{\ignorespaces Phân rã hệ thống thành các miền chức năng.}}{41}{table.caption.37}\protected@file@percent }
+\newlabel{tab:functional-domains}{{2.15}{41}{Phân rã hệ thống thành các miền chức năng}{table.caption.37}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1.6}Biểu đồ lớp pha phân tích chi tiết từng dịch vụ}{41}{subsection.2.1.6}\protected@file@percent }
+\newlabel{sec:class-design-services}{{2.1.6}{41}{Biểu đồ lớp pha phân tích chi tiết từng dịch vụ}{subsection.2.1.6}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {a}Biểu đồ lớp pha phân tích miền Xác thực và phân quyền}{42}{subsubsection.2.1.6.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.11}{\ignorespaces Biểu đồ lớp pha phân tích miền Xác thực và phân quyền.}}{42}{figure.caption.38}\protected@file@percent }
+\newlabel{fig:class-auth}{{2.11}{42}{Biểu đồ lớp pha phân tích miền Xác thực và phân quyền}{figure.caption.38}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {b}Biểu đồ lớp pha phân tích dịch vụ quản lý lớp học và điểm}{42}{subsubsection.2.1.6.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.12}{\ignorespaces Biểu đồ lớp pha phân tích dịch vụ quản lý lớp học và điểm.}}{43}{figure.caption.39}\protected@file@percent }
+\newlabel{fig:class-course}{{2.12}{43}{Biểu đồ lớp pha phân tích dịch vụ quản lý lớp học và điểm}{figure.caption.39}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {c}Biểu đồ lớp pha phân tích dịch vụ nộp bài}{43}{subsubsection.2.1.6.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.13}{\ignorespaces Biểu đồ lớp pha phân tích dịch vụ nộp bài.}}{44}{figure.caption.40}\protected@file@percent }
+\newlabel{fig:class-submission}{{2.13}{44}{Biểu đồ lớp pha phân tích dịch vụ nộp bài}{figure.caption.40}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {d}Biểu đồ lớp pha phân tích dịch vụ thực thi chấm}{44}{subsubsection.2.1.6.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.14}{\ignorespaces Biểu đồ lớp pha phân tích dịch vụ thực thi chấm.}}{44}{figure.caption.41}\protected@file@percent }
+\newlabel{fig:class-executor}{{2.14}{44}{Biểu đồ lớp pha phân tích dịch vụ thực thi chấm}{figure.caption.41}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {e}Biểu đồ lớp pha phân tích dịch vụ kết quả chấm}{44}{subsubsection.2.1.6.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.15}{\ignorespaces Biểu đồ lớp pha phân tích dịch vụ kết quả chấm.}}{45}{figure.caption.42}\protected@file@percent }
+\newlabel{fig:class-result}{{2.15}{45}{Biểu đồ lớp pha phân tích dịch vụ kết quả chấm}{figure.caption.42}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {f}Biểu đồ lớp pha phân tích dịch vụ trợ lý AI}{45}{subsubsection.2.1.6.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.16}{\ignorespaces Biểu đồ lớp pha phân tích dịch vụ trợ lý AI.}}{45}{figure.caption.43}\protected@file@percent }
+\newlabel{fig:class-ai}{{2.16}{45}{Biểu đồ lớp pha phân tích dịch vụ trợ lý AI}{figure.caption.43}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {2.2}Thiết kế hệ thống}{46}{section.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2.1}Biểu đồ lớp thiết kế toàn hệ thống}{46}{subsection.2.2.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.17}{\ignorespaces Biểu đồ lớp thực thể thiết kế của hệ thống.}}{46}{figure.caption.44}\protected@file@percent }
+\newlabel{fig:he-thong-toan-bo}{{2.17}{46}{Biểu đồ lớp thực thể thiết kế của hệ thống}{figure.caption.44}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.2.2}Biểu đồ lớp thiết kế chi tiết từng dịch vụ}{46}{subsection.2.2.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {a}Dịch vụ Xác thực và phân quyền}{46}{subsubsection.2.2.2.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2.18}{\ignorespaces Biểu đồ lớp thiết kế dịch vụ Xác thực và phân quyền.}}{46}{figure.caption.44}\protected@file@percent }
-\newlabel{fig:class-auth-service}{{2.18}{46}{Biểu đồ lớp thiết kế dịch vụ Xác thực và phân quyền}{figure.caption.44}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {b}Dịch vụ Quản lý lớp học và điểm}{46}{subsubsection.2.2.2.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2.19}{\ignorespaces Biểu đồ lớp thiết kế dịch vụ Quản lý lớp học và điểm.}}{46}{figure.caption.45}\protected@file@percent }
-\newlabel{fig:class-course-service}{{2.19}{46}{Biểu đồ lớp thiết kế dịch vụ Quản lý lớp học và điểm}{figure.caption.45}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {c}Dịch vụ Nộp bài}{46}{subsubsection.2.2.2.3}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2.20}{\ignorespaces Biểu đồ lớp thiết kế dịch vụ Nộp bài.}}{47}{figure.caption.46}\protected@file@percent }
-\newlabel{fig:class-submission-service}{{2.20}{47}{Biểu đồ lớp thiết kế dịch vụ Nộp bài}{figure.caption.46}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {d}Dịch vụ Thực thi chấm}{47}{subsubsection.2.2.2.4}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2.21}{\ignorespaces Biểu đồ lớp thiết kế dịch vụ Thực thi chấm.}}{48}{figure.caption.47}\protected@file@percent }
-\newlabel{fig:class-executor-service}{{2.21}{48}{Biểu đồ lớp thiết kế dịch vụ Thực thi chấm}{figure.caption.47}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {e}Dịch vụ Kết quả chấm}{48}{subsubsection.2.2.2.5}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2.22}{\ignorespaces Biểu đồ lớp thiết kế dịch vụ Kết quả chấm.}}{49}{figure.caption.48}\protected@file@percent }
-\newlabel{fig:class-result-service}{{2.22}{49}{Biểu đồ lớp thiết kế dịch vụ Kết quả chấm}{figure.caption.48}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {f}Dịch vụ Trợ lý AI}{49}{subsubsection.2.2.2.6}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2.23}{\ignorespaces Biểu đồ lớp thiết kế dịch vụ Trợ lý AI.}}{50}{figure.caption.49}\protected@file@percent }
-\newlabel{fig:class-ai-service}{{2.23}{50}{Biểu đồ lớp thiết kế dịch vụ Trợ lý AI}{figure.caption.49}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.2.3}Thiết kế cơ sở dữ liệu theo dịch vụ}{50}{subsection.2.2.3}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2.24}{\ignorespaces Biểu đồ quan hệ thực thể (ERD) của hệ thống.}}{51}{figure.caption.50}\protected@file@percent }
-\newlabel{fig:erd}{{2.24}{51}{Biểu đồ quan hệ thực thể (ERD) của hệ thống}{figure.caption.50}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.2.4}Sơ đồ tuần tự các chức năng}{51}{subsection.2.2.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {a}Đăng nhập}{51}{subsubsection.2.2.4.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2.25}{\ignorespaces Sơ đồ tuần tự chức năng Đăng nhập.}}{52}{figure.caption.51}\protected@file@percent }
-\newlabel{fig:seq-dang-nhap}{{2.25}{52}{Sơ đồ tuần tự chức năng Đăng nhập}{figure.caption.51}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {b}Quản lý lớp học}{52}{subsubsection.2.2.4.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2.26}{\ignorespaces Sơ đồ tuần tự chức năng Xem lớp.}}{53}{figure.caption.52}\protected@file@percent }
-\newlabel{fig:seq-quan-ly-lop}{{2.26}{53}{Sơ đồ tuần tự chức năng Xem lớp}{figure.caption.52}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {2.27}{\ignorespaces Sơ đồ tuần tự chức năng Xem chi tiết lớp.}}{53}{figure.caption.53}\protected@file@percent }
-\newlabel{fig:seq-quan-ly-lop-chitiet}{{2.27}{53}{Sơ đồ tuần tự chức năng Xem chi tiết lớp}{figure.caption.53}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {c}Quản lý bài tập}{53}{subsubsection.2.2.4.3}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2.28}{\ignorespaces Sơ đồ tuần tự chức năng Quản lý bài tập.}}{54}{figure.caption.54}\protected@file@percent }
-\newlabel{fig:seq-quan-ly-bai-tap}{{2.28}{54}{Sơ đồ tuần tự chức năng Quản lý bài tập}{figure.caption.54}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {d}Xem kết quả chấm của cả lớp}{54}{subsubsection.2.2.4.4}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2.29}{\ignorespaces Sơ đồ tuần tự chức năng Xem kết quả chấm của cả lớp.}}{55}{figure.caption.55}\protected@file@percent }
-\newlabel{fig:seq-xem-ket-qua-lop}{{2.29}{55}{Sơ đồ tuần tự chức năng Xem kết quả chấm của cả lớp}{figure.caption.55}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {e}Nộp bài tập}{55}{subsubsection.2.2.4.5}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2.30}{\ignorespaces Sơ đồ tuần tự chức năng Nộp bài tập.}}{56}{figure.caption.56}\protected@file@percent }
-\newlabel{fig:seq-nop-bai}{{2.30}{56}{Sơ đồ tuần tự chức năng Nộp bài tập}{figure.caption.56}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {f}Xem kết quả chấm bài tập của bản thân}{57}{subsubsection.2.2.4.6}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2.31}{\ignorespaces Sơ đồ tuần tự chức năng Xem kết quả chấm bài tập của bản thân.}}{57}{figure.caption.57}\protected@file@percent }
-\newlabel{fig:seq-xem-ket-qua-cua-than}{{2.31}{57}{Sơ đồ tuần tự chức năng Xem kết quả chấm bài tập của bản thân}{figure.caption.57}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {g}Xem điểm và kết quả cá nhân}{58}{subsubsection.2.2.4.7}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2.32}{\ignorespaces Sơ đồ tuần tự chức năng Xem điểm và kết quả cá nhân.}}{59}{figure.caption.58}\protected@file@percent }
-\newlabel{fig:seq-xem-diem-ca-nhan}{{2.32}{59}{Sơ đồ tuần tự chức năng Xem điểm và kết quả cá nhân}{figure.caption.58}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {h}Trò chuyện với trợ lý AI}{60}{subsubsection.2.2.4.8}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2.33}{\ignorespaces Sơ đồ tuần tự chức năng Trò chuyện với trợ lý AI.}}{60}{figure.caption.59}\protected@file@percent }
-\newlabel{fig:seq-tro-chuyen-ai}{{2.33}{60}{Sơ đồ tuần tự chức năng Trò chuyện với trợ lý AI}{figure.caption.59}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.2.5}Kiến trúc hệ thống}{60}{subsection.2.2.5}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2.34}{\ignorespaces Kiến trúc tổng thể của hệ thống.}}{61}{figure.caption.60}\protected@file@percent }
-\newlabel{fig:architecture}{{2.34}{61}{Kiến trúc tổng thể của hệ thống}{figure.caption.60}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.2.6}Thiết kế quy trình chấm bài tự động}{62}{subsection.2.2.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {a}Kiến trúc dịch vụ thực thi chấm bài}{62}{subsubsection.2.2.6.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2.35}{\ignorespaces Kiến trúc dịch vụ Thực thi chấm (executor-service).}}{63}{figure.caption.61}\protected@file@percent }
-\newlabel{fig:executor-architecture}{{2.35}{63}{Kiến trúc dịch vụ Thực thi chấm (executor-service)}{figure.caption.61}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {b}Tổng quan luồng chấm bài tự động}{63}{subsubsection.2.2.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {a}Dịch vụ Xác thực và phân quyền}{47}{subsubsection.2.2.2.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.18}{\ignorespaces Biểu đồ lớp thiết kế dịch vụ Xác thực và phân quyền.}}{47}{figure.caption.45}\protected@file@percent }
+\newlabel{fig:class-auth-service}{{2.18}{47}{Biểu đồ lớp thiết kế dịch vụ Xác thực và phân quyền}{figure.caption.45}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {b}Dịch vụ Quản lý lớp học và điểm}{47}{subsubsection.2.2.2.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.19}{\ignorespaces Biểu đồ lớp thiết kế dịch vụ Quản lý lớp học và điểm.}}{47}{figure.caption.46}\protected@file@percent }
+\newlabel{fig:class-course-service}{{2.19}{47}{Biểu đồ lớp thiết kế dịch vụ Quản lý lớp học và điểm}{figure.caption.46}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {c}Dịch vụ Nộp bài}{47}{subsubsection.2.2.2.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.20}{\ignorespaces Biểu đồ lớp thiết kế dịch vụ Nộp bài.}}{48}{figure.caption.47}\protected@file@percent }
+\newlabel{fig:class-submission-service}{{2.20}{48}{Biểu đồ lớp thiết kế dịch vụ Nộp bài}{figure.caption.47}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {d}Dịch vụ Thực thi chấm}{48}{subsubsection.2.2.2.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.21}{\ignorespaces Biểu đồ lớp thiết kế dịch vụ Thực thi chấm.}}{49}{figure.caption.48}\protected@file@percent }
+\newlabel{fig:class-executor-service}{{2.21}{49}{Biểu đồ lớp thiết kế dịch vụ Thực thi chấm}{figure.caption.48}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {e}Dịch vụ Kết quả chấm}{49}{subsubsection.2.2.2.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.22}{\ignorespaces Biểu đồ lớp thiết kế dịch vụ Kết quả chấm.}}{50}{figure.caption.49}\protected@file@percent }
+\newlabel{fig:class-result-service}{{2.22}{50}{Biểu đồ lớp thiết kế dịch vụ Kết quả chấm}{figure.caption.49}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {f}Dịch vụ Trợ lý AI}{50}{subsubsection.2.2.2.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.23}{\ignorespaces Biểu đồ lớp thiết kế dịch vụ Trợ lý AI.}}{51}{figure.caption.50}\protected@file@percent }
+\newlabel{fig:class-ai-service}{{2.23}{51}{Biểu đồ lớp thiết kế dịch vụ Trợ lý AI}{figure.caption.50}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2.3}Thiết kế cơ sở dữ liệu theo dịch vụ}{51}{subsection.2.2.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.24}{\ignorespaces Biểu đồ quan hệ thực thể (ERD) của hệ thống.}}{52}{figure.caption.51}\protected@file@percent }
+\newlabel{fig:erd}{{2.24}{52}{Biểu đồ quan hệ thực thể (ERD) của hệ thống}{figure.caption.51}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2.4}Sơ đồ tuần tự các chức năng}{52}{subsection.2.2.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {a}Đăng nhập}{52}{subsubsection.2.2.4.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.25}{\ignorespaces Sơ đồ tuần tự chức năng Đăng nhập.}}{53}{figure.caption.52}\protected@file@percent }
+\newlabel{fig:seq-dang-nhap}{{2.25}{53}{Sơ đồ tuần tự chức năng Đăng nhập}{figure.caption.52}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {b}Quản lý lớp học}{53}{subsubsection.2.2.4.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.26}{\ignorespaces Sơ đồ tuần tự chức năng Xem lớp.}}{54}{figure.caption.53}\protected@file@percent }
+\newlabel{fig:seq-quan-ly-lop}{{2.26}{54}{Sơ đồ tuần tự chức năng Xem lớp}{figure.caption.53}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2.27}{\ignorespaces Sơ đồ tuần tự chức năng Xem chi tiết lớp.}}{54}{figure.caption.54}\protected@file@percent }
+\newlabel{fig:seq-quan-ly-lop-chitiet}{{2.27}{54}{Sơ đồ tuần tự chức năng Xem chi tiết lớp}{figure.caption.54}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {c}Quản lý bài tập}{54}{subsubsection.2.2.4.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.28}{\ignorespaces Sơ đồ tuần tự chức năng Quản lý bài tập.}}{55}{figure.caption.55}\protected@file@percent }
+\newlabel{fig:seq-quan-ly-bai-tap}{{2.28}{55}{Sơ đồ tuần tự chức năng Quản lý bài tập}{figure.caption.55}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {d}Xem kết quả chấm của cả lớp}{55}{subsubsection.2.2.4.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.29}{\ignorespaces Sơ đồ tuần tự chức năng Xem kết quả chấm của cả lớp.}}{56}{figure.caption.56}\protected@file@percent }
+\newlabel{fig:seq-xem-ket-qua-lop}{{2.29}{56}{Sơ đồ tuần tự chức năng Xem kết quả chấm của cả lớp}{figure.caption.56}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {e}Nộp bài tập}{56}{subsubsection.2.2.4.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.30}{\ignorespaces Sơ đồ tuần tự chức năng Nộp bài tập.}}{57}{figure.caption.57}\protected@file@percent }
+\newlabel{fig:seq-nop-bai}{{2.30}{57}{Sơ đồ tuần tự chức năng Nộp bài tập}{figure.caption.57}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {f}Xem kết quả chấm bài tập của bản thân}{58}{subsubsection.2.2.4.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.31}{\ignorespaces Sơ đồ tuần tự chức năng Xem kết quả chấm bài tập của bản thân.}}{58}{figure.caption.58}\protected@file@percent }
+\newlabel{fig:seq-xem-ket-qua-cua-than}{{2.31}{58}{Sơ đồ tuần tự chức năng Xem kết quả chấm bài tập của bản thân}{figure.caption.58}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {g}Xem điểm và kết quả cá nhân}{59}{subsubsection.2.2.4.7}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.32}{\ignorespaces Sơ đồ tuần tự chức năng Xem điểm và kết quả cá nhân.}}{60}{figure.caption.59}\protected@file@percent }
+\newlabel{fig:seq-xem-diem-ca-nhan}{{2.32}{60}{Sơ đồ tuần tự chức năng Xem điểm và kết quả cá nhân}{figure.caption.59}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {h}Trò chuyện với trợ lý AI}{61}{subsubsection.2.2.4.8}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.33}{\ignorespaces Sơ đồ tuần tự chức năng Trò chuyện với trợ lý AI.}}{61}{figure.caption.60}\protected@file@percent }
+\newlabel{fig:seq-tro-chuyen-ai}{{2.33}{61}{Sơ đồ tuần tự chức năng Trò chuyện với trợ lý AI}{figure.caption.60}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2.5}Kiến trúc hệ thống}{61}{subsection.2.2.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.34}{\ignorespaces Kiến trúc tổng thể của hệ thống.}}{62}{figure.caption.61}\protected@file@percent }
+\newlabel{fig:architecture}{{2.34}{62}{Kiến trúc tổng thể của hệ thống}{figure.caption.61}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2.6}Thiết kế quy trình chấm bài tự động}{63}{subsection.2.2.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {a}Kiến trúc dịch vụ thực thi chấm bài}{63}{subsubsection.2.2.6.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.35}{\ignorespaces Kiến trúc dịch vụ Thực thi chấm (executor-service).}}{64}{figure.caption.62}\protected@file@percent }
+\newlabel{fig:executor-architecture}{{2.35}{64}{Kiến trúc dịch vụ Thực thi chấm (executor-service)}{figure.caption.62}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {b}Tổng quan luồng chấm bài tự động}{64}{subsubsection.2.2.6.2}\protected@file@percent }
 \citation{newman2021building}
 \abx@aux@cite{0}{newman2021building}
 \abx@aux@segm{0}{0}{newman2021building}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {c}Nhất quán dữ liệu trong quy trình chấm bài với Grading Saga}{64}{subsubsection.2.2.6.3}\protected@file@percent }
-\newlabel{sec:grading-saga}{{c}{64}{Nhất quán dữ liệu trong quy trình chấm bài với Grading Saga}{subsubsection.2.2.6.3}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {2.15}{\ignorespaces Các trạng thái của một công việc chấm bài.}}{64}{table.caption.62}\protected@file@percent }
-\newlabel{tab:grading-job-status}{{2.15}{64}{Các trạng thái của một công việc chấm bài}{table.caption.62}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {d}Cấu hình chấm bài qua JSON}{66}{subsubsection.2.2.6.4}\protected@file@percent }
-\newlabel{eq:scoring}{{2.1}{66}{Cấu hình chấm bài qua JSON}{equation.2.1}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {e}Thiết kế môi trường thực thi bằng Testcontainers}{66}{subsubsection.2.2.6.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.2.7}Thiết kế dịch vụ trợ lý AI}{67}{subsection.2.2.7}\protected@file@percent }
-\newlabel{sec:design-ai-service}{{2.2.7}{67}{Thiết kế dịch vụ trợ lý AI}{subsection.2.2.7}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {a}Kiến trúc dịch vụ Trợ lý AI}{67}{subsubsection.2.2.7.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2.36}{\ignorespaces Kiến trúc dịch vụ Trợ lý AI (ai-assistant-service).}}{68}{figure.caption.63}\protected@file@percent }
-\newlabel{fig:ai-assistant-architecture}{{2.36}{68}{Kiến trúc dịch vụ Trợ lý AI (ai-assistant-service)}{figure.caption.63}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {b}Tổng quan luồng}{68}{subsubsection.2.2.7.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {c}Quản lý trạng thái và lưu vết xử lý}{69}{subsubsection.2.2.7.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {c}Nhất quán dữ liệu trong quy trình chấm bài với Grading Saga}{65}{subsubsection.2.2.6.3}\protected@file@percent }
+\newlabel{sec:grading-saga}{{c}{65}{Nhất quán dữ liệu trong quy trình chấm bài với Grading Saga}{subsubsection.2.2.6.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2.16}{\ignorespaces Các trạng thái của một công việc chấm bài.}}{65}{table.caption.63}\protected@file@percent }
+\newlabel{tab:grading-job-status}{{2.16}{65}{Các trạng thái của một công việc chấm bài}{table.caption.63}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {d}Cấu hình chấm bài qua JSON}{67}{subsubsection.2.2.6.4}\protected@file@percent }
+\newlabel{eq:scoring}{{2.1}{67}{Cấu hình chấm bài qua JSON}{equation.2.1}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {e}Thiết kế môi trường thực thi bằng Testcontainers}{67}{subsubsection.2.2.6.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2.7}Thiết kế dịch vụ trợ lý AI}{68}{subsection.2.2.7}\protected@file@percent }
+\newlabel{sec:design-ai-service}{{2.2.7}{68}{Thiết kế dịch vụ trợ lý AI}{subsection.2.2.7}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {a}Kiến trúc dịch vụ Trợ lý AI}{68}{subsubsection.2.2.7.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.36}{\ignorespaces Kiến trúc dịch vụ Trợ lý AI (ai-assistant-service).}}{69}{figure.caption.64}\protected@file@percent }
+\newlabel{fig:ai-assistant-architecture}{{2.36}{69}{Kiến trúc dịch vụ Trợ lý AI (ai-assistant-service)}{figure.caption.64}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {b}Tổng quan luồng}{69}{subsubsection.2.2.7.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {c}Quản lý trạng thái và lưu vết xử lý}{70}{subsubsection.2.2.7.3}\protected@file@percent }
 \citation{k3sdocs}
 \abx@aux@cite{0}{k3sdocs}
 \abx@aux@segm{0}{0}{k3sdocs}
 \citation{cloudflaredocs}
 \abx@aux@cite{0}{cloudflaredocs}
 \abx@aux@segm{0}{0}{cloudflaredocs}
+\citation{verceldocs}
+\abx@aux@cite{0}{verceldocs}
+\abx@aux@segm{0}{0}{verceldocs}
 \@writefile{toc}{\contentsline {chapter}{\numberline {3}TRIỂN KHAI VÀ ĐÁNH GIÁ HỆ THỐNG}{71}{chapter.3}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
@@ -471,205 +476,203 @@
 \newlabel{section:3.1}{{3.1}{71}{Triển khai hệ thống}{section.3.1}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.1.1}Môi trường và kiến trúc triển khai}{71}{subsection.3.1.1}\protected@file@percent }
 \newlabel{section:3.1.1}{{3.1.1}{71}{Môi trường và kiến trúc triển khai}{subsection.3.1.1}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.1}{\ignorespaces Kiến trúc triển khai của hệ thống trên cụm k3s.}}{72}{figure.caption.64}\protected@file@percent }
-\newlabel{fig:deployment}{{3.1}{72}{Kiến trúc triển khai của hệ thống trên cụm k3s}{figure.caption.64}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {3.1}{\ignorespaces Các thành phần chính của môi trường triển khai.}}{72}{table.caption.65}\protected@file@percent }
-\newlabel{tab:deploy-components}{{3.1}{72}{Các thành phần chính của môi trường triển khai}{table.caption.65}{}}
-\citation{verceldocs}
-\abx@aux@cite{0}{verceldocs}
-\abx@aux@segm{0}{0}{verceldocs}
 \citation{dockerdocs}
 \abx@aux@cite{0}{dockerdocs}
 \abx@aux@segm{0}{0}{dockerdocs}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.1}{\ignorespaces Kiến trúc triển khai của hệ thống trên cụm k3s.}}{72}{figure.caption.65}\protected@file@percent }
+\newlabel{fig:deployment}{{3.1}{72}{Kiến trúc triển khai của hệ thống trên cụm k3s}{figure.caption.65}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3.1}{\ignorespaces Các thành phần chính của môi trường triển khai.}}{72}{table.caption.66}\protected@file@percent }
+\newlabel{tab:deploy-components}{{3.1}{72}{Các thành phần chính của môi trường triển khai}{table.caption.66}{}}
 \citation{helmdocs}
 \abx@aux@cite{0}{helmdocs}
 \abx@aux@segm{0}{0}{helmdocs}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.2}Đóng gói và cấu hình triển khai}{73}{subsection.3.1.2}\protected@file@percent }
-\newlabel{section:3.1.2}{{3.1.2}{73}{Đóng gói và cấu hình triển khai}{subsection.3.1.2}{}}
 \citation{githubactionsdocs}
 \abx@aux@cite{0}{githubactionsdocs}
 \abx@aux@segm{0}{0}{githubactionsdocs}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.3}Tích hợp liên tục với GitHub Actions}{74}{subsection.3.1.3}\protected@file@percent }
-\newlabel{section:3.1.3}{{3.1.3}{74}{Tích hợp liên tục với GitHub Actions}{subsection.3.1.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.2}Đóng gói và cấu hình triển khai}{73}{subsection.3.1.2}\protected@file@percent }
+\newlabel{section:3.1.2}{{3.1.2}{73}{Đóng gói và cấu hình triển khai}{subsection.3.1.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.3}Tích hợp liên tục với GitHub Actions}{73}{subsection.3.1.3}\protected@file@percent }
+\newlabel{section:3.1.3}{{3.1.3}{73}{Tích hợp liên tục với GitHub Actions}{subsection.3.1.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.2}{\ignorespaces Quy trình CI/CD từ mã nguồn đến cụm triển khai.}}{74}{figure.caption.67}\protected@file@percent }
+\newlabel{fig:cicd}{{3.2}{74}{Quy trình CI/CD từ mã nguồn đến cụm triển khai}{figure.caption.67}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3.2}{\ignorespaces Các giai đoạn của quy trình CI/CD.}}{74}{table.caption.68}\protected@file@percent }
+\newlabel{tab:cicd-stages}{{3.2}{74}{Các giai đoạn của quy trình CI/CD}{table.caption.68}{}}
 \citation{argocddocs}
 \abx@aux@cite{0}{argocddocs}
 \abx@aux@segm{0}{0}{argocddocs}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.2}{\ignorespaces Quy trình CI/CD từ mã nguồn đến cụm triển khai.}}{75}{figure.caption.66}\protected@file@percent }
-\newlabel{fig:cicd}{{3.2}{75}{Quy trình CI/CD từ mã nguồn đến cụm triển khai}{figure.caption.66}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {3.2}{\ignorespaces Các giai đoạn của quy trình CI/CD.}}{75}{table.caption.67}\protected@file@percent }
-\newlabel{tab:cicd-stages}{{3.2}{75}{Các giai đoạn của quy trình CI/CD}{table.caption.67}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.4}Triển khai liên tục với ArgoCD}{75}{subsection.3.1.4}\protected@file@percent }
-\newlabel{section:3.1.4}{{3.1.4}{75}{Triển khai liên tục với ArgoCD}{subsection.3.1.4}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.3}{\ignorespaces Danh sách sáu Application của hệ thống trên ArgoCD.}}{76}{figure.caption.68}\protected@file@percent }
-\newlabel{fig:argocd-apps}{{3.3}{76}{Danh sách sáu Application của hệ thống trên ArgoCD}{figure.caption.68}{}}
 \citation{neondocs}
 \abx@aux@cite{0}{neondocs}
 \abx@aux@segm{0}{0}{neondocs}
 \citation{aivendocs}
 \abx@aux@cite{0}{aivendocs}
 \abx@aux@segm{0}{0}{aivendocs}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.4}{\ignorespaces Cây tài nguyên của Application dịch vụ thực thi.}}{77}{figure.caption.69}\protected@file@percent }
-\newlabel{fig:argocd-tree}{{3.4}{77}{Cây tài nguyên của Application dịch vụ thực thi}{figure.caption.69}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.5}Hạ tầng dùng chung}{77}{subsection.3.1.5}\protected@file@percent }
-\newlabel{section:3.1.5}{{3.1.5}{77}{Hạ tầng dùng chung}{subsection.3.1.5}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.5}{\ignorespaces Xem bản ghi sự kiện trong topic wgs-events-deploy trên Kafka UI.}}{78}{figure.caption.70}\protected@file@percent }
-\newlabel{fig:kafka-ui}{{3.5}{78}{Xem bản ghi sự kiện trong topic wgs-events-deploy trên Kafka UI}{figure.caption.70}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.6}{\ignorespaces Bucket submission-files trên giao diện quản trị RustFS.}}{78}{figure.caption.71}\protected@file@percent }
-\newlabel{fig:rustfs-console}{{3.6}{78}{Bucket submission-files trên giao diện quản trị RustFS}{figure.caption.71}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {3.3}{\ignorespaces Các Secret cấu hình cho cụm triển khai.}}{79}{table.caption.72}\protected@file@percent }
-\newlabel{tab:deploy-secrets}{{3.3}{79}{Các Secret cấu hình cho cụm triển khai}{table.caption.72}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.6}Hệ thống quan sát và giám sát (Observability)}{79}{subsection.3.1.6}\protected@file@percent }
-\newlabel{section:3.1.6}{{3.1.6}{79}{Hệ thống quan sát và giám sát (Observability)}{subsection.3.1.6}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.7}{\ignorespaces Hệ thống quan sát và giám sát (Observability).}}{80}{figure.caption.73}\protected@file@percent }
-\newlabel{fig:he-thong-quan-sat}{{3.7}{80}{Hệ thống quan sát và giám sát (Observability)}{figure.caption.73}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.8}{\ignorespaces Dashboard JVM của một dịch vụ Spring Boot trên Grafana.}}{80}{figure.caption.74}\protected@file@percent }
-\newlabel{fig:grafana-jvm}{{3.8}{80}{Dashboard JVM của một dịch vụ Spring Boot trên Grafana}{figure.caption.74}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.9}{\ignorespaces Danh sách số liệu Prometheus trên Grafana.}}{81}{figure.caption.75}\protected@file@percent }
-\newlabel{fig:grafana-metrics}{{3.9}{81}{Danh sách số liệu Prometheus trên Grafana}{figure.caption.75}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.10}{\ignorespaces Truy vết phân tán trên Grafana với nguồn dữ liệu Tempo.}}{81}{figure.caption.76}\protected@file@percent }
-\newlabel{fig:grafana-traces}{{3.10}{81}{Truy vết phân tán trên Grafana với nguồn dữ liệu Tempo}{figure.caption.76}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.7}Giao diện và chức năng}{81}{subsection.3.1.7}\protected@file@percent }
-\newlabel{section:3.1.7}{{3.1.7}{81}{Giao diện và chức năng}{subsection.3.1.7}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {a}Đăng nhập và trang chủ}{82}{subsubsection.3.1.7.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {3.11}{\ignorespaces Trang đăng nhập Keycloak của hệ thống.}}{82}{figure.caption.77}\protected@file@percent }
-\newlabel{fig:ui-dang-nhap}{{3.11}{82}{Trang đăng nhập Keycloak của hệ thống}{figure.caption.77}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.12}{\ignorespaces Trang chủ sau khi giảng viên đăng nhập.}}{83}{figure.caption.78}\protected@file@percent }
-\newlabel{fig:ui-trang-chu-gv}{{3.12}{83}{Trang chủ sau khi giảng viên đăng nhập}{figure.caption.78}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {b}Quản lý lớp học và điểm}{83}{subsubsection.3.1.7.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {3.13}{\ignorespaces Danh sách lớp học của giảng viên.}}{83}{figure.caption.79}\protected@file@percent }
-\newlabel{fig:ui-ds-lop}{{3.13}{83}{Danh sách lớp học của giảng viên}{figure.caption.79}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.14}{\ignorespaces Chi tiết lớp học với danh sách bài tập.}}{84}{figure.caption.80}\protected@file@percent }
-\newlabel{fig:ui-ct-lop-baitap}{{3.14}{84}{Chi tiết lớp học với danh sách bài tập}{figure.caption.80}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.15}{\ignorespaces Danh sách sinh viên của lớp.}}{84}{figure.caption.81}\protected@file@percent }
-\newlabel{fig:ui-ds-sinh-vien}{{3.15}{84}{Danh sách sinh viên của lớp}{figure.caption.81}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.16}{\ignorespaces Cấu hình thành phần điểm của lớp.}}{85}{figure.caption.82}\protected@file@percent }
-\newlabel{fig:ui-thanh-phan-diem}{{3.16}{85}{Cấu hình thành phần điểm của lớp}{figure.caption.82}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.17}{\ignorespaces Bảng điểm của lớp.}}{86}{figure.caption.83}\protected@file@percent }
-\newlabel{fig:ui-bang-diem}{{3.17}{86}{Bảng điểm của lớp}{figure.caption.83}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {c}Cấu hình câu kiểm tra và bước chấm}{86}{subsubsection.3.1.7.3}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {3.18}{\ignorespaces Danh sách câu kiểm tra của một bài tập.}}{86}{figure.caption.84}\protected@file@percent }
-\newlabel{fig:ui-cau-kiem-tra}{{3.18}{86}{Danh sách câu kiểm tra của một bài tập}{figure.caption.84}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.19}{\ignorespaces Chi tiết bước kiểm tra cấu trúc cơ sở dữ liệu.}}{87}{figure.caption.85}\protected@file@percent }
-\newlabel{fig:ui-buoc-csdl}{{3.19}{87}{Chi tiết bước kiểm tra cấu trúc cơ sở dữ liệu}{figure.caption.85}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.20}{\ignorespaces Chi tiết bước gọi HTTP của một câu kiểm tra.}}{87}{figure.caption.86}\protected@file@percent }
-\newlabel{fig:ui-buoc-http}{{3.20}{87}{Chi tiết bước gọi HTTP của một câu kiểm tra}{figure.caption.86}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {d}Kết quả chấm và trợ lý AI}{87}{subsubsection.3.1.7.4}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {3.21}{\ignorespaces Trợ lý AI đề xuất thao tác và chờ người dùng xác nhận.}}{88}{figure.caption.87}\protected@file@percent }
-\newlabel{fig:ui-tro-ly-ai}{{3.21}{88}{Trợ lý AI đề xuất thao tác và chờ người dùng xác nhận}{figure.caption.87}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.22}{\ignorespaces Danh sách bài nộp của một bài tập.}}{88}{figure.caption.88}\protected@file@percent }
-\newlabel{fig:ui-ds-bai-nop}{{3.22}{88}{Danh sách bài nộp của một bài tập}{figure.caption.88}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.23}{\ignorespaces Kết quả chấm bài của một bài nộp.}}{89}{figure.caption.89}\protected@file@percent }
-\newlabel{fig:ui-ket-qua-cham}{{3.23}{89}{Kết quả chấm bài của một bài nộp}{figure.caption.89}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.24}{\ignorespaces Chi tiết một bước chấm trong kết quả.}}{89}{figure.caption.90}\protected@file@percent }
-\newlabel{fig:ui-buoc-ket-qua}{{3.24}{89}{Chi tiết một bước chấm trong kết quả}{figure.caption.90}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.25}{\ignorespaces Xem nội dung tệp trong bài nộp.}}{90}{figure.caption.91}\protected@file@percent }
-\newlabel{fig:ui-xem-tep}{{3.25}{90}{Xem nội dung tệp trong bài nộp}{figure.caption.91}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {e}Giao diện sinh viên}{90}{subsubsection.3.1.7.5}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {3.26}{\ignorespaces Danh sách lớp của sinh viên.}}{90}{figure.caption.92}\protected@file@percent }
-\newlabel{fig:ui-sv-lop}{{3.26}{90}{Danh sách lớp của sinh viên}{figure.caption.92}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.27}{\ignorespaces Sinh viên xem chi tiết lớp và danh sách bài tập.}}{91}{figure.caption.93}\protected@file@percent }
-\newlabel{fig:ui-sv-ct-lop}{{3.27}{91}{Sinh viên xem chi tiết lớp và danh sách bài tập}{figure.caption.93}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.28}{\ignorespaces Điểm của sinh viên trong lớp.}}{91}{figure.caption.94}\protected@file@percent }
-\newlabel{fig:ui-sv-diem}{{3.28}{91}{Điểm của sinh viên trong lớp}{figure.caption.94}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.29}{\ignorespaces Danh sách sinh viên cùng lớp theo góc nhìn sinh viên.}}{92}{figure.caption.95}\protected@file@percent }
-\newlabel{fig:ui-sv-ds-sv}{{3.29}{92}{Danh sách sinh viên cùng lớp theo góc nhìn sinh viên}{figure.caption.95}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.30}{\ignorespaces Chi tiết bài tập theo góc nhìn sinh viên.}}{92}{figure.caption.96}\protected@file@percent }
-\newlabel{fig:ui-sv-bai-tap}{{3.30}{92}{Chi tiết bài tập theo góc nhìn sinh viên}{figure.caption.96}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.31}{\ignorespaces Nội dung một câu kiểm tra mà sinh viên phải đáp ứng.}}{93}{figure.caption.97}\protected@file@percent }
-\newlabel{fig:ui-sv-cau}{{3.31}{93}{Nội dung một câu kiểm tra mà sinh viên phải đáp ứng}{figure.caption.97}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.32}{\ignorespaces Lịch sử nộp bài của sinh viên.}}{93}{figure.caption.98}\protected@file@percent }
-\newlabel{fig:ui-sv-lich-su}{{3.32}{93}{Lịch sử nộp bài của sinh viên}{figure.caption.98}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.33}{\ignorespaces Kết quả của một lần nộp bài.}}{94}{figure.caption.99}\protected@file@percent }
-\newlabel{fig:ui-sv-ket-qua}{{3.33}{94}{Kết quả của một lần nộp bài}{figure.caption.99}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.34}{\ignorespaces Chi tiết các bước đã chấm của một câu.}}{94}{figure.caption.100}\protected@file@percent }
-\newlabel{fig:ui-sv-buoc}{{3.34}{94}{Chi tiết các bước đã chấm của một câu}{figure.caption.100}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.8}Tổng hợp kết quả triển khai}{94}{subsection.3.1.8}\protected@file@percent }
-\newlabel{section:3.1.8}{{3.1.8}{94}{Tổng hợp kết quả triển khai}{subsection.3.1.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.4}Triển khai liên tục với ArgoCD}{75}{subsection.3.1.4}\protected@file@percent }
+\newlabel{section:3.1.4}{{3.1.4}{75}{Triển khai liên tục với ArgoCD}{subsection.3.1.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.5}Hạ tầng dùng chung}{75}{subsection.3.1.5}\protected@file@percent }
+\newlabel{section:3.1.5}{{3.1.5}{75}{Hạ tầng dùng chung}{subsection.3.1.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.3}{\ignorespaces Danh sách sáu Application của hệ thống trên ArgoCD.}}{76}{figure.caption.69}\protected@file@percent }
+\newlabel{fig:argocd-apps}{{3.3}{76}{Danh sách sáu Application của hệ thống trên ArgoCD}{figure.caption.69}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.4}{\ignorespaces Cây tài nguyên của Application dịch vụ thực thi.}}{76}{figure.caption.70}\protected@file@percent }
+\newlabel{fig:argocd-tree}{{3.4}{76}{Cây tài nguyên của Application dịch vụ thực thi}{figure.caption.70}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.5}{\ignorespaces Xem bản ghi sự kiện trong topic wgs-events-deploy trên Kafka UI.}}{77}{figure.caption.71}\protected@file@percent }
+\newlabel{fig:kafka-ui}{{3.5}{77}{Xem bản ghi sự kiện trong topic wgs-events-deploy trên Kafka UI}{figure.caption.71}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.6}{\ignorespaces Bucket submission-files trên giao diện quản trị RustFS.}}{77}{figure.caption.72}\protected@file@percent }
+\newlabel{fig:rustfs-console}{{3.6}{77}{Bucket submission-files trên giao diện quản trị RustFS}{figure.caption.72}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3.3}{\ignorespaces Các Secret cấu hình cho cụm triển khai.}}{78}{table.caption.73}\protected@file@percent }
+\newlabel{tab:deploy-secrets}{{3.3}{78}{Các Secret cấu hình cho cụm triển khai}{table.caption.73}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.6}Hệ thống quan sát và giám sát (Observability)}{78}{subsection.3.1.6}\protected@file@percent }
+\newlabel{section:3.1.6}{{3.1.6}{78}{Hệ thống quan sát và giám sát (Observability)}{subsection.3.1.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.7}{\ignorespaces Hệ thống quan sát và giám sát (Observability).}}{79}{figure.caption.74}\protected@file@percent }
+\newlabel{fig:he-thong-quan-sat}{{3.7}{79}{Hệ thống quan sát và giám sát (Observability)}{figure.caption.74}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.8}{\ignorespaces Dashboard JVM của một dịch vụ Spring Boot trên Grafana.}}{79}{figure.caption.75}\protected@file@percent }
+\newlabel{fig:grafana-jvm}{{3.8}{79}{Dashboard JVM của một dịch vụ Spring Boot trên Grafana}{figure.caption.75}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.7}Giao diện và chức năng}{79}{subsection.3.1.7}\protected@file@percent }
+\newlabel{section:3.1.7}{{3.1.7}{79}{Giao diện và chức năng}{subsection.3.1.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.9}{\ignorespaces Danh sách số liệu Prometheus trên Grafana.}}{80}{figure.caption.76}\protected@file@percent }
+\newlabel{fig:grafana-metrics}{{3.9}{80}{Danh sách số liệu Prometheus trên Grafana}{figure.caption.76}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.10}{\ignorespaces Truy vết phân tán trên Grafana với nguồn dữ liệu Tempo.}}{80}{figure.caption.77}\protected@file@percent }
+\newlabel{fig:grafana-traces}{{3.10}{80}{Truy vết phân tán trên Grafana với nguồn dữ liệu Tempo}{figure.caption.77}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {a}Đăng nhập và trang chủ}{80}{subsubsection.3.1.7.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.11}{\ignorespaces Trang đăng nhập Keycloak của hệ thống.}}{81}{figure.caption.78}\protected@file@percent }
+\newlabel{fig:ui-dang-nhap}{{3.11}{81}{Trang đăng nhập Keycloak của hệ thống}{figure.caption.78}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.12}{\ignorespaces Trang chủ sau khi giảng viên đăng nhập.}}{81}{figure.caption.79}\protected@file@percent }
+\newlabel{fig:ui-trang-chu-gv}{{3.12}{81}{Trang chủ sau khi giảng viên đăng nhập}{figure.caption.79}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {b}Quản lý lớp học và điểm}{81}{subsubsection.3.1.7.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.13}{\ignorespaces Danh sách lớp học của giảng viên.}}{82}{figure.caption.80}\protected@file@percent }
+\newlabel{fig:ui-ds-lop}{{3.13}{82}{Danh sách lớp học của giảng viên}{figure.caption.80}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.14}{\ignorespaces Chi tiết lớp học với danh sách bài tập.}}{82}{figure.caption.81}\protected@file@percent }
+\newlabel{fig:ui-ct-lop-baitap}{{3.14}{82}{Chi tiết lớp học với danh sách bài tập}{figure.caption.81}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.15}{\ignorespaces Danh sách sinh viên của lớp.}}{83}{figure.caption.82}\protected@file@percent }
+\newlabel{fig:ui-ds-sinh-vien}{{3.15}{83}{Danh sách sinh viên của lớp}{figure.caption.82}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.16}{\ignorespaces Cấu hình thành phần điểm của lớp.}}{83}{figure.caption.83}\protected@file@percent }
+\newlabel{fig:ui-thanh-phan-diem}{{3.16}{83}{Cấu hình thành phần điểm của lớp}{figure.caption.83}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {c}Cấu hình câu kiểm tra và bước chấm}{83}{subsubsection.3.1.7.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.17}{\ignorespaces Bảng điểm của lớp.}}{84}{figure.caption.84}\protected@file@percent }
+\newlabel{fig:ui-bang-diem}{{3.17}{84}{Bảng điểm của lớp}{figure.caption.84}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.18}{\ignorespaces Danh sách câu kiểm tra của một bài tập.}}{84}{figure.caption.85}\protected@file@percent }
+\newlabel{fig:ui-cau-kiem-tra}{{3.18}{84}{Danh sách câu kiểm tra của một bài tập}{figure.caption.85}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.19}{\ignorespaces Chi tiết bước kiểm tra cấu trúc cơ sở dữ liệu.}}{85}{figure.caption.86}\protected@file@percent }
+\newlabel{fig:ui-buoc-csdl}{{3.19}{85}{Chi tiết bước kiểm tra cấu trúc cơ sở dữ liệu}{figure.caption.86}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.20}{\ignorespaces Chi tiết bước gọi HTTP của một câu kiểm tra.}}{85}{figure.caption.87}\protected@file@percent }
+\newlabel{fig:ui-buoc-http}{{3.20}{85}{Chi tiết bước gọi HTTP của một câu kiểm tra}{figure.caption.87}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {d}Kết quả chấm và trợ lý AI}{85}{subsubsection.3.1.7.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.21}{\ignorespaces Trợ lý AI đề xuất thao tác và chờ người dùng xác nhận.}}{86}{figure.caption.88}\protected@file@percent }
+\newlabel{fig:ui-tro-ly-ai}{{3.21}{86}{Trợ lý AI đề xuất thao tác và chờ người dùng xác nhận}{figure.caption.88}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.22}{\ignorespaces Danh sách bài nộp của một bài tập.}}{86}{figure.caption.89}\protected@file@percent }
+\newlabel{fig:ui-ds-bai-nop}{{3.22}{86}{Danh sách bài nộp của một bài tập}{figure.caption.89}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {e}Giao diện sinh viên}{86}{subsubsection.3.1.7.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.23}{\ignorespaces Kết quả chấm bài của một bài nộp.}}{87}{figure.caption.90}\protected@file@percent }
+\newlabel{fig:ui-ket-qua-cham}{{3.23}{87}{Kết quả chấm bài của một bài nộp}{figure.caption.90}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.24}{\ignorespaces Chi tiết một bước chấm trong kết quả.}}{87}{figure.caption.91}\protected@file@percent }
+\newlabel{fig:ui-buoc-ket-qua}{{3.24}{87}{Chi tiết một bước chấm trong kết quả}{figure.caption.91}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.25}{\ignorespaces Xem nội dung tệp trong bài nộp.}}{88}{figure.caption.92}\protected@file@percent }
+\newlabel{fig:ui-xem-tep}{{3.25}{88}{Xem nội dung tệp trong bài nộp}{figure.caption.92}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.26}{\ignorespaces Danh sách lớp của sinh viên.}}{88}{figure.caption.93}\protected@file@percent }
+\newlabel{fig:ui-sv-lop}{{3.26}{88}{Danh sách lớp của sinh viên}{figure.caption.93}{}}
 \citation{k6docs}
 \abx@aux@cite{0}{k6docs}
 \abx@aux@segm{0}{0}{k6docs}
-\@writefile{toc}{\contentsline {section}{\numberline {3.2}Đánh giá hệ thống}{95}{section.3.2}\protected@file@percent }
-\newlabel{section:3.2}{{3.2}{95}{Đánh giá hệ thống}{section.3.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.1}Tiêu chí và phương pháp đánh giá}{95}{subsection.3.2.1}\protected@file@percent }
-\newlabel{section:3.2.1}{{3.2.1}{95}{Tiêu chí và phương pháp đánh giá}{subsection.3.2.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.2}Kịch bản kiểm thử hiệu năng}{95}{subsection.3.2.2}\protected@file@percent }
-\newlabel{section:3.2.2}{{3.2.2}{95}{Kịch bản kiểm thử hiệu năng}{subsection.3.2.2}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {3.4}{\ignorespaces Kết quả kiểm thử hiệu năng trên staging.}}{96}{table.caption.101}\protected@file@percent }
-\newlabel{tab:performance-results}{{3.4}{96}{Kết quả kiểm thử hiệu năng trên staging}{table.caption.101}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {3.5}{\ignorespaces Thời gian và kết quả đối soát dữ liệu của lượt chấm.}}{96}{table.caption.102}\protected@file@percent }
-\newlabel{tab:grading-data}{{3.5}{96}{Thời gian và kết quả đối soát dữ liệu của lượt chấm}{table.caption.102}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.3}Ưu điểm của kiến trúc triển khai}{96}{subsection.3.2.3}\protected@file@percent }
-\newlabel{section:3.2.3}{{3.2.3}{96}{Ưu điểm của kiến trúc triển khai}{subsection.3.2.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.4}Hạn chế và rủi ro}{97}{subsection.3.2.4}\protected@file@percent }
-\newlabel{section:3.2.4}{{3.2.4}{97}{Hạn chế và rủi ro}{subsection.3.2.4}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {3.3}Hướng phát triển}{98}{section.3.3}\protected@file@percent }
-\newlabel{section:3.3}{{3.3}{98}{Hướng phát triển}{section.3.3}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {3.4}Kết luận chương}{99}{section.3.4}\protected@file@percent }
-\newlabel{section:3.4}{{3.4}{99}{Kết luận chương}{section.3.4}{}}
-\@writefile{toc}{\contentsline {chapter}{TÀI LIỆU THAM KHẢO}{103}{section*.104}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.27}{\ignorespaces Sinh viên xem chi tiết lớp và danh sách bài tập.}}{89}{figure.caption.94}\protected@file@percent }
+\newlabel{fig:ui-sv-ct-lop}{{3.27}{89}{Sinh viên xem chi tiết lớp và danh sách bài tập}{figure.caption.94}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.28}{\ignorespaces Điểm của sinh viên trong lớp.}}{89}{figure.caption.95}\protected@file@percent }
+\newlabel{fig:ui-sv-diem}{{3.28}{89}{Điểm của sinh viên trong lớp}{figure.caption.95}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.2}Đánh giá hệ thống}{89}{section.3.2}\protected@file@percent }
+\newlabel{section:3.2}{{3.2}{89}{Đánh giá hệ thống}{section.3.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.1}Tiêu chí và phương pháp đánh giá}{89}{subsection.3.2.1}\protected@file@percent }
+\newlabel{section:3.2.1}{{3.2.1}{89}{Tiêu chí và phương pháp đánh giá}{subsection.3.2.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.29}{\ignorespaces Danh sách sinh viên cùng lớp theo góc nhìn sinh viên.}}{90}{figure.caption.96}\protected@file@percent }
+\newlabel{fig:ui-sv-ds-sv}{{3.29}{90}{Danh sách sinh viên cùng lớp theo góc nhìn sinh viên}{figure.caption.96}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.30}{\ignorespaces Chi tiết bài tập theo góc nhìn sinh viên.}}{90}{figure.caption.97}\protected@file@percent }
+\newlabel{fig:ui-sv-bai-tap}{{3.30}{90}{Chi tiết bài tập theo góc nhìn sinh viên}{figure.caption.97}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.2}Kịch bản kiểm thử hiệu năng}{90}{subsection.3.2.2}\protected@file@percent }
+\newlabel{section:3.2.2}{{3.2.2}{90}{Kịch bản kiểm thử hiệu năng}{subsection.3.2.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.31}{\ignorespaces Nội dung một câu kiểm tra mà sinh viên phải đáp ứng.}}{91}{figure.caption.98}\protected@file@percent }
+\newlabel{fig:ui-sv-cau}{{3.31}{91}{Nội dung một câu kiểm tra mà sinh viên phải đáp ứng}{figure.caption.98}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.32}{\ignorespaces Lịch sử nộp bài của sinh viên.}}{91}{figure.caption.99}\protected@file@percent }
+\newlabel{fig:ui-sv-lich-su}{{3.32}{91}{Lịch sử nộp bài của sinh viên}{figure.caption.99}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.33}{\ignorespaces Kết quả của một lần nộp bài.}}{92}{figure.caption.100}\protected@file@percent }
+\newlabel{fig:ui-sv-ket-qua}{{3.33}{92}{Kết quả của một lần nộp bài}{figure.caption.100}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.34}{\ignorespaces Chi tiết các bước đã chấm của một câu.}}{92}{figure.caption.101}\protected@file@percent }
+\newlabel{fig:ui-sv-buoc}{{3.34}{92}{Chi tiết các bước đã chấm của một câu}{figure.caption.101}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3.4}{\ignorespaces Kết quả kiểm thử hiệu năng trên staging.}}{92}{table.caption.102}\protected@file@percent }
+\newlabel{tab:performance-results}{{3.4}{92}{Kết quả kiểm thử hiệu năng trên staging}{table.caption.102}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3.5}{\ignorespaces Thời gian và kết quả đối soát dữ liệu của lượt chấm.}}{93}{table.caption.103}\protected@file@percent }
+\newlabel{tab:grading-data}{{3.5}{93}{Thời gian và kết quả đối soát dữ liệu của lượt chấm}{table.caption.103}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.3}Ưu điểm của kiến trúc triển khai}{93}{subsection.3.2.3}\protected@file@percent }
+\newlabel{section:3.2.3}{{3.2.3}{93}{Ưu điểm của kiến trúc triển khai}{subsection.3.2.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.4}Hạn chế và rủi ro}{93}{subsection.3.2.4}\protected@file@percent }
+\newlabel{section:3.2.4}{{3.2.4}{93}{Hạn chế và rủi ro}{subsection.3.2.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.3}Hướng phát triển}{94}{section.3.3}\protected@file@percent }
+\newlabel{section:3.3}{{3.3}{94}{Hướng phát triển}{section.3.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.4}Kết luận chương}{96}{section.3.4}\protected@file@percent }
+\newlabel{section:3.4}{{3.4}{96}{Kết luận chương}{section.3.4}{}}
+\@writefile{toc}{\contentsline {chapter}{TÀI LIỆU THAM KHẢO}{99}{section*.105}\protected@file@percent }
 \@writefile{toc}{\ttl@change@i {\@ne }{chapter}{0.0cm}{\bfseries \vspace {0.3cm}}{\bfseries PHỤ LỤC \thecontentslabel : }{}{\titlerule *[0.3pc]{.}\contentspage }\relax }
 \@writefile{toc}{\ttl@change@v {chapter}{}{}{}\relax }
-\@writefile{toc}{\contentsline {chapter}{\numberline {A}Tham khảo cấu hình bài kiểm thử và tệp nhập liệu}{105}{appendix.1.A}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {A}Tham khảo cấu hình bài kiểm thử và tệp nhập liệu}{101}{appendix.1.A}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
 \@writefile{loa}{\addvspace {10\p@ }}
-\newlabel{phu-luc:chapter}{{A}{105}{Tham khảo cấu hình bài kiểm thử và tệp nhập liệu}{appendix.1.A}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {A.1}Cấu trúc câu và bước chấm}{105}{section.1.A.1}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {A.1}{\ignorespaces Các trường cơ bản của câu và bước chấm.}}{105}{table.caption.105}\protected@file@percent }
-\newlabel{tab:plan-step-quick-reference}{{A.1}{105}{Các trường cơ bản của câu và bước chấm}{table.caption.105}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {A.2}Bước HTTP\_REQUEST}{105}{section.1.A.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {A.2}{\ignorespaces Các trường thường dùng trong bước HTTP.}}{105}{table.caption.106}\protected@file@percent }
-\newlabel{tab:http-step-quick-reference}{{A.2}{105}{Các trường thường dùng trong bước HTTP}{table.caption.106}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.2.1}Các loại assertion}{105}{subsection.1.A.2.1}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {A.3}{\ignorespaces Các loại assertion được hỗ trợ và ví dụ.}}{106}{table.caption.107}\protected@file@percent }
-\newlabel{tab:assertion-kinds}{{A.3}{106}{Các loại assertion được hỗ trợ và ví dụ}{table.caption.107}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {A.3}Trích xuất và dùng biến}{106}{section.1.A.3}\protected@file@percent }
-\newlabel{lst:extract-example}{{A.1}{106}{Ví dụ trích xuất mã sách và dùng ở bước sau}{lstlisting.1.A.1}{}}
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {A.1}{\ignorespaces Ví dụ trích xuất mã sách và dùng ở bước sau}}{106}{lstlisting.1.A.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {A.4}Các bước cơ sở dữ liệu}{107}{section.1.A.4}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {A.4}{\ignorespaces Các loại bước kiểm thử cơ sở dữ liệu.}}{107}{table.caption.108}\protected@file@percent }
-\newlabel{tab:db-step-types}{{A.4}{107}{Các loại bước kiểm thử cơ sở dữ liệu}{table.caption.108}{}}
-\newlabel{lst:db-schema-example}{{A.2}{107}{Ví dụ kiểm tra bảng và khóa chính}{lstlisting.1.A.2}{}}
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {A.2}{\ignorespaces Ví dụ kiểm tra bảng và khóa chính}}{107}{lstlisting.1.A.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {A.5}Quy tắc chung của tệp CSV nhập liệu}{107}{section.1.A.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {A.6}Tệp nhập danh sách sinh viên vào lớp}{107}{section.1.A.6}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {A.5}{\ignorespaces Các cột của tệp nhập danh sách sinh viên.}}{108}{table.caption.109}\protected@file@percent }
-\newlabel{tab:csv-students-import}{{A.5}{108}{Các cột của tệp nhập danh sách sinh viên}{table.caption.109}{}}
-\newlabel{lst:csv-students}{{A.3}{108}{Ví dụ tệp nhập danh sách sinh viên}{lstlisting.1.A.3}{}}
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {A.3}{\ignorespaces Ví dụ tệp nhập danh sách sinh viên}}{108}{lstlisting.1.A.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {A.7}Tệp nhập tài khoản hàng loạt}{108}{section.1.A.7}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {A.6}{\ignorespaces Các cột của tệp nhập tài khoản hàng loạt.}}{108}{table.caption.110}\protected@file@percent }
-\newlabel{tab:csv-users-import}{{A.6}{108}{Các cột của tệp nhập tài khoản hàng loạt}{table.caption.110}{}}
-\newlabel{lst:csv-users}{{A.4}{108}{Ví dụ tệp nhập tài khoản hàng loạt}{lstlisting.1.A.4}{}}
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {A.4}{\ignorespaces Ví dụ tệp nhập tài khoản hàng loạt}}{108}{lstlisting.1.A.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{\numberline {B}Phiên bản công nghệ sử dụng}{109}{appendix.1.B}\protected@file@percent }
+\newlabel{phu-luc:chapter}{{A}{101}{Tham khảo cấu hình bài kiểm thử và tệp nhập liệu}{appendix.1.A}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {A.1}Cấu trúc câu và bước chấm}{101}{section.1.A.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {A.1}{\ignorespaces Các trường cơ bản của câu và bước chấm.}}{101}{table.caption.106}\protected@file@percent }
+\newlabel{tab:plan-step-quick-reference}{{A.1}{101}{Các trường cơ bản của câu và bước chấm}{table.caption.106}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {A.2}Bước HTTP\_REQUEST}{101}{section.1.A.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {A.2}{\ignorespaces Các trường thường dùng trong bước HTTP.}}{101}{table.caption.107}\protected@file@percent }
+\newlabel{tab:http-step-quick-reference}{{A.2}{101}{Các trường thường dùng trong bước HTTP}{table.caption.107}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.2.1}Các loại assertion}{101}{subsection.1.A.2.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {A.3}{\ignorespaces Các loại assertion được hỗ trợ và ví dụ.}}{102}{table.caption.108}\protected@file@percent }
+\newlabel{tab:assertion-kinds}{{A.3}{102}{Các loại assertion được hỗ trợ và ví dụ}{table.caption.108}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {A.3}Trích xuất và dùng biến}{102}{section.1.A.3}\protected@file@percent }
+\newlabel{lst:extract-example}{{A.1}{102}{Ví dụ trích xuất mã sách và dùng ở bước sau}{lstlisting.1.A.1}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {A.1}{\ignorespaces Ví dụ trích xuất mã sách và dùng ở bước sau}}{102}{lstlisting.1.A.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {A.4}Các bước cơ sở dữ liệu}{103}{section.1.A.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {A.4}{\ignorespaces Các loại bước kiểm thử cơ sở dữ liệu.}}{103}{table.caption.109}\protected@file@percent }
+\newlabel{tab:db-step-types}{{A.4}{103}{Các loại bước kiểm thử cơ sở dữ liệu}{table.caption.109}{}}
+\newlabel{lst:db-schema-example}{{A.2}{103}{Ví dụ kiểm tra bảng và khóa chính}{lstlisting.1.A.2}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {A.2}{\ignorespaces Ví dụ kiểm tra bảng và khóa chính}}{103}{lstlisting.1.A.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {A.5}Quy tắc chung của tệp CSV nhập liệu}{103}{section.1.A.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {A.6}Tệp nhập danh sách sinh viên vào lớp}{103}{section.1.A.6}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {A.5}{\ignorespaces Các cột của tệp nhập danh sách sinh viên.}}{104}{table.caption.110}\protected@file@percent }
+\newlabel{tab:csv-students-import}{{A.5}{104}{Các cột của tệp nhập danh sách sinh viên}{table.caption.110}{}}
+\newlabel{lst:csv-students}{{A.3}{104}{Ví dụ tệp nhập danh sách sinh viên}{lstlisting.1.A.3}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {A.3}{\ignorespaces Ví dụ tệp nhập danh sách sinh viên}}{104}{lstlisting.1.A.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {A.7}Tệp nhập tài khoản hàng loạt}{104}{section.1.A.7}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {A.6}{\ignorespaces Các cột của tệp nhập tài khoản hàng loạt.}}{104}{table.caption.111}\protected@file@percent }
+\newlabel{tab:csv-users-import}{{A.6}{104}{Các cột của tệp nhập tài khoản hàng loạt}{table.caption.111}{}}
+\newlabel{lst:csv-users}{{A.4}{104}{Ví dụ tệp nhập tài khoản hàng loạt}{lstlisting.1.A.4}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {A.4}{\ignorespaces Ví dụ tệp nhập tài khoản hàng loạt}}{104}{lstlisting.1.A.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {B}Phiên bản công nghệ sử dụng}{105}{appendix.1.B}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
 \@writefile{loa}{\addvspace {10\p@ }}
-\newlabel{phu-luc:versions}{{B}{109}{Phiên bản công nghệ sử dụng}{appendix.1.B}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {B.1}Ngôn ngữ và công nghệ backend}{109}{section.1.B.1}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {B.1}{\ignorespaces Phiên bản ngôn ngữ và công nghệ backend.}}{109}{table.caption.111}\protected@file@percent }
-\newlabel{tab:versions-backend}{{B.1}{109}{Phiên bản ngôn ngữ và công nghệ backend}{table.caption.111}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {B.2}Giao diện web}{110}{section.1.B.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {B.2}{\ignorespaces Phiên bản các công nghệ chính của giao diện web.}}{110}{table.caption.112}\protected@file@percent }
-\newlabel{tab:versions-frontend}{{B.2}{110}{Phiên bản các công nghệ chính của giao diện web}{table.caption.112}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {B.3}Hạ tầng chạy trên cụm}{110}{section.1.B.3}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {B.3}{\ignorespaces Phiên bản image của hạ tầng chạy trên cụm k3s.}}{111}{table.caption.113}\protected@file@percent }
-\newlabel{tab:versions-infrastructure}{{B.3}{111}{Phiên bản image của hạ tầng chạy trên cụm k3s}{table.caption.113}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {B.4}Công cụ cài ngoài kho mã nguồn}{111}{section.1.B.4}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {B.4}{\ignorespaces Phiên bản công cụ cài ngoài kho mã nguồn tại thời điểm viết báo cáo.}}{111}{table.caption.114}\protected@file@percent }
-\newlabel{tab:versions-tools}{{B.4}{111}{Phiên bản công cụ cài ngoài kho mã nguồn tại thời điểm viết báo cáo}{table.caption.114}{}}
-\@writefile{toc}{\contentsline {chapter}{\numberline {C}Đóng góp của các thành viên}{112}{appendix.1.C}\protected@file@percent }
+\newlabel{phu-luc:versions}{{B}{105}{Phiên bản công nghệ sử dụng}{appendix.1.B}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {B.1}Ngôn ngữ và công nghệ backend}{105}{section.1.B.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {B.1}{\ignorespaces Phiên bản ngôn ngữ và công nghệ backend.}}{105}{table.caption.112}\protected@file@percent }
+\newlabel{tab:versions-backend}{{B.1}{105}{Phiên bản ngôn ngữ và công nghệ backend}{table.caption.112}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {B.2}Giao diện web}{106}{section.1.B.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {B.2}{\ignorespaces Phiên bản các công nghệ chính của giao diện web.}}{106}{table.caption.113}\protected@file@percent }
+\newlabel{tab:versions-frontend}{{B.2}{106}{Phiên bản các công nghệ chính của giao diện web}{table.caption.113}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {B.3}Hạ tầng chạy trên cụm}{106}{section.1.B.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {B.3}{\ignorespaces Phiên bản image của hạ tầng chạy trên cụm k3s.}}{107}{table.caption.114}\protected@file@percent }
+\newlabel{tab:versions-infrastructure}{{B.3}{107}{Phiên bản image của hạ tầng chạy trên cụm k3s}{table.caption.114}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {B.4}Công cụ cài ngoài kho mã nguồn}{107}{section.1.B.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {B.4}{\ignorespaces Phiên bản công cụ cài ngoài kho mã nguồn tại thời điểm viết báo cáo.}}{107}{table.caption.115}\protected@file@percent }
+\newlabel{tab:versions-tools}{{B.4}{107}{Phiên bản công cụ cài ngoài kho mã nguồn tại thời điểm viết báo cáo}{table.caption.115}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {B.5}Kho mã nguồn}{107}{section.1.B.5}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {B.5}{\ignorespaces Các kho mã nguồn của hệ thống.}}{108}{table.caption.116}\protected@file@percent }
+\newlabel{tab:source-repos}{{B.5}{108}{Các kho mã nguồn của hệ thống}{table.caption.116}{}}
+\@writefile{toc}{\contentsline {chapter}{\numberline {C}Đóng góp của các thành viên}{109}{appendix.1.C}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
 \@writefile{loa}{\addvspace {10\p@ }}
-\newlabel{phu-luc:contributions}{{C}{112}{Đóng góp của các thành viên}{appendix.1.C}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {C.1}{\ignorespaces Đóng góp của các thành viên.}}{112}{table.caption.115}\protected@file@percent }
-\newlabel{tab:member-contributions}{{C.1}{112}{Đóng góp của các thành viên}{table.caption.115}{}}
+\newlabel{phu-luc:contributions}{{C}{109}{Đóng góp của các thành viên}{appendix.1.C}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {C.1}{\ignorespaces Đóng góp của các thành viên.}}{109}{table.caption.117}\protected@file@percent }
+\newlabel{tab:member-contributions}{{C.1}{109}{Đóng góp của các thành viên}{table.caption.117}{}}
 \@writefile{toc}{\ttl@change@i {\@ne }{chapter}{0.0cm}{\bfseries \vspace {0.3cm}}{{\bfseries {\scshape } \thecontentslabel .\ }}{}{\titlerule *[0.3pc]{.}\contentspage }\relax }
 \@writefile{toc}{\ttl@change@v {chapter}{}{}{}\relax }
 \ttl@finishall
-\abx@aux@read@bbl@mdfivesum{09880BE1350CE02F7E916154D1DC9CC2}
+\abx@aux@read@bbl@mdfivesum{FBAC87B88F15E35236D5C381C96453FB}
 \abx@aux@defaultrefcontext{0}{newman2021building}{none/global//global/global/global}
 \abx@aux@defaultrefcontext{0}{oracle2023java21}{none/global//global/global/global}
 \abx@aux@defaultrefcontext{0}{springbootdocs}{none/global//global/global/global}
@@ -750,4 +753,4 @@
 \abx@aux@defaultlabelprefix{0}{neondocs}{}
 \abx@aux@defaultlabelprefix{0}{aivendocs}{}
 \abx@aux@defaultlabelprefix{0}{k6docs}{}
-\gdef \@abspage@last{138}
+\gdef \@abspage@last{135}

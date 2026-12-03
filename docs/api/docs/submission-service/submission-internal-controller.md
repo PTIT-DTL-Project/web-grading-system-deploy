@@ -59,7 +59,7 @@ Controller giao tiếp trực tiếp với `SubmissionService`.
    - Ngược lại → truy vấn `submissionRepository.findByAssignmentIdOrderByCreatedAtDesc(assignmentId, pageable)`, trả về `Page<SubmissionResponse>`.
 5. Controller trả về `ResponseEntity.ok(Page<SubmissionResponse>)`.
 
-**Ghi chú (plan role-split-result-apis-v1.0, D4):** Endpoint này là đường dẫn nội bộ của route công khai cũ `GET /api/v1/submissions/assignment/{id}`. Trên route công khai,唯一 guard là role check (bất kỳ lecturer nào cũng có thể xem submissions của bất kỳ lớp nào). Hiện tại course-service là caller duy nhất và đã kiểm tra role (`LECTURER`) và quyền sở hữu lớp (owner-scoped) trước khi gọi endpoint nội bộ này.
+**Ghi chú (plan role-split-result-apis-v1.0, D4):** Endpoint này là đường dẫn nội bộ của route công khai cũ `GET /api/v1/submissions/assignment/{id}`. Trên route công khai, guard duy nhất là role check (bất kỳ lecturer nào cũng có thể xem submissions của bất kỳ lớp nào). Hiện tại course-service là caller duy nhất và đã kiểm tra role (`LECTURER`) và quyền sở hữu lớp (owner-scoped) trước khi gọi endpoint nội bộ này.
 
 **Ví dụ request:**
 ```http

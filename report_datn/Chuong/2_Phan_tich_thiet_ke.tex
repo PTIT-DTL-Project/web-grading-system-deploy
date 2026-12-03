@@ -5,10 +5,10 @@
 
 Hệ thống chấm bài tự động có bốn tác nhân, trong đó User là tác nhân trừu tượng còn Quản trị viên, Giảng viên và Sinh viên là các tác nhân cụ thể kế thừa từ User:
 \begin{itemize}
-    \item Người dùng (User): tác nhân trừu tượng đại diện cho mọi tài khoản truy cập hệ thống; các tác nhân còn lại đều kế thừa User nên đều thực hiện được hai usecase chung là đăng nhập và đổi mật khẩu.
-    \item Quản trị viên (Admin): quản trị tài khoản ở mức hệ thống; là tác nhân duy nhất được phép nhập danh sách tài khoản người dùng từ tệp CSV để cấp tài khoản ban đầu cho giảng viên và sinh viên.
-    \item Giảng viên (Lecturer): quản lý lớp học của mình gồm tạo lớp, nhập danh sách sinh viên, cấu hình thành phần điểm và xem bảng điểm; quản lý bài tập kèm các bước chấm tự động; xem kết quả chấm bài của cả lớp; trò chuyện với trợ lý AI để được hỗ trợ giải đáp các thắc mắc liên quan đến lớp học, bài tập và chấm điểm.
-    \item Sinh viên (Student): tham gia các lớp đã được ghi danh, nộp bài thực hành để hệ thống chấm điểm tự động và xem điểm, kết quả chấm của bản thân; trò chuyện với trợ lý AI để được hỗ trợ giải đáp các thắc mắc liên quan đến lớp học, bài tập và chấm điểm.
+    \item Người dùng (User): tác nhân trừu tượng đại diện cho mọi tài khoản truy cập hệ thống. Các tác nhân còn lại đều kế thừa User nên đều thực hiện được hai usecase chung là đăng nhập và đổi mật khẩu.
+    \item Quản trị viên (Admin): quản trị tài khoản ở mức hệ thống, là tác nhân duy nhất được phép nhập danh sách tài khoản người dùng từ tệp CSV để cấp tài khoản ban đầu cho giảng viên và sinh viên.
+    \item Giảng viên (Lecturer): quản lý lớp học của mình gồm tạo lớp, nhập danh sách sinh viên, cấu hình thành phần điểm và xem bảng điểm, quản lý bài tập kèm các bước chấm tự động, xem kết quả chấm bài của cả lớp, và trò chuyện với trợ lý AI để được hỗ trợ giải đáp các thắc mắc liên quan đến lớp học, bài tập và chấm điểm.
+    \item Sinh viên (Student): tham gia các lớp đã được ghi danh, nộp bài thực hành để hệ thống chấm điểm tự động và xem điểm, kết quả chấm của bản thân, và trò chuyện với trợ lý AI để được hỗ trợ giải đáp các thắc mắc liên quan đến lớp học, bài tập và chấm điểm.
 \end{itemize}
 
 \subsection{Biểu đồ ca chức năng (usecase) tổng quan của hệ thống}
@@ -30,7 +30,7 @@ Mô tả các usecase của hệ thống:
     \item Quản lý lớp học: Usecase này cho phép giảng viên tạo và lưu trữ lớp học của mình, nhập danh sách sinh viên vào lớp, cấu hình các thành phần điểm và xem bảng điểm của lớp để quản lý toàn bộ hoạt động của một lớp học trong một học kỳ.
     \item Quản lý bài tập: Usecase này cho phép giảng viên tạo, sửa, công bố và xoá bài tập thực hành trong lớp của mình, kèm theo các bước chấm tự động để hệ thống chấm bài nộp của sinh viên theo đúng yêu cầu đề ra.
     \item Xem kết quả chấm của cả lớp: Usecase này cho phép giảng viên xem kết quả chấm bài tập của toàn bộ sinh viên trong lớp, bao gồm điểm tổng hợp của từng sinh viên, điểm từng bài nộp và chi tiết từng bước chấm, để theo dõi và đánh giá tình hình học tập của lớp.
-    \item Xem chi tiết kết quả chấm một bài tập: Usecase này là bước chung khi xem chi tiết kết quả chấm của một bài tập: giảng viên đi tới usecase này từ Xem kết quả chấm của cả lớp, còn sinh viên đi tới từ Xem kết quả chấm bài tập của bản thân; phạm vi kết quả nhìn thấy phụ thuộc vào tác nhân gọi nó.
+    \item Xem chi tiết kết quả chấm một bài tập: Usecase này là bước chung khi xem chi tiết kết quả chấm của một bài tập: giảng viên đi tới usecase này từ Xem kết quả chấm của cả lớp, còn sinh viên đi tới từ Xem kết quả chấm bài tập của bản thân. Phạm vi kết quả nhìn thấy phụ thuộc vào tác nhân gọi nó.
     \item Nộp bài tập: Usecase này cho phép sinh viên nộp bài thực hành của mình dưới dạng tệp nén để hệ thống tải lên và chấm điểm tự động, đồng thời theo dõi trạng thái chấm và xem lại kết quả của các lần nộp.
     \item Xem điểm và kết quả cá nhân: Usecase này cho phép sinh viên xem điểm thành phần, điểm tổng kết, điểm chữ và điểm hệ 4 của mình trong mỗi lớp đã ghi danh để tự đánh giá kết quả học tập của bản thân.
     \item Xem kết quả chấm bài tập của bản thân: Usecase này cho phép sinh viên xem điểm và chi tiết từng bước chấm của các bài tập mình đã nộp, giúp hiểu rõ vì sao bài làm đạt hay chưa đạt yêu cầu của đề bài.
@@ -52,13 +52,13 @@ Tên mục & Nội dung mô tả \\ \hline
 Tên kịch bản & Đăng nhập \\ \hline
 Tác nhân & Người dùng (quản trị viên, giảng viên và sinh viên) \\ \hline
 Tiền điều kiện & Người dùng đã được cấp tài khoản trên hệ thống (do quản trị viên tạo hoặc nhập từ tệp CSV). \\ \hline
-Hậu điều kiện & Người dùng có phiên làm việc hợp lệ; các chức năng tiếp theo được phân quyền theo vai trò. \\ \hline
+Hậu điều kiện & Người dùng có phiên làm việc hợp lệ. Các chức năng tiếp theo được phân quyền theo vai trò. \\ \hline
 Kịch bản chính &
 \begin{enumerate}[leftmargin=*, nosep]
     \item Người dùng truy cập hệ thống.
     \item Hệ thống chuyển người dùng sang trang đăng nhập.
     \item Người dùng nhập tên đăng nhập và mật khẩu rồi nhấn nút đăng nhập.
-    \item Hệ thống xác thực thông tin đăng nhập; nếu tài khoản còn yêu cầu đổi mật khẩu bắt buộc (tài khoản cấp mới bằng mật khẩu tạm), hệ thống yêu cầu người dùng đổi mật khẩu trước khi tiếp tục.
+    \item Hệ thống xác thực thông tin đăng nhập. Nếu tài khoản còn yêu cầu đổi mật khẩu bắt buộc (tài khoản cấp mới bằng mật khẩu tạm), hệ thống yêu cầu người dùng đổi mật khẩu trước khi tiếp tục.
     \item Người dùng nhập mật khẩu mới và nhấn nút xác nhận.
     \item Hệ thống xác nhận đăng nhập thành công, thiết lập phiên làm việc cho người dùng và mở giao diện tương ứng với vai trò của người dùng (quản trị viên, giảng viên hoặc sinh viên).
 \end{enumerate} \\ \hline
@@ -82,7 +82,7 @@ Tên mục & Nội dung mô tả \\ \hline
 Tên kịch bản & Đổi mật khẩu \\ \hline
 Tác nhân & Người dùng đã đăng nhập (quản trị viên, giảng viên và sinh viên) \\ \hline
 Tiền điều kiện & Người dùng đang có phiên làm việc hợp lệ. \\ \hline
-Hậu điều kiện & Mật khẩu mới được áp dụng cho lần đăng nhập sau; phiên làm việc hiện tại không bị kết thúc nên người dùng tiếp tục làm việc bình thường. \\ \hline
+Hậu điều kiện & Mật khẩu mới được áp dụng cho lần đăng nhập sau. Phiên làm việc hiện tại không bị kết thúc nên người dùng tiếp tục làm việc bình thường. \\ \hline
 Kịch bản chính &
 \begin{enumerate}[leftmargin=*, nosep]
     \item Người dùng mở menu tài khoản và chọn chức năng Đổi mật khẩu.
@@ -112,7 +112,7 @@ Tên mục & Nội dung mô tả \\ \hline
 Tên kịch bản & Nhập danh sách tài khoản \\ \hline
 Tác nhân & Quản trị viên \\ \hline
 Tiền điều kiện & Quản trị viên đã đăng nhập bằng tài khoản có vai trò quản trị cũng như có một file CSV theo mẫu với các thông tin người dùng đã có từ trước \\ \hline
-Hậu điều kiện & Các tài khoản mới sẵn sàng đăng nhập bằng mật khẩu tạm; người dùng bắt buộc đổi mật khẩu ở lần đăng nhập đầu tiên. \\ \hline
+Hậu điều kiện & Các tài khoản mới sẵn sàng đăng nhập bằng mật khẩu tạm. Người dùng bắt buộc đổi mật khẩu ở lần đăng nhập đầu tiên. \\ \hline
 Kịch bản chính &
 \begin{enumerate}[leftmargin=*, nosep]
     \item Tại giao diện trang chủ dành cho quản trị viên, quản trị viên chọn chức năng nhập tài khoản.
@@ -124,7 +124,7 @@ Kịch bản ngoại lệ &
 \begin{itemize}[leftmargin=*, nosep]
     \item Tệp vượt quá giới hạn kích thước hoặc số dòng: hệ thống từ chối cả tệp và báo lỗi.
     \item Dòng thiếu tên đăng nhập hoặc email, hoặc vai trò không hợp lệ: dòng đó bị bỏ qua và được ghi vào báo cáo kèm lý do, các dòng khác vẫn được xử lý.
-    \item Tên đăng nhập hoặc email đã tồn tại: dòng đó bị bỏ qua; nhập lại cùng tệp vẫn an toàn.
+    \item Tên đăng nhập hoặc email đã tồn tại: dòng đó bị bỏ qua. Nhập lại cùng tệp vẫn an toàn.
 \end{itemize} \\ \hline
 \end{tabularx}
 \caption{Kịch bản chức năng Nhập danh sách tài khoản.}
@@ -134,7 +134,7 @@ Kịch bản ngoại lệ &
 \subsubsection{Kịch bản các chức năng của giảng viên}
 
 
-Hình \ref{fig:uc-classes-management} mô tả chi tiết usecase Quản lý lớp học của giảng viên. Kịch bản của chức năng được trình bày trong Bảng \ref{tab:uc-classes-management} và Bảng \ref{tab:uc-classes-management-2}.
+Hình \ref{fig:uc-classes-management} mô tả chi tiết usecase Quản lý lớp học của giảng viên. Kịch bản của chức năng được trình bày trong Bảng \ref{tab:uc-classes-management}, Bảng \ref{tab:uc-classes-management-2} và Bảng \ref{tab:uc-classes-management-3}.
 
 \begin{figure}[H]
 \centering
@@ -153,7 +153,7 @@ Tên mục & Nội dung mô tả \\ \hline
 Tên kịch bản & Quản lý lớp học \\ \hline
 Tác nhân & Giảng viên \\ \hline
 Tiền điều kiện & Giảng viên đã đăng nhập bằng tài khoản có vai trò giảng viên. \\ \hline
-Hậu điều kiện & Lớp học, danh sách sinh viên, cấu trúc điểm và điểm số được lưu trong hệ thống; lớp đã lưu trữ chỉ còn xem và không thể mở lại. \\ \hline
+Hậu điều kiện & Lớp học, danh sách sinh viên, cấu trúc điểm và điểm số được lưu trong hệ thống. Lớp đã lưu trữ chỉ còn xem và không thể mở lại. \\ \hline
 Kịch bản chính &
 \begin{enumerate}[leftmargin=*, nosep]
     \item Tại giao diện trang chủ dành cho giảng viên, giảng viên nhấn vào nút Vào lớp học.
@@ -187,6 +187,19 @@ Kịch bản chính (tiếp) &
     \item Hệ thống hiển thị hộp thoại thêm thành phần điểm, với danh sách các loại điểm thành phần để chọn và trọng số để giảng viên nhập.
     \item Giảng viên cấu hình các thành phần điểm của lớp (chuyên cần, bài tập, thi cuối kỳ) cùng trọng số tương ứng và nhấn nút tạo.
     \item Hệ thống kiểm tra các ràng buộc về trọng số và lưu cấu trúc điểm.
+\end{enumerate} \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Kịch bản chức năng Quản lý lớp học (tiếp).}
+\label{tab:uc-classes-management-3}
+\begin{tabularx}{\textwidth}{|p{3.2cm}|X|}
+\hline
+Tên mục & Nội dung mô tả \\ \hline
+Kịch bản chính (tiếp) &
+\begin{enumerate}[leftmargin=*, nosep, start=19]
     \item Giảng viên nhấn sang thẻ Bảng điểm.
     \item Hệ thống hiển thị bảng điểm của cả lớp là một bảng với các cột thông tin sinh viên và điểm thành phần cũng như xếp loại và GPA của sinh viên, kèm thêm thao tác nhập điểm thủ công cho từng sinh viên.
     \item Giảng viên nhấn vào nút nhập điểm.
@@ -222,8 +235,8 @@ Hình \ref{fig:uc-assignment-management} mô tả chi tiết usecase Quản lý 
 Tên mục & Nội dung mô tả \\ \hline
 Tên kịch bản & Quản lý bài tập \\ \hline
 Tác nhân & Giảng viên \\ \hline
-Tiền điều kiện & Giảng viên đã đăng nhập; lớp được chọn thuộc giảng viên. \\ \hline
-Hậu điều kiện & Bài tập cùng các bước chấm được lưu; bài tập đã công bố xuất hiện trong danh sách bài tập của sinh viên đã ghi danh. \\ \hline
+Tiền điều kiện & Giảng viên đã đăng nhập. Lớp được chọn thuộc giảng viên. \\ \hline
+Hậu điều kiện & Bài tập cùng các bước chấm được lưu. Bài tập đã công bố xuất hiện trong danh sách bài tập của sinh viên đã ghi danh. \\ \hline
 Kịch bản chính &
 \begin{enumerate}[leftmargin=*, nosep]
     \item Giảng viên mở tab Bài tập trong giao diện chi tiết lớp cần quản lý.
@@ -254,7 +267,7 @@ Kịch bản chính (tiếp) &
     \item Giảng viên chọn loại bước (gửi yêu cầu HTTP tới ứng dụng của sinh viên, kiểm tra dữ liệu cơ sở dữ liệu hoặc trích xuất biến dùng cho các bước sau), nhập cấu hình của bước và nhấn nút lưu.
     \item Hệ thống kiểm tra tính hợp lệ của bước chấm và thông báo thành công.
     \item Giảng viên lặp lại thao tác thêm bước cho đến khi đủ các bước của câu, và lặp lại thao tác thêm câu cho đến khi đủ các câu của bài tập.
-    \item Hệ thống hiển thị danh sách các câu kiểm tra kèm trọng số; mỗi câu mở rộng được để xem các bước bên trong.
+    \item Hệ thống hiển thị danh sách các câu kiểm tra kèm trọng số, và mỗi câu mở rộng được để xem các bước bên trong.
     \item Giảng viên nhấn nút công bố bài tập.
     \item Hệ thống chuyển bài tập sang trạng thái đã công bố và hiển thị bài tập cho sinh viên đã ghi danh.
 \end{enumerate} \\ \hline
@@ -287,8 +300,8 @@ Hình \ref{fig:uc-review-class-results} mô tả chi tiết usecase Xem kết qu
 Tên mục & Nội dung mô tả \\ \hline
 Tên kịch bản & Xem kết quả chấm của cả lớp \\ \hline
 Tác nhân & Giảng viên \\ \hline
-Tiền điều kiện & Giảng viên sở hữu lớp; bài tập đã có ít nhất một bài nộp được chấm. \\ \hline
-Hậu điều kiện & Không thay đổi dữ liệu; kết quả chỉ dùng để theo dõi và đánh giá tình hình học tập của lớp. \\ \hline
+Tiền điều kiện & Giảng viên sở hữu lớp. Bài tập đã có ít nhất một bài nộp được chấm. \\ \hline
+Hậu điều kiện & Không thay đổi dữ liệu. Kết quả chỉ dùng để theo dõi và đánh giá tình hình học tập của lớp. \\ \hline
 Kịch bản chính &
 \begin{enumerate}[leftmargin=*, nosep]
     \item Giảng viên chọn lớp và bài tập cần xem kết quả.
@@ -339,7 +352,7 @@ Kịch bản chính &
 \end{enumerate} \\ \hline
 Kịch bản ngoại lệ &
 \begin{itemize}[leftmargin=*, nosep]
-    \item Hệ thống không phản hồi: trợ lý AI không phản hồi trong thời gian quy định; hệ thống thông báo lỗi và gợi ý giảng viên thử lại sau.
+    \item Hệ thống không phản hồi: trợ lý AI không phản hồi trong thời gian quy định. Hệ thống thông báo lỗi và gợi ý giảng viên thử lại sau.
     \item Câu hỏi không liên quan: trợ lý AI trả lời rằng không thể hỗ trợ câu hỏi này và gợi ý các chủ đề liên quan đến hệ thống chấm bài.
 \end{itemize} \\ \hline
 \end{tabularx}
@@ -368,8 +381,8 @@ Hình \ref{fig:uc-submit-assignment} mô tả chi tiết usecase Nộp bài tậ
 Tên mục & Nội dung mô tả \\ \hline
 Tên kịch bản & Nộp bài tập \\ \hline
 Tác nhân & Sinh viên \\ \hline
-Tiền điều kiện & Sinh viên đã đăng nhập; đã được ghi danh vào lớp; bài tập đã được công bố. \\ \hline
-Hậu điều kiện & Bài nộp được lưu cùng kết quả chấm cho câu đã nộp; nếu chấm thất bại, bài nộp giữ trạng thái thất bại kèm nhật ký để sinh viên xem lại và nộp lại. \\ \hline
+Tiền điều kiện & Sinh viên đã đăng nhập, đã được ghi danh vào lớp và bài tập đã được công bố. \\ \hline
+Hậu điều kiện & Bài nộp được lưu cùng kết quả chấm cho câu đã nộp. Nếu chấm thất bại, bài nộp giữ trạng thái thất bại kèm nhật ký để sinh viên xem lại và nộp lại. \\ \hline
 Kịch bản chính &
 \begin{enumerate}[leftmargin=*, nosep]
     \item Sinh viên chọn lớp và bài tập cần nộp.
@@ -421,7 +434,7 @@ Kịch bản chính &
 Kịch bản ngoại lệ &
 \begin{itemize}[leftmargin=*, nosep]
     \item Sinh viên không ghi danh trong lớp: hệ thống báo không tìm thấy lớp.
-    \item Còn thiếu điểm thành phần: điểm tổng kết, điểm chữ và điểm hệ 4 để trống; sinh viên xem lại sau khi giảng viên nhập đủ điểm.
+    \item Còn thiếu điểm thành phần: điểm tổng kết, điểm chữ và điểm hệ 4 để trống. Sinh viên xem lại sau khi giảng viên nhập đủ điểm.
     \item Một thành phần điểm bị điểm 0: điểm chữ xếp F bất kể điểm tổng kết.
 \end{itemize} \\ \hline
 \end{tabularx}
@@ -446,7 +459,7 @@ Hình \ref{fig:uc-review-own-results} mô tả chi tiết usecase Xem kết qu�
 Tên mục & Nội dung mô tả \\ \hline
 Tên kịch bản & Xem kết quả chấm bài tập của bản thân \\ \hline
 Tác nhân & Sinh viên \\ \hline
-Tiền điều kiện & Sinh viên đã đăng nhập; sinh viên đã nộp bài và bài tập đã được chấm \\ \hline
+Tiền điều kiện & Sinh viên đã đăng nhập, đã nộp bài và bài tập đã được chấm \\ \hline
 Hậu điều kiện & Sinh viên xem được kết quả chấm bài thành công \\ \hline
 Kịch bản chính &
 \begin{enumerate}[leftmargin=*, nosep]
@@ -460,7 +473,7 @@ Kịch bản chính &
 Kịch bản ngoại lệ &
 \begin{itemize}[leftmargin=*, nosep]
     \item Bài nộp không thuộc sinh viên: hệ thống báo không tìm thấy.
-    \item Bài nộp chưa chấm xong: hệ thống hiển thị trạng thái đang chấm; sinh viên xem lại sau.
+    \item Bài nộp chưa chấm xong: hệ thống hiển thị trạng thái đang chấm. Sinh viên xem lại sau.
 \end{itemize} \\ \hline
 \end{tabularx}
 \caption{Kịch bản chức năng Xem kết quả chấm bài tập của bản thân.}
@@ -497,7 +510,7 @@ Kịch bản chính &
 \end{enumerate} \\ \hline
 Kịch bản ngoại lệ &
 \begin{itemize}[leftmargin=*, nosep]
-    \item Hệ thống không phản hồi: trợ lý AI không phản hồi trong thời gian quy định; hệ thống thông báo lỗi và gợi ý sinh viên thử lại sau.
+    \item Hệ thống không phản hồi: trợ lý AI không phản hồi trong thời gian quy định. Hệ thống thông báo lỗi và gợi ý sinh viên thử lại sau.
     \item Câu hỏi không liên quan: trợ lý AI trả lời rằng không thể hỗ trợ câu hỏi này và gợi ý các chủ đề liên quan đến bài tập và chấm điểm.
 \end{itemize} \\ \hline
 \end{tabularx}
@@ -536,11 +549,11 @@ Xác định quan hệ số lượng giữa các lớp dựa trên số lượng
     \item Một công việc chấm có nhiều nhật ký, nhưng mỗi nhật ký chỉ thuộc về đúng một công việc chấm. Vì vậy quan hệ giữa GradingJob và GradingLog là 1 - n.
     \item Một bài nộp có thể sinh ra nhiều kết quả chấm, bao gồm kết quả theo từng câu và kết quả toàn bài, nhưng mỗi kết quả chỉ thuộc về đúng một bài nộp. Vì vậy quan hệ giữa Submission và Result là 1 - n.
     \item Một kết quả chấm có nhiều kết quả bước, nhưng mỗi kết quả bước chỉ thuộc về đúng một kết quả chấm. Vì vậy quan hệ giữa Result và StepResult là 1 - n.
-    \item Một bài nộp chỉ có thể có 1 bản giải thích của trợ lý AI theo các danh mục khác nhau; trong mỗi danh mục, bài nộp có thể chưa có hoặc có một bản giải thích đang có hiệu lực. Do đó, quan hệ tổng quát giữa bài nộp và bản giải thích là một - một.
-    \item Một cuộc hội thoại có thể lưu nhiều tin nhắn, phiên xử lý, tác vụ, bản tóm tắt và kết quả công cụ đã lưu; mỗi bản ghi này gắn với đúng một cuộc hội thoại.
-    \item Một phiên xử lý có thể có nhiều sự kiện, lần gọi công cụ và kết quả công cụ đã lưu; mỗi bản ghi này gắn với đúng một phiên xử lý. Phiên xử lý cũng có thể liên quan đến nhiều yêu cầu chờ phản hồi; một yêu cầu chờ phản hồi có thể chưa được gắn với phiên xử lý nào.
-    \item Một tác vụ có thể liên kết với nhiều thao tác và yêu cầu chờ xử lý. Mỗi thao tác hoặc yêu cầu chờ xử lý có thể chưa được gắn với tác vụ nào; nếu được gắn thì chỉ thuộc về một tác vụ.
-    \item Một cuộc hội thoại có thể lưu nhiều tác vụ nhưng chỉ có tối đa một tác vụ hiện hành. Bản tóm tắt ghi nhận tin nhắn cuối cùng được tóm tắt; tin nhắn có thể gắn với phiên xử lý liên quan; phiên xử lý có thể ghi nhận phiên xử lý cha.
+    \item Một bài nộp chỉ có thể có 1 bản giải thích của trợ lý AI theo các danh mục khác nhau. Trong mỗi danh mục, bài nộp có thể chưa có hoặc có một bản giải thích đang có hiệu lực. Do đó, quan hệ tổng quát giữa bài nộp và bản giải thích là một - một.
+    \item Một cuộc hội thoại có thể lưu nhiều tin nhắn, phiên xử lý, tác vụ, bản tóm tắt và kết quả công cụ đã lưu. Mỗi bản ghi này gắn với đúng một cuộc hội thoại.
+    \item Một phiên xử lý có thể có nhiều sự kiện, lần gọi công cụ và kết quả công cụ đã lưu. Mỗi bản ghi này gắn với đúng một phiên xử lý. Phiên xử lý cũng có thể liên quan đến nhiều yêu cầu chờ phản hồi. Một yêu cầu chờ phản hồi có thể chưa được gắn với phiên xử lý nào.
+    \item Một tác vụ có thể liên kết với nhiều thao tác và yêu cầu chờ xử lý. Mỗi thao tác hoặc yêu cầu chờ xử lý có thể chưa được gắn với tác vụ nào, nếu được gắn thì chỉ thuộc về một tác vụ.
+    \item Một cuộc hội thoại có thể lưu nhiều tác vụ nhưng chỉ có tối đa một tác vụ hiện hành. Bản tóm tắt ghi nhận tin nhắn cuối cùng được tóm tắt. Tin nhắn có thể gắn với phiên xử lý liên quan, và phiên xử lý có thể ghi nhận phiên xử lý cha.
 \end{itemize}
 
 Bên cạnh các quan hệ 1 - n và 1-1, hệ thống còn có các quan hệ n - n cần được tách thành các quan hệ 1 - n thông qua lớp trung gian. Các quan hệ n - n được xác định như sau:
@@ -559,29 +572,27 @@ Việc tách các quan hệ n - n được thực hiện bằng cách xác đị
     \item Với quan hệ giữa Assignment và ClassStudent, ta xét lớp Submission làm lớp trung gian. Một bài tập có nhiều bài nộp và một sinh viên cũng có nhiều bài nộp, nhưng mỗi bài nộp chỉ thuộc về đúng một bài tập và đúng một sinh viên. Để kiểm tra Submission có phải lớp kết hợp hay không, ta xét câu hỏi: một cặp Assignment-ClassStudent có duy nhất một Submission không? Câu trả lời là không, vì sinh viên có thể nộp lại cùng một bài tập nhiều lần. Mỗi lần nộp tạo ra một bản ghi Submission mới, và chỉ một bản ghi được đánh dấu latest để biểu diễn bài nộp hiện tại. Vì không duy nhất trên mỗi cặp Assignment-ClassStudent, Submission không phải là lớp kết hợp. Submission là lớp thường đóng vai trò lớp trung gian, có định danh riêng và có các thuộc tính như tên tệp, đường dẫn tệp, trạng thái chấm và cờ latest.
 \end{itemize}
 
-Như vậy, chỉ UserRole và StudentScore là hai lớp kết hợp trong mô hình. Submission không phải lớp kết hợp vì một cặp Assignment-ClassStudent có thể có nhiều lần nộp.
-
 \subsubsection{Bổ sung quan hệ đối tượng giữa các lớp}
 
-Sau khi xác định quan hệ số lượng cần bổ sung quan hệ đối tượng giữa các lớp. Với mỗi quan hệ 1 - n, ta xét xem đối tượng ở phía n có phải là thành phần của đối tượng ở phía 1 hay không. Nếu có, quan hệ được biểu diễn bằng composition; nếu đối tượng ở phía n tồn tại độc lập, quan hệ được biểu diễn bằng aggregation hoặc association.
+Sau khi xác định quan hệ số lượng cần bổ sung quan hệ đối tượng giữa các lớp. Với mỗi quan hệ 1 - n, ta xét xem đối tượng ở phía n có phải là thành phần của đối tượng ở phía 1 hay không. Nếu có, quan hệ được biểu diễn bằng composition. Nếu đối tượng ở phía n tồn tại độc lập, quan hệ được biểu diễn bằng aggregation hoặc association.
 
-Các quan hệ thành phần trong hệ thống gồm:
+Các quan hệ composition trong hệ thống gồm:
 
 \begin{itemize}[leftmargin=*, nosep]
-    \item CourseClass và Assignment là quan hệ thành phần vì bài tập chỉ tồn tại trong phạm vi một lớp học và không còn ý nghĩa nếu lớp học bị xóa.
-    \item CourseClass và ScoreComponent là quan hệ thành phần vì thành phần điểm chỉ có ý nghĩa trong một lớp học cụ thể.
-    \item Assignment và TestPlan là quan hệ thành phần vì câu chỉ tồn tại trong một bài tập.
-    \item TestPlan và TestStep là quan hệ thành phần vì bước chấm chỉ tồn tại trong một câu.
-    \item Assignment và Submission là quan hệ thành phần vì bài nộp chỉ tồn tại trong phạm vi một bài tập.
-    \item Submission và Result là quan hệ thành phần vì kết quả chấm chỉ tồn tại khi có bài nộp tương ứng.
-    \item Submission và AiExplanation là quan hệ thành phần 1 - 1 vì mỗi giải thích của trợ lý AI được sinh ra cho đúng một bài nộp, không còn ý nghĩa khi bài nộp bị xóa, và mỗi bài nộp chỉ có một giải thích hiệu lực; bản ghi của lần sinh lại trước đó chỉ bị xóa mềm.
-    \item GradingJob và GradingSaga là quan hệ thành phần vì phiên chấm thuộc một công việc chấm.
-    \item GradingSaga và GradingSagaStep là quan hệ thành phần vì bước chấm thuộc một phiên chấm.
-    \item GradingJob và GradingLog là quan hệ thành phần vì nhật ký chấm thuộc một công việc chấm.
-    \item Result và StepResult là quan hệ thành phần vì kết quả bước thuộc một kết quả chấm.
-    \item Các quan hệ giữa Conversation với Message, Run, Task, ConversationSummary và StoredToolResult đều là quan hệ thành phần vì những đối tượng này chỉ tồn tại trong phạm vi cuộc hội thoại tương ứng.
-    \item Các quan hệ giữa Run với RunEvent, ToolExecution, PendingAction và StoredToolResult đều là quan hệ thành phần vì các đối tượng này được tạo ra trong quá trình thực thi Run và chỉ có ý nghĩa trong phạm vi Run tương ứng.
-    \item Task và PendingAction là quan hệ thành phần vì hành động đang chờ xử lý thuộc về Task tương ứng.
+    \item CourseClass và Assignment là quan hệ composition vì bài tập chỉ tồn tại trong phạm vi một lớp học và không còn ý nghĩa nếu lớp học bị xóa.
+    \item CourseClass và ScoreComponent là quan hệ composition vì thành phần điểm chỉ có ý nghĩa trong một lớp học cụ thể.
+    \item Assignment và TestPlan là quan hệ composition vì câu chỉ tồn tại trong một bài tập.
+    \item TestPlan và TestStep là quan hệ composition vì bước chấm chỉ tồn tại trong một câu.
+    \item Assignment và Submission là quan hệ composition vì bài nộp chỉ tồn tại trong phạm vi một bài tập.
+    \item Submission và Result là quan hệ composition vì kết quả chấm chỉ tồn tại khi có bài nộp tương ứng.
+    \item Submission và AiExplanation là quan hệ composition 1 - 1 vì mỗi giải thích của trợ lý AI được sinh ra cho đúng một bài nộp, không còn ý nghĩa khi bài nộp bị xóa, và mỗi bài nộp chỉ có một giải thích hiệu lực. Bản ghi của lần sinh lại trước đó chỉ bị xóa mềm.
+    \item GradingJob và GradingSaga là quan hệ composition vì phiên chấm thuộc một công việc chấm.
+    \item GradingSaga và GradingSagaStep là quan hệ composition vì bước chấm thuộc một phiên chấm.
+    \item GradingJob và GradingLog là quan hệ composition vì nhật ký chấm thuộc một công việc chấm.
+    \item Result và StepResult là quan hệ composition vì kết quả bước thuộc một kết quả chấm.
+    \item Các quan hệ giữa Conversation với Message, Run, Task, ConversationSummary và StoredToolResult đều là quan hệ composition vì những đối tượng này chỉ tồn tại trong phạm vi cuộc hội thoại tương ứng.
+    \item Các quan hệ giữa Run với RunEvent, ToolExecution, PendingAction và StoredToolResult đều là quan hệ composition vì các đối tượng này được tạo ra trong quá trình thực thi Run và chỉ có ý nghĩa trong phạm vi Run tương ứng.
+    \item Task và PendingAction là quan hệ composition vì hành động đang chờ xử lý thuộc về Task tương ứng.
 \end{itemize}
 
 Quan hệ aggregation trong hệ thống gồm:
@@ -597,15 +608,8 @@ Các quan hệ liên kết trong hệ thống gồm:
 
 \begin{itemize}[leftmargin=*, nosep]
     \item Submission và GradingJob là quan hệ liên kết 1 - 1 vì công việc chấm là bản ghi xử lý riêng, không phải thành phần của bài nộp.
-    \item AiExplanation và Submission là quan hệ liên kết vì phần giải thích được tạo dựa trên kết quả của bài nộp; AiExplanation cũng gắn với Student đã nộp bài.
+    \item AiExplanation và Submission là quan hệ liên kết vì phần giải thích được tạo dựa trên kết quả của bài nộp. AiExplanation cũng gắn với Student đã nộp bài.
     \item Conversation và Task là quan hệ liên kết vì một cuộc hội thoại có thể có tối đa một Task hiện hành. Message có thể gắn với Run tương ứng, ConversationSummary ghi nhận Message cuối cùng được tóm tắt, còn một Run có thể tiếp nối từ một Run trước đó.
-\end{itemize}
-
-Hai lớp kết hợp trong mô hình gồm:
-
-\begin{itemize}[leftmargin=*, nosep]
-    \item UserRole là lớp kết hợp giữa User và Role, dùng để biểu diễn quan hệ n - n giữa hai lớp.
-    \item StudentScore là lớp kết hợp giữa ClassStudent và ScoreComponent, dùng để biểu diễn quan hệ n - n kèm điểm của sinh viên.
 \end{itemize}
 
 \subsubsection{Biểu đồ lớp thực thể pha phân tích toàn hệ thống }
@@ -621,12 +625,12 @@ Hai lớp kết hợp trong mô hình gồm:
 
 Dựa trên kết quả phân tích nghiệp vụ ở các mục trước, hệ thống được chia thành các miền chức năng nhằm xác định ranh giới nghiệp vụ và phạm vi xử lý của từng nhóm chức năng. Việc phân rã này giúp làm rõ cấu trúc logic của hệ thống, đồng thời tạo tiền đề để chuyển đổi các miền chức năng thành các dịch vụ độc lập trong kiến trúc vi dịch vụ ở giai đoạn thiết kế.
 
-Quá trình phân rã được thực hiện dựa trên các tiêu chí:
+Việc phân rã dựa trên bốn tiêu chí:
 \begin{itemize}[leftmargin=*, nosep]
-    \item Tính độc lập nghiệp vụ.
-    \item Khả năng triển khai và mở rộng riêng biệt.
-    \item Mức độ liên kết giữa các chức năng và mức độ phụ thuộc dữ liệu.
-    \item Ranh giới tự nhiên của các thực thể trong mô hình domain.
+    \item Mỗi miền chỉ đảm nhiệm một mảng nghiệp vụ riêng, không chồng lấn với miền khác.
+    \item Miền có thể triển khai và nâng cấp độc lập, không phải dừng toàn hệ thống khi thay đổi một miền.
+    \item Những chức năng thường đi cùng nhau và dùng chung dữ liệu được xếp vào cùng một miền, còn các chức năng ít liên quan tới nhau nằm ở miền khác.
+    \item Ranh giới của miền bám theo ranh giới tự nhiên giữa các thực thể nghiệp vụ (lớp học, bài tập, bài nộp, kết quả chấm) thay vì cắt giữa các thực thể này.
 \end{itemize}
 
 Hệ thống được phân rã thành các miền chức năng sau:
@@ -640,8 +644,8 @@ STT & Miền chức năng & Mô tả \\ \hline
 2 & Quản lý lớp học và điểm & Quản lý lớp học, nhập danh sách sinh viên, cấu hình thành phần điểm, nhập điểm thủ công và tính điểm tổng kết. \\ \hline
 3 & Nộp bài & Nhận tệp bài nộp của sinh viên, lưu trữ tệp và chuyển yêu cầu chấm. \\ \hline
 4 & Thực thi chấm & Tải bài nộp, thực thi các bước chấm tự động và tổng hợp kết quả. \\ \hline
-5 & Kết quả chấm & Lưu kết quả chấm theo câu và kết quả từng bước; cung cấp dữ liệu cho bảng điểm. \\ \hline
-6 & Trợ lý AI & Sinh giải thích và gợi ý học tập cho bài nộp dựa trên kết quả chấm. \\ \hline
+5 & Kết quả chấm & Lưu kết quả chấm theo câu và kết quả từng bước, đồng thời cung cấp dữ liệu cho bảng điểm. \\ \hline
+6 & Trợ lý AI & Giải thích kết quả chấm từng câu và gợi ý hướng học tập cho sinh viên; đồng thời cho phép sinh viên trò chuyện để hỏi thêm về bài nộp của mình. \\ \hline
 \end{tabularx}
 \caption{Phân rã hệ thống thành các miền chức năng.}
 \label{tab:functional-domains}
@@ -653,7 +657,7 @@ STT & Miền chức năng & Mô tả \\ \hline
 
 Sau khi phân rã, mỗi miền chức năng được thiết kế thành một dịch vụ độc lập với cơ sở dữ liệu riêng. Các mục dưới đây trình bày biểu đồ lớp chi tiết của từng dịch vụ.
 
-Ở mức dịch vụ, kết quả bước chấm được lưu ở hai dạng: GradingStepResult là bản ghi thực thi của dịch vụ thực thi chấm, còn StepResult là bản đã chấm do dịch vụ kết quả chấm lưu; cả hai tương ứng với lớp StepResult trong mô hình toàn hệ thống ở mục~\ref{sec:system-class-diagram}.
+Ở mức dịch vụ, kết quả bước chấm được lưu ở hai dạng: GradingStepResult là bản ghi thực thi của dịch vụ thực thi chấm, còn StepResult là bản đã chấm do dịch vụ kết quả chấm lưu. Cả hai tương ứng với lớp StepResult trong mô hình toàn hệ thống ở mục~\ref{sec:system-class-diagram}.
 
 \subsubsection{Biểu đồ lớp pha phân tích miền Xác thực và phân quyền}
 
@@ -726,12 +730,7 @@ Các lớp thuộc dịch vụ trợ lý AI gồm Cuộc hội thoại (Conversa
 \section{Thiết kế hệ thống}
 \subsection{Biểu đồ lớp thiết kế toàn hệ thống}
 
-Biểu đồ dưới đây mô tả toàn bộ các lớp thực thể được thiết kế của hệ thống.
-
-Khác với biểu đồ pha phân tích, biểu đồ pha thiết kế ghi rõ kiểu dữ liệu của từng thuộc tính và
-bổ sung các kiểu liệt kê cho những trạng thái rời rạc như trạng thái lớp học, trạng thái bài nộp,
-trạng thái công việc chấm và trạng thái phiên chấm. Mỗi lớp có khoá định danh riêng, nhờ đó mô
-hình chuyển được trực tiếp thành bảng trong cơ sở dữ liệu của từng dịch vụ ở Chương 3.
+Biểu đồ dưới đây (Hình~\ref{fig:he-thong-toan-bo}) mô tả toàn bộ các lớp thực thể được thiết kế của hệ thống.
 
 % Review: 2026-11-16, user feedback: keep the entity-class diagram distinct from the system architecture figure.
 \begin{figure}[H]
@@ -823,7 +822,7 @@ Sau khi phân rã hệ thống thành các miền chức năng, mỗi miền đ�
     \item Dịch vụ nộp bài: bao gồm các bảng submissions, manual\_scores, để quản lý bài nộp của sinh viên và điểm chấm thủ công.
     \item Dịch vụ thực thi chấm: bao gồm các bảng grading\_jobs, grading\_logs, grading\_sagas, grading\_saga\_steps, grading\_step\_results, để quản lý công việc chấm, phiên chấm, bước chấm và nhật ký thực thi.
     \item Dịch vụ kết quả chấm: bao gồm các bảng results, step\_results, để lưu kết quả chấm theo từng bài nộp và kết quả từng bước chấm.
-    \item Dịch vụ trợ lý AI: bao gồm các bảng ai\_conversation, ai\_message, ai\_conversation\_summary, ai\_task, ai\_run, ai\_run\_event, ai\_operation, ai\_pending\_action, ai\_tool\_execution, ai\_stored\_tool\_result và ai\_explanations, để quản lý hội thoại, tiến trình agent, thao tác công cụ, yêu cầu chờ xác nhận và giải thích kết quả bài nộp.
+    \item Dịch vụ trợ lý AI: bao gồm các bảng ai\_conversation và ai\_message cho hội thoại, ai\_conversation\_summary cho bản tóm tắt hội thoại, ai\_task, ai\_run và ai\_run\_event cho tiến trình agent, ai\_operation, ai\_pending\_action, ai\_tool\_execution và ai\_stored\_tool\_result cho thao tác công cụ và yêu cầu chờ xác nhận, ai\_explanations cho giải thích kết quả bài nộp.
 \end{itemize}
 
 Biểu đồ \ref{fig:erd} minh họa quan hệ giữa các thực thể chính của hệ thống.
@@ -948,21 +947,19 @@ Hình \ref{fig:architecture} mô tả kiến trúc tổng thể của hệ thố
 \label{fig:architecture}
 \end{figure}
 
-Phía client, giao diện được xây dựng bằng React và TypeScript, dùng Vite và bộ thành phần Ant Design, chạy trên trình duyệt của người dùng. Client gửi các yêu cầu HTTPS đến API Gateway - điểm vào duy nhất của backend. Gateway xác thực JWT do Keycloak cấp, kiểm tra vai trò rồi chuyển tiếp yêu cầu đến dịch vụ đích.
+Phía client, giao diện web chạy trên trình duyệt của người dùng. Client gửi các yêu cầu HTTPS đến API Gateway - điểm vào duy nhất của backend. Gateway xác thực JWT do Keycloak cấp, kiểm tra vai trò rồi chuyển tiếp yêu cầu đến dịch vụ đích.
 
-Phía backend, ngoài API Gateway, hệ thống gồm năm dịch vụ nghiệp vụ độc lập là Quản lý lớp học và điểm, Nộp bài, Thực thi chấm, Kết quả chấm và Trợ lý AI; miền Xác thực và phân quyền do Keycloak đảm nhiệm. Mỗi dịch vụ quản lý một cơ sở dữ liệu riêng và không truy cập trực tiếp dữ liệu của dịch vụ khác. Cách phân rã này giới hạn phạm vi ảnh hưởng khi một dịch vụ gặp sự cố, đồng thời cho phép build, triển khai và mở rộng từng dịch vụ mà không ảnh hưởng đến phần còn lại.
+Phía backend, ngoài API Gateway, hệ thống gồm năm dịch vụ nghiệp vụ độc lập là Quản lý lớp học và điểm, Nộp bài, Thực thi chấm, Kết quả chấm và Trợ lý AI. Miền Xác thực và phân quyền do Keycloak đảm nhiệm. Mỗi dịch vụ quản lý một cơ sở dữ liệu riêng và không truy cập trực tiếp dữ liệu của dịch vụ khác. Cách phân rã này giới hạn phạm vi ảnh hưởng khi một dịch vụ gặp sự cố, đồng thời cho phép build, triển khai và mở rộng từng dịch vụ mà không ảnh hưởng đến phần còn lại.
 
-Các dịch vụ giao tiếp với nhau qua hai cơ chế. Giao tiếp đồng bộ dùng REST thông qua OpenFeign để lấy các thông tin tương ứng của từng dịch vụ, ví dụ: dịch vụ Thực thi chấm lấy cấu hình bài tập từ dịch vụ Quản lý lớp học và điểm, cập nhật trạng thái bài nộp hoặc ghi kết quả sang dịch vụ Kết quả chấm. Giao tiếp bất đồng bộ dùng Kafka với một topic dùng chung: mỗi message có khóa theo submissionId để giữ thứ tự xử lý trên từng bài nộp. Khi bài nộp hoàn tất, dịch vụ Nộp bài phát sự kiện, dịch vụ Thực thi chấm tiêu thụ sự kiện, thực thi các bước chấm rồi ghi kết quả. Nhờ đó, quá trình chấm không chặn thao tác của người dùng và vẫn tiếp tục được khi một dịch vụ tạm thời quá tải.
+Các dịch vụ giao tiếp với nhau qua hai cơ chế. Giao tiếp đồng bộ dùng REST để lấy các thông tin tương ứng của từng dịch vụ, ví dụ: dịch vụ Thực thi chấm lấy cấu hình bài tập từ dịch vụ Quản lý lớp học và điểm, cập nhật trạng thái bài nộp hoặc ghi kết quả sang dịch vụ Kết quả chấm. Giao tiếp bất đồng bộ dùng Kafka với một topic dùng chung: mỗi message có khóa theo submissionId để giữ thứ tự xử lý trên từng bài nộp. Khi bài nộp hoàn tất, dịch vụ Nộp bài phát sự kiện, dịch vụ Thực thi chấm tiêu thụ sự kiện, thực thi các bước chấm rồi ghi kết quả. Nhờ đó, quá trình chấm không chặn thao tác của người dùng và vẫn tiếp tục được khi một dịch vụ tạm thời quá tải.
 
-Tệp bài nộp được lưu trong RustFS. Client tải tệp trực tiếp lên RustFS bằng presigned URL do dịch vụ Nộp bài cấp; sau khi tải xong, RustFS gọi webhook báo hoàn tất để dịch vụ Nộp bài cập nhật trạng thái và phát sự kiện chấm. Cách này giảm tải cho dịch vụ và tránh truyền tệp lớn qua gateway.
+Tệp bài nộp được lưu trong RustFS. Luồng tải lên bằng presigned URL và webhook báo hoàn tất được trình bày trong tổng quan luồng chấm bên dưới.
 
 Dịch vụ Trợ lý AI gọi mô hình ngôn ngữ lớn qua giao diện tương thích OpenAI.
 
-Về xác thực, Keycloak đóng vai trò Authorization Server. Người dùng đăng nhập trên giao diện do Keycloak quản lý theo luồng Authorization Code kèm PKCE; access token dạng JWT được gửi kèm mỗi yêu cầu. API Gateway kiểm tra chữ ký và thời hạn token, trích xuất danh tính và vai trò rồi chuyển tiếp trong các header nội bộ. Các dịch vụ phía sau không được giao diện gọi trực tiếp; ngoài JWT, gateway còn gửi kèm một mã bí mật dùng chung để dịch vụ nội bộ từ chối các yêu cầu không đi qua gateway.
+Về xác thực, Keycloak đóng vai trò Authorization Server. Người dùng đăng nhập trên giao diện do Keycloak quản lý theo luồng Authorization Code kèm PKCE. Access token dạng JWT được gửi kèm mỗi yêu cầu. API Gateway kiểm tra chữ ký và thời hạn token, trích xuất danh tính và vai trò rồi chuyển tiếp trong các header nội bộ. Các dịch vụ phía sau không được giao diện gọi trực tiếp. Ngoài JWT, gateway còn gửi kèm một mã bí mật dùng chung để dịch vụ nội bộ từ chối các yêu cầu không đi qua gateway.
 
-Đối với tính nhất quán, mỗi bài nộp có một bản ghi công việc trong bảng \textnormal{grading\_jobs}; tiến trình chấm nhiều bước được ghi nhận trong \textnormal{grading\_sagas} và \textnormal{grading\_saga\_steps} để có thể theo dõi, chạy lại hoặc đặt lại khi một bước thất bại. Cơ chế này không thay thế giao dịch phân tán, nhưng bảo đảm mỗi bài nộp đều có trạng thái cuối cùng rõ ràng và không bị kẹt khi một bước chấm gặp lỗi.
-
-Toàn bộ dịch vụ backend được đóng gói thành container và triển khai trên cụm Kubernetes (k3s) theo mô hình GitOps; phần này được trình bày ở chương 3.
+Đối với tính nhất quán, mỗi bài nộp có một bản ghi công việc trong bảng \textnormal{grading\_jobs}. Tiến trình chấm nhiều bước được ghi nhận trong \textnormal{grading\_sagas} và \textnormal{grading\_saga\_steps} để có thể theo dõi, chạy lại hoặc đặt lại khi một bước thất bại. Cơ chế này không thay thế giao dịch phân tán, nhưng bảo đảm mỗi bài nộp đều có trạng thái cuối cùng rõ ràng và không bị kẹt khi một bước chấm gặp lỗi.
 
 \subsection{Thiết kế quy trình chấm bài tự động}
 
@@ -983,13 +980,13 @@ Luồng chấm bài tự động được thiết kế để đảm bảo tính 
 
 \begin{enumerate}[leftmargin=*, nosep]
 \item \textbf{Nộp bài:} Sinh viên tải tệp nén bài làm lên hệ thống. Dịch vụ Nộp bài nhận tệp, lưu vào RustFS bằng presigned URL, sau đó cập nhật trạng thái bài nộp.
-\item \textbf{Kích hoạt chấm:} Sau khi tải xong, RustFS gọi webhook báo hoàn tất; dịch vụ Nộp bài cập nhật trạng thái và phát sự kiện lên Kafka, khóa theo \textnormal{submissionId} để giữ thứ tự xử lý trên từng bài nộp.
+\item \textbf{Kích hoạt chấm:} Sau khi tải xong, RustFS gọi webhook báo hoàn tất. Dịch vụ Nộp bài cập nhật trạng thái và phát sự kiện lên Kafka, khóa theo \textnormal{submissionId} để giữ thứ tự xử lý trên từng bài nộp.
 \item \textbf{Tiêu thụ sự kiện:} Dịch vụ Thực thi chấm lắng nghe chủ đề Kafka, lấy cấu hình bài tập và điểm từ dịch vụ Quản lý lớp học.
 \item \textbf{Chuẩn bị môi trường:} Dịch vụ Thực thi chấm tải tệp nộp từ RustFS, cấp cổng riêng cho ứng dụng của sinh viên và cơ sở dữ liệu đi kèm (nếu có), sau đó dựng môi trường chạy theo mẫu Docker Compose của bài tập với giới hạn CPU và bộ nhớ.
 \item \textbf{Thực thi các bước chấm:} Dịch vụ Thực thi chấm lần lượt chạy các bước trong câu: gửi yêu cầu tới ứng dụng đang chạy hoặc truy vấn cơ sở dữ liệu của bài làm, rồi dùng kết quả của bước trước làm đầu vào cho bước sau.
 \item \textbf{Cơ sở dữ liệu sạch giữa các câu:} Sau mỗi câu, hệ thống xóa và tạo lại cơ sở dữ liệu của bài làm để câu tiếp theo bắt đầu trên dữ liệu sạch.
 \item \textbf{Tổng hợp và ghi kết quả:} Khi tất cả các bước hoàn tất, dịch vụ Thực thi chấm tính điểm theo công thức \eqref{eq:scoring}, ghi kết quả từng bước và kết quả chấm sang dịch vụ Kết quả chấm, đồng thời cập nhật trạng thái bài nộp qua dịch vụ Nộp bài.
-\item \textbf{Dọn dẹp:} Hệ thống dừng môi trường chấm và giải phóng cổng; các công việc chấm bị treo quá thời gian cho phép được cơ chế quét công việc tồn đọng dọn dẹp.
+\item \textbf{Dọn dẹp:} Hệ thống dừng môi trường chấm và giải phóng cổng. Các công việc chấm bị treo quá thời gian cho phép được cơ chế quét công việc tồn đọng dọn dẹp.
 \end{enumerate}
 
 \subsubsection{Nhất quán dữ liệu trong quy trình chấm bài với Grading Saga}
@@ -997,7 +994,7 @@ Luồng chấm bài tự động được thiết kế để đảm bảo tính 
 
 Một bài nộp phải trải qua nhiều bước, các tài nguyên, thông tin trong luồng nằm ở nhiều hệ thống khác nhau nên không thể bọc toàn bộ quy trình trong một giao dịch ACID. Khi một bước lỗi, hệ thống cần biết bài nộp đang ở bước nào, đã làm gì, có thể chấm lại hay không và làm sao tránh chấm trùng khi Kafka giao lại sự kiện. Đồ án áp dụng mẫu Saga~\cite{newman2021building} để theo dõi tiến trình chấm, gọi là Grading Saga.
 
-Mỗi bài nộp có một bản ghi công việc chấm (grading\_jobs) lưu thông tin nhận diện bài nộp và câu, đường dẫn tệp trong RustFS, trạng thái, số lần chạy lại và các mốc thời gian. Chỉ mục duy nhất trên mã bài nộp bảo đảm mỗi bài nộp chỉ có một công việc chấm. Mỗi lần chạy được ghi thành một phiên chấm (grading\_sagas) và các bước của phiên (grading\_saga\_steps), nên một công việc có thể có nhiều phiên chấm; kết quả từng bước và nhật ký chấm lưu trong grading\_step\_results và grading\_logs.
+Mỗi bài nộp có một bản ghi công việc chấm (grading\_jobs) lưu thông tin nhận diện bài nộp và câu, đường dẫn tệp trong RustFS, trạng thái, số lần chạy lại và các mốc thời gian. Chỉ mục duy nhất trên mã bài nộp bảo đảm mỗi bài nộp chỉ có một công việc chấm. Mỗi lần chạy được ghi thành một phiên chấm (grading\_sagas) và các bước của phiên (grading\_saga\_steps), nên một công việc có thể có nhiều phiên chấm. Kết quả từng bước và nhật ký chấm lưu trong grading\_step\_results và grading\_logs.
 
 Bảng \ref{tab:grading-job-status} mô tả các trạng thái của một công việc chấm. Trạng thái công việc cho biết tiến độ chấm, còn trạng thái của saga và từng bước là dấu vết chi tiết để điều tra khi có lỗi.
 
@@ -1011,7 +1008,7 @@ FETCHING & Đang lấy cấu hình bài tập và câu từ dịch vụ quản l
 BUILDING & Đang tải tệp bài nộp, chuẩn bị thư mục làm việc và dựng môi trường Docker. \\ \hline
 RUNNING & Môi trường đã chạy, đang thực thi các bước chấm và tính điểm. \\ \hline
 DONE & Chấm xong, kết quả đã được ghi nhận. \\ \hline
-FAILED & Quá trình chấm dừng do lỗi; thông báo lỗi được lưu lại. \\ \hline
+FAILED & Quá trình chấm dừng do lỗi. Thông báo lỗi được lưu lại. \\ \hline
 \end{tabularx}
 \caption{Các trạng thái của một công việc chấm bài.}
 \label{tab:grading-job-status}
@@ -1026,18 +1023,18 @@ Các bước chính của một phiên chấm gồm:
 \item SCORE\_REPORT: tính điểm từ kết quả các bước, lưu trạng thái DONE, gửi kết quả sang dịch vụ kết quả và cập nhật trạng thái bài nộp.
 \end{itemize}
 
-Mỗi bước có thể ở một trong bốn trạng thái STARTED, DONE, FAILED hoặc SKIPPED. Saga tổng hợp có ba trạng thái STARTED, DONE và FAILED. Khi một bước không bắt buộc thất bại, quá trình chấm vẫn tiếp tục và điểm của bước đó được tính là không đạt; khi bước bắt buộc thất bại, câu đang chạy dừng lại nhưng các câu khác vẫn tiếp tục được xử lý.
+Mỗi bước có thể ở một trong bốn trạng thái STARTED, DONE, FAILED hoặc SKIPPED. Saga tổng hợp có ba trạng thái STARTED, DONE và FAILED. Khi một bước không bắt buộc thất bại, quá trình chấm vẫn tiếp tục và điểm của bước đó được tính là không đạt. Khi bước bắt buộc thất bại, câu đang chạy dừng lại nhưng các câu khác vẫn tiếp tục được xử lý.
 
 Ba cơ chế sau bảo vệ tính nhất quán của quá trình chấm:
 \begin{itemize}[leftmargin=*, nosep]
 \item Không chấm trùng: vì mã bài nộp là duy nhất. Dịch vụ thực thi kiểm tra công việc đã có: nếu công việc đang có trạng thái FAILED thì đặt lại và chấm lại, nếu không thì bỏ qua sự kiện.
 \item Không mất việc khi hàng đợi đầy: công việc vẫn giữ trạng thái PENDING và được cơ chế quét công việc tồn đọng đưa trở lại hàng đợi sau đó.
-\item Không mất kết quả khi gửi lỗi: kết quả được gửi tối đa ba lần với thời gian chờ tăng dần; lỗi xác thực không được thử lại vì đó là lỗi dữ liệu, không phải lỗi tạm thời.
+\item Không mất kết quả khi gửi lỗi: kết quả được gửi tối đa ba lần với thời gian chờ tăng dần. Lỗi xác thực không được thử lại vì đó là lỗi dữ liệu, không phải lỗi tạm thời.
 \end{itemize}
 
 Cơ chế chạy lại công việc chỉ áp dụng cho công việc chưa DONE. Khi chạy lại, hệ thống xóa kết quả từng bước và các bước của saga, đưa saga về STARTED, đưa công việc về PENDING, xóa thông báo lỗi và tăng số lần chạy lại. Cơ chế quét công việc tồn đọng chạy mỗi 5 phút, tìm các công việc ở trạng thái PENDING, FETCHING hoặc BUILDING quá 30 phút và chưa chạy lại quá ba lần để đưa trở lại hàng đợi. Công việc đang RUNNING không bị quét tự động vì nếu chỉ dựa vào thời gian thì không phân biệt được với công việc bị treo do Pod chết, mà nếu chấm lại một công việc đang chạy sẽ gây chấm trùng. Do đó, trường hợp này cần xử lý thủ công.
 
-Cần phân biệt Grading Saga với giao dịch phân tán có bù trừ tự động (compensating transaction), tức là khi một bước thất bại thì hệ thống tự chạy hành động ngược cho các bước đã hoàn tất. Ở đây, saga chỉ theo dõi và hỗ trợ phục hồi: các tài nguyên tạm như container, cổng và thư mục làm việc được dọn khi tiến trình còn sống, nhưng không có hành động bù trừ tự động nếu Pod chết đột ngột. Việc ghi saga được thực hiện theo hướng best-effort: nếu ghi saga thất bại, quá trình chấm vẫn tiếp tục và lỗi chỉ được ghi log. Do đó, bảng job mới là nguồn sự thật về trạng thái chấm, còn saga là dấu vết phục vụ điều tra. Nếu việc gửi kết quả thất bại sau ba lần thử, công việc vẫn có thể ở trạng thái DONE trong khi kết quả chưa có ở dịch vụ kết quả; trường hợp này cần được đối soát và là một hạn chế được nêu ở mục đánh giá trong chương 3.
+Cần phân biệt Grading Saga với giao dịch phân tán có bù trừ tự động (compensating transaction), tức là khi một bước thất bại thì hệ thống tự chạy hành động ngược cho các bước đã hoàn tất. Ở đây, saga chỉ theo dõi và hỗ trợ phục hồi: các tài nguyên tạm như container, cổng và thư mục làm việc được dọn khi tiến trình còn sống, nhưng không có hành động bù trừ tự động nếu Pod chết đột ngột. Việc ghi saga được thực hiện theo hướng best-effort: nếu ghi saga thất bại, quá trình chấm vẫn tiếp tục và lỗi chỉ được ghi log. Do đó, bảng job mới là nguồn sự thật về trạng thái chấm, còn saga là dấu vết phục vụ điều tra. Nếu việc gửi kết quả thất bại sau ba lần thử, công việc vẫn có thể ở trạng thái DONE trong khi kết quả chưa có ở dịch vụ kết quả. Trường hợp này cần được đối soát và là một hạn chế được nêu ở mục đánh giá trong chương 3.
 
 \subsubsection{Cấu hình chấm bài qua JSON}
 
@@ -1045,7 +1042,7 @@ Giảng viên cấu hình chấm bài ở ba cấp:
 
 \begin{itemize}
 \item \emph{Cấp bài tập} (\textnormal{Assignment}): chiến lược chấm, các cổng cần ánh xạ, thời gian chờ và giới hạn tài nguyên cho môi trường chấm (\textnormal{GraderConfig}).
-\item \emph{Cấp câu} (\textnormal{TestPlan}): mỗi câu có tên, thứ tự chạy, trọng số trong điểm tổng hợp và danh sách bước; nếu câu trước thất bại ở bước bắt buộc thì câu sau không chạy.
+\item \emph{Cấp câu} (\textnormal{TestPlan}): mỗi câu có tên, thứ tự chạy, trọng số trong điểm tổng hợp và danh sách bước, và nếu câu trước thất bại ở bước bắt buộc thì câu sau không chạy.
 \item \emph{Cấp bước chấm} (\textnormal{TestStep}): mỗi bước là một yêu cầu HTTP hoặc một truy vấn cơ sở dữ liệu, kèm điều kiện kiểm tra (\textnormal{assertions}) và biến trích xuất (\textnormal{extract}) để bước sau dùng lại.
 \end{itemize}
 
@@ -1055,7 +1052,7 @@ Kết quả từng bước có trạng thái \textnormal{PASSED}, \textnormal{FA
 \text{Điểm} = \frac{\text{tổng trọng số các bước PASSED}}{\text{tổng trọng số các bước đã chạy}} \times 10{,}00
 \end{equation}
 
-Trong đó các bước \textnormal{SKIPPED} không tính vào tử số và mẫu số; nếu mẫu số bằng 0 thì điểm bằng 0. Kết quả làm tròn lấy 2 chữ số thập phân.
+Trong đó các bước \textnormal{SKIPPED} không góp vào tử số nhưng trọng số của chúng vẫn tính vào mẫu số, tức là một bước bị bỏ qua do bước bắt buộc trước đó thất bại sẽ kéo điểm tổng hợp xuống. Nếu mẫu số bằng 0 thì điểm bằng 0. Kết quả làm tròn lấy 2 chữ số thập phân.
 
 \subsubsection{Thiết kế môi trường thực thi bằng Testcontainers}
 
@@ -1063,10 +1060,10 @@ Trong đó các bước \textnormal{SKIPPED} không tính vào tử số và m�
 
 \begin{enumerate}
 \item \emph{Cấp cổng riêng:} \textnormal{PortAllocator} cấp một cổng riêng cho ứng dụng sinh viên và một cổng riêng cho cơ sở dữ liệu (nếu có), tránh xung đột giữa các công việc chấm chạy song song trên cùng một nút.
-\item \emph{Khởi động Docker Compose:} Dịch vụ Thực thi chấm đọc mẫu \textnormal{dockerComposeTemplate} của bài tập, cập nhật ánh xạ cổng theo dạng \textnormal{cổng được cấp:cổng trong container}, bổ sung giới hạn CPU và bộ nhớ rồi khởi động các container. Mẫu Compose phải khai báo ít nhất một dịch vụ có \textnormal{image} hoặc \textnormal{build}; hệ thống ưu tiên dịch vụ không phải thành phần hạ tầng và có khai báo cổng, nếu không có thì dùng dịch vụ đầu tiên.
+\item \emph{Khởi động Docker Compose:} Dịch vụ Thực thi chấm đọc mẫu \textnormal{dockerComposeTemplate} của bài tập, cập nhật ánh xạ cổng theo dạng \textnormal{cổng được cấp:cổng trong container}, bổ sung giới hạn CPU và bộ nhớ rồi khởi động các container. Mẫu Compose phải khai báo ít nhất một dịch vụ có \textnormal{image} hoặc \textnormal{build}. Hệ thống ưu tiên dịch vụ không phải thành phần hạ tầng và có khai báo cổng, nếu không có thì dùng dịch vụ đầu tiên.
 \item \emph{Thực thi bước chấm:} mỗi bước HTTP gửi yêu cầu đến ứng dụng qua địa chỉ localhost và cổng được cấp, kèm đường dẫn đã cấu hình. Yêu cầu được xử lý trên virtual thread nên khi chờ vào ra, bước chấm không chiếm một thread của hệ điều hành. Các bước cơ sở dữ liệu kết nối đến cổng DB đã được cấp. Biến trích xuất từ bước trước được lưu trong \textnormal{VariableContext} (mỗi công việc chấm có một ngữ cảnh) và được thay thế vào cú pháp \textnormal{\$\{\ldots\}} của bước sau.
 \item \emph{Cơ sở dữ liệu sạch giữa các câu:} sau mỗi câu, nếu cấu hình kết nối có tên cơ sở dữ liệu, dịch vụ Thực thi chấm ngắt các phiên kết nối đến cơ sở dữ liệu đó, xóa rồi tạo lại cơ sở dữ liệu mục tiêu (\textnormal{DROP DATABASE} + \textnormal{CREATE DATABASE}) để câu sau bắt đầu với dữ liệu sạch. Nếu không có tên cơ sở dữ liệu trong cấu hình, bước đặt lại được bỏ qua.
-\item \emph{Dọn dẹp và xử lý công việc treo:} khi công việc chấm kết thúc, hệ thống dừng các container của môi trường chấm và giải phóng cổng. Các công việc chấm bị treo vượt quá thời gian cho phép được cơ chế quét công việc tồn đọng dọn dẹp.
+\item \emph{Dọn dẹp:} khi công việc chấm kết thúc, hệ thống dừng các container của môi trường chấm và giải phóng cổng.
 \end{enumerate}
 
 
@@ -1088,28 +1085,28 @@ Hình~\ref{fig:ai-assistant-architecture} mô tả kiến trúc bên trong dịc
 \label{fig:ai-assistant-architecture}
 \end{figure}
 
-Người dùng gửi yêu cầu từ giao diện web qua API Gateway. Gateway xác thực JWT, kiểm tra vai trò và chuyển tiếp thông tin người dùng trong các header tin cậy; bộ lọc của dịch vụ kiểm tra thông tin này trước khi chuyển yêu cầu tới các controller. Với chức năng trò chuyện, \textnormal{ConversationService} quản lý hội thoại và tạo phiên chạy ở trạng thái chờ. \textnormal{RunWorker} xử lý phiên ở nền, cập nhật trạng thái \textnormal{Run}; \textnormal{SseBroadcaster} phát sự kiện tiến độ để giao diện theo dõi và có thể truy vấn lại trạng thái khi cần. Trước mỗi lượt suy luận, \textnormal{AgentOrchestrator} phối hợp \textnormal{ContextBuilder}, \textnormal{ContextPreflight} và \textnormal{GuardChecker} để chuẩn bị, kiểm tra ngữ cảnh, sau đó điều phối \textnormal{AgentRuntime}.
+Người dùng gửi yêu cầu từ giao diện web qua API Gateway. Gateway xác thực JWT, kiểm tra vai trò và chuyển tiếp thông tin người dùng trong các header tin cậy. Bộ lọc của dịch vụ kiểm tra thông tin này trước khi chuyển yêu cầu tới các controller. Với chức năng trò chuyện, \textnormal{ConversationService} quản lý hội thoại và tạo phiên chạy ở trạng thái chờ. \textnormal{RunWorker} xử lý phiên ở nền, cập nhật trạng thái \textnormal{Run}. \textnormal{SseBroadcaster} phát sự kiện tiến độ để giao diện theo dõi và có thể truy vấn lại trạng thái khi cần. Trước mỗi lượt suy luận, \textnormal{AgentOrchestrator} phối hợp \textnormal{ContextBuilder}, \textnormal{ContextPreflight} và \textnormal{GuardChecker} để chuẩn bị, kiểm tra ngữ cảnh, sau đó điều phối \textnormal{AgentRuntime}.
 
-Agent trao đổi với mô hình qua \textnormal{LlmClient} và API tương thích OpenAI; tên mô hình và nhà cung cấp được cấu hình bên ngoài mã nguồn. Khi cần dữ liệu nghiệp vụ, agent chọn công cụ phù hợp; \textnormal{ToolExecutor} kiểm tra quyền rồi gọi các dịch vụ Quản lý lớp học, Nộp bài hoặc Kết quả chấm qua REST. Với thao tác nhạy cảm, dịch vụ ghi nhận \textnormal{Operation}/\textnormal{PendingAction}, chuyển phiên sang trạng thái chờ xác nhận và chỉ tiếp tục khi người dùng phản hồi.
+Agent trao đổi với mô hình qua \textnormal{LlmClient} và API tương thích OpenAI. Tên mô hình và nhà cung cấp được cấu hình bên ngoài mã nguồn. Khi cần dữ liệu nghiệp vụ, agent chọn công cụ phù hợp. \textnormal{ToolExecutor} kiểm tra quyền rồi gọi các dịch vụ Quản lý lớp học, Nộp bài hoặc Kết quả chấm qua REST. Với thao tác nhạy cảm, dịch vụ ghi nhận \textnormal{Operation}/\textnormal{PendingAction}, chuyển phiên sang trạng thái chờ xác nhận và chỉ tiếp tục khi người dùng phản hồi.
 
-Luồng giải thích kết quả đi qua \textnormal{AiExplanationController} và \textnormal{AiExplanationService}. Dịch vụ lấy thông tin bài nộp, điểm và kết quả từng bước từ các dịch vụ liên quan, tạo prompt yêu cầu đầu ra JSON bằng \textnormal{PromptBuilder}, gọi mô hình, kiểm tra kết quả rồi lưu giải thích hợp lệ để tái sử dụng. Các hội thoại, phiên chạy, sự kiện, lần gọi công cụ, thao tác đang chờ và giải thích được lưu trong PostgreSQL riêng của dịch vụ qua Spring Data JPA; dịch vụ không truy cập trực tiếp cơ sở dữ liệu của các dịch vụ khác.
+Các hội thoại, phiên chạy, sự kiện, lần gọi công cụ, thao tác đang chờ và giải thích được lưu trong PostgreSQL riêng của dịch vụ qua Spring Data JPA. Dịch vụ không truy cập trực tiếp cơ sở dữ liệu của các dịch vụ khác.
 
 \subsubsection{Tổng quan luồng}
 
 Luồng trò chuyện bắt đầu khi client gửi nội dung tới API tạo tin nhắn. \textnormal{ChatController} chuyển yêu cầu cho \textnormal{ConversationService}, nơi kiểm tra quyền sở hữu hội thoại và mã yêu cầu chống gửi lặp, lưu tin nhắn người dùng cùng một \textnormal{Run} ở trạng thái \textnormal{QUEUED}. API trả về mã phiên chạy để client không phải chờ mô hình xử lý xong. Sau khi giao dịch tạo dữ liệu hoàn tất, \textnormal{RunWorker} tiếp nhận phiên chạy ở nền và gọi bộ điều phối tác nhân.
 
-Trong quá trình xử lý, \textnormal{AgentOrchestrator} xây dựng ngữ cảnh hội thoại, kiểm tra điều kiện trước khi gọi mô hình, chọn công cụ phù hợp với vai trò người dùng và điều phối các lượt gọi mô hình/công cụ. Công cụ truy vấn dữ liệu lấy thông tin từ các dịch vụ nghiệp vụ qua API. Nếu yêu cầu làm thay đổi dữ liệu, dịch vụ tạo \textnormal{Operation} và \textnormal{PendingAction}; phiên chạy đợi xác nhận của người dùng trước khi tiếp tục hoặc kết thúc. Kết quả cuối cùng được lưu vào hội thoại.
+Trong quá trình xử lý, \textnormal{AgentOrchestrator} xây dựng ngữ cảnh hội thoại, kiểm tra điều kiện trước khi gọi mô hình, chọn công cụ phù hợp với vai trò người dùng và điều phối các lượt gọi mô hình/công cụ. Công cụ truy vấn dữ liệu lấy thông tin từ các dịch vụ nghiệp vụ qua API. Nếu yêu cầu làm thay đổi dữ liệu, dịch vụ tạo \textnormal{Operation} và \textnormal{PendingAction}. Phiên chạy đợi xác nhận của người dùng trước khi tiếp tục hoặc kết thúc. Kết quả cuối cùng được lưu vào hội thoại.
 
-Trong lúc Run được xử lý, client đăng ký luồng Server-Sent Events (SSE) để nhận trạng thái và các sự kiện tiến độ; client cũng có thể yêu cầu phát lại sự kiện từ số thứ tự đã nhận gần nhất nếu kết nối bị gián đoạn. Luồng giải thích kết quả được gọi riêng qua \textnormal{AiExplanationController} và \textnormal{AiExplanationService}: dịch vụ kiểm tra quyền truy cập bài nộp, lấy dữ liệu điểm và kết quả từng bước cùng thông tin bài tập từ các dịch vụ liên quan, rồi dùng \textnormal{PromptBuilder} và client mô hình để tạo đầu ra có cấu trúc. Kết quả được kiểm tra trước khi lưu để tái sử dụng; khi dữ liệu đầu vào hoặc phản hồi mô hình không đáp ứng điều kiện, dịch vụ có thể trả về kết quả dự phòng mà không lưu thành bản giải thích hợp lệ.
+Trong lúc Run được xử lý, client đăng ký luồng Server-Sent Events (SSE) để nhận trạng thái và các sự kiện tiến độ. Client cũng có thể yêu cầu phát lại sự kiện từ số thứ tự đã nhận gần nhất nếu kết nối bị gián đoạn. Luồng giải thích kết quả được gọi riêng qua \textnormal{AiExplanationController} và \textnormal{AiExplanationService}: dịch vụ kiểm tra quyền truy cập bài nộp, lấy dữ liệu điểm và kết quả từng bước cùng thông tin bài tập từ các dịch vụ liên quan, rồi dùng \textnormal{PromptBuilder} và client mô hình để tạo đầu ra có cấu trúc. Kết quả được kiểm tra trước khi lưu để tái sử dụng, và khi dữ liệu đầu vào hoặc phản hồi mô hình không đáp ứng điều kiện, dịch vụ có thể trả về kết quả dự phòng mà không lưu thành bản giải thích hợp lệ.
 
 \subsubsection{Quản lý trạng thái và lưu vết xử lý}
 
 Để quản lý các yêu cầu chạy nền và cho phép khôi phục tiến trình khi client mất kết nối, dịch vụ Trợ lý AI lưu trạng thái của phiên chạy, thao tác nghiệp vụ và từng sự kiện vào cơ sở dữ liệu:
 \begin{itemize}[leftmargin=*, nosep]
-    \item Vòng đời \textnormal{Run} được biểu diễn bằng \textnormal{RunStatus} với các trạng thái \textnormal{QUEUED}, \textnormal{RUNNING}, \textnormal{WAITING\_USER}, \textnormal{WAITING\_APPROVAL}, \textnormal{SUCCEEDED}, \textnormal{FAILED}, \textnormal{CANCELLED} và \textnormal{LIMIT\_REACHED}. Trạng thái chờ phân biệt việc agent cần thêm thông tin với việc cần người dùng phê duyệt thao tác; các trạng thái kết thúc ghi nhận hoàn thành, lỗi, hủy hoặc chạm giới hạn xử lý.
+    \item Vòng đời \textnormal{Run} được biểu diễn bằng \textnormal{RunStatus} với các trạng thái \textnormal{QUEUED}, \textnormal{RUNNING}, \textnormal{WAITING\_USER}, \textnormal{WAITING\_APPROVAL}, \textnormal{SUCCEEDED}, \textnormal{FAILED}, \textnormal{CANCELLED} và \textnormal{LIMIT\_REACHED}. Trạng thái chờ phân biệt việc agent cần thêm thông tin với việc cần người dùng phê duyệt thao tác. Các trạng thái kết thúc ghi nhận hoàn thành, lỗi, hủy hoặc chạm giới hạn xử lý.
     \item Mỗi diễn biến được lưu thành một \textnormal{RunEvent} có số \textnormal{sequence} tăng dần trong phạm vi phiên chạy. Dịch vụ cấp số thứ tự nguyên tử, áp dụng ràng buộc duy nhất trên cặp \textnormal{(runId, sequence)} và phát sự kiện sau khi giao dịch ghi dữ liệu hoàn tất. Vì vậy SSE có thể gửi sự kiện mới và phát lại các sự kiện sau số thứ tự cuối client đã nhận.
-    \item \textnormal{Operation} lưu trạng thái thao tác gồm \textnormal{PENDING}, \textnormal{IN\_PROGRESS}, \textnormal{SUCCEEDED}, \textnormal{FAILED} và \textnormal{RECONCILING}, cùng khóa \textnormal{idempotencyKey} để hạn chế thực thi lặp. \textnormal{PendingAction} lưu yêu cầu chờ phản hồi/phê duyệt và cho phép tạm dừng Run; khi người dùng phản hồi, điều phối viên tiếp tục hoặc kết thúc luồng theo kết quả xác nhận.
-    \item Trước khi lưu và phát dữ liệu sự kiện, dịch vụ loại bỏ hoặc che các giá trị nhạy cảm như token, mật khẩu, khóa API và thông tin xác thực. Việc lưu bền vững trạng thái và sự kiện giúp truy vấn lại tiến trình sau khi kết nối SSE bị ngắt.
+    \item \textnormal{Operation} lưu trạng thái thao tác gồm \textnormal{PENDING}, \textnormal{IN\_PROGRESS}, \textnormal{SUCCEEDED}, \textnormal{FAILED} và \textnormal{RECONCILING}, cùng khóa \textnormal{idempotencyKey} để hạn chế thực thi lặp. \textnormal{PendingAction} lưu yêu cầu chờ phản hồi/phê duyệt và cho phép tạm dừng Run. Khi người dùng phản hồi, điều phối viên tiếp tục hoặc kết thúc luồng theo kết quả xác nhận.
+    \item Trước khi lưu và phát dữ liệu sự kiện, dịch vụ loại bỏ hoặc che các giá trị nhạy cảm như token, mật khẩu, khóa API và thông tin xác thực.
 \end{itemize}
 
 \end{document}
