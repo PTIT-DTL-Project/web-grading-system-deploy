@@ -42,7 +42,7 @@ Phản hồi chứa giải thích AI của một submission.
 | `stepAnalyses` | `List<StepAnalysis>` | Chi tiết phân tích từng bước |
 | `createdAt` | OffsetDateTime | Thời điểm tạo |
 
-Lớp lồng `StepAnalysis` (xem tài liệu `AiExplanationService` chi tiết hơn): chứa `stepId`, `stepName`, `stepType`, `passed`, `category`, `diagnosis`, `suspectedLocation`, `actionableHints`, `learningKeywords`, `telemetryAudit`.
+`stepAnalyses` là mảng `StepAnalysis`; mỗi phần tử có `stepId` (string), `stepName` (string), `stepType` (string), `passed` (boolean/null), `category` (string, thường `DEBUG_FAIL` hoặc `OPTIMIZE_PASS`), `diagnosis` (string), `suspectedLocation` (string/null), `actionableHints` (mảng string), `learningKeywords` (mảng string) và `telemetryAudit`. `telemetryAudit` gồm các trường `durationMs`, `expectedThresholdMs`, `nPlusOneDetected`, `queryCount`, `sensitiveFieldsExposed` (mảng string), `peakMemoryMb`. `AiExplanationResultDto` do mô hình sinh có hai field cấp cao `overallSummary` và `stepAnalyses`.
 
 ---
 
@@ -79,27 +79,37 @@ X-User-Id: e4ab4157-8970-4169-90fb-b88d788a124c
 **Ví dụ response (200):**
 ```json
 {
-  "id": "a1b2c3d4-...",
+  "id": "a1b2c3d4-1234-5678-9abc-def012345678",
   "submissionId": "c49eb1e3-1234-5678-90ab-cdef12345678",
   "category": "FULL_ANALYSIS",
   "fromCache": true,
-  "overallSummary": "Bài nộp đã được phân tích toàn bộ 5 bước, tất cả đều PASSED.",
+  "overallSummary": "Bài nộp vượt qua kiểm thử chức năng. Nên đánh giá thêm hiệu năng trên tập dữ liệu lớn.",
   "stepAnalyses": [
     {
-      "stepId": "15ba2249-...",
-      "stepName": "POST tạo sinh viên mới",
+      "stepId": "15ba2249-1234-5678-9abc-def012345678",
+      "stepName": "Liệt kê sách",
       "stepType": "HTTP_REQUEST",
       "passed": true,
       "category": "OPTIMIZE_PASS",
-      "diagnosis": "Step đã vượt qua kiểm thử chức năng thành công.",
-      ...
+      "diagnosis": "Phản hồi có trạng thái và cấu trúc đúng như mong đợi.",
+      "suspectedLocation": null,
+      "actionableHints": ["Thử với tập dữ liệu lớn hơn để đánh giá phân trang."],
+      "learningKeywords": ["HTTP status", "phân trang"],
+      "telemetryAudit": {
+        "durationMs": 84,
+        "expectedThresholdMs": 500,
+        "nPlusOneDetected": false,
+        "queryCount": 1,
+        "sensitiveFieldsExposed": [],
+        "peakMemoryMb": 32
+      }
     }
   ],
-  "createdAt": "2026-11-01T10:22:30.000+07:00"
+  "createdAt": "2026-11-01T10:22:30Z"
 }
 ```
 
-**Ví dụ response (404):** Rỗng (chưa có giải thích cho submission này).
+**Ví dụ response (404):** body rỗng do controller gọi `ResponseEntity.notFound().build()` khi repository không có cache; response không có envelope.
 
 **Mã lỗi:**
 - `403`: sinh viên không phải chủ sở hữu submission.
@@ -127,8 +137,9 @@ X-User-Id: e4ab4157-8970-4169-90fb-b88d788a124c
      - Xây dựng system prompt và user prompt qua `PromptBuilder`.
      - Gọi `llmClient.generateEntity(systemPrompt, userPrompt, AiExplanationResultDto.class)`.
      - Nếu null (LLM lỗi/offline) → retry qua `generateStrictCompletion`. Nếu vẫn null → degrade về fallback response (không cache).
-     - Nếu có structured output và không phải fallback → lưu vào `AiExplanation` repository (cache), bắt `DataIntegrityViolationException` nếu có concurrent write (unique index V2).
-     - Trả về `AiExplanationResponse`.
+     - Nếu có structured output thật, không phải fallback → lưu `AiExplanation` vào cache; nếu request đồng thời thua unique constraint thì đọc và trả row của request thắng.
+     - Nếu fallback → không lưu row, trả `id=null`, `fromCache=false`, `createdAt=now` để request kế tiếp được thử lại.
+     - Trả `AiExplanationResponse` trực tiếp, không envelope.
 3. Controller trả về `ResponseEntity.ok(...)`.
 
 **Ví dụ request:**
@@ -137,12 +148,14 @@ POST /api/v1/ai/submissions/c49eb1e3-1234-5678-90ab-cdef12345678/explain
 X-User-Id: e4ab4157-8970-4169-90fb-b88d788a124c
 ```
 
-**Ví dụ response (200):** Giống `getExplanation` nhưng `fromCache = false` (tạo mới).
+**Ví dụ response (200):** cùng schema như §2.1. `fromCache=false` khi vừa tạo và lưu được; nếu LLM degraded thì `id=null`, `createdAt` là thời gian trả fallback và lần sau sẽ gọi LLM lại.
 
 **Mã lỗi:**
 - `403`: không phải chủ sở hữu submission.
 - `404`: không có kết quả chấm cho submission.
-- `502`: result-service/course-service không khả dụng.
+- `502`: lời gọi Feign bắt buộc tới result-service lỗi/timeout.
+- Lỗi đọc metadata assignment từ course-service ở đường sinh viên bị bắt và hạ thành `assignment=null`; không làm hỏng việc tạo giải thích.
+- Lỗi LLM/offline/parse được degrade thành response dự phòng HTTP 200, `fromCache=false`, không lưu cache để lần sau retry.
 
 ---
 
@@ -165,7 +178,7 @@ X-User-Id: e4ab4157-8970-4169-90fb-b88d788a124c
    - Nếu không → trả về `Optional.empty()`.
 3. Controller: nếu có → `ResponseEntity.ok(...)`. Nếu không → `ResponseEntity.notFound().build()` (404).
 
-**Lưu ý:** Đây là **cache-only** — không gọi LLM. Trả về 404 nếu chưa có bản giải thích nào (do sinh viên tạo trước đó, hoặc lecturer tạo qua endpoint POST). 404 cũng bao gồm mọi submission nằm ngoài assignment của caller.
+**Lưu ý:** Đây là **cache-only** — không gọi LLM. Trước khi đọc cache, service xác minh owner assignment và đọc grading rows để xác định chủ submission. Vì vậy 404 gồm assignment không thuộc giảng viên, submission không thuộc assignment trong path, không có grading result, hoặc cache chưa tồn tại.
 
 **Ví dụ request:**
 ```http
@@ -173,9 +186,9 @@ GET /api/v1/ai/assignments/16cebadb-2485-4494-be5b-7f6641887559/submissions/c49e
 X-User-Id: 2be57808-9203-4150-8f29-19aecbe9f725
 ```
 
-**Ví dụ response (200):** Giống `getExplanation` (sinh viên) nhưng được gọi bởi lecturer.
+**Ví dụ response (200):** cùng schema như §2.1, với `fromCache=true`; kết quả lưu trong cache dưới `studentId` của submission, không dưới `lecturerId`.
 
-**Ví dụ response (404):** Rỗng (chưa có giải thích, hoặc lecturer không sở hữu assignment).
+**Ví dụ response (404):** body rỗng. Có thể do assignment không thuộc lecturer, submission không thuộc assignment, chưa có grading result hoặc cache chưa tồn tại.
 
 **Mã lỗi:**
 - `404`: chưa có giải thích, hoặc submission không thuộc assignment của lecturer.
@@ -208,11 +221,11 @@ POST /api/v1/ai/assignments/16cebadb-2485-4494-be5b-7f6641887559/submissions/c49
 X-User-Id: 2be57808-9203-4150-8f29-19aecbe9f725
 ```
 
-**Ví dụ response (200):** Giống `explainSubmission` (sinh viên).
+**Ví dụ response (200):** cùng schema như §2.1. Kết quả cache thành công được ghi dưới `studentId` của submission; fallback LLM có `id=null`, `fromCache=false` và không được lưu.
 
 **Mã lỗi:**
 - `404`: assignment/submission không tồn tại hoặc lecturer không sở hữu.
-- `502`: result-service/course-service/LLM không khả dụng.
+- `502`: lỗi Feign khi xác minh assignment qua course-service hoặc đọc grading rows qua result-service. Lỗi LLM được degrade thành response fallback không cache, không được mô tả là 502.
 
 ---
 
@@ -236,15 +249,30 @@ X-User-Id: 2be57808-9203-4150-8f29-19aecbe9f725
 
 ---
 
+### 3.6 Các helper còn lại trong `AiExplanationService`
+
+- `cachedExplanationFor(submissionId, ownerId)`: tìm cache theo `(submissionId, category=FULL_ANALYSIS)`. Nếu row có `studentId` khác owner đã xác minh thì trả 404, không trả dữ liệu chéo user; nếu không có row thì `Optional.empty()`.
+- `fetchResultsAsStudent(submissionId, studentId)`: gọi public result-service qua Feign, bind `ApiEnvelope<List<ResultDto>>`, lấy `.data()`, rồi chuyển qua `readGradingResults`. Response nội bộ cần giữ envelope shape `{status,message,data,error}`.
+- `readGradingResults(submissionId, supplier)`: bắt mọi `FeignException` và đổi thành `ResponseStatusException(502)`; null hoặc danh sách rỗng đổi thành 404; danh sách có phần tử trả nguyên trạng. Hàm này dùng chung cho cả student và lecturer để nhất quán.
+- `studentAssignmentMetadata(assignmentId, studentId)`: gọi course-service đọc assignment, unwrap `ApiEnvelope<AssignmentDetailDto>`. Bất kỳ exception nào cũng chỉ log warning và trả null vì metadata là ngữ cảnh prompt, không phải điều kiện xác thực.
+- `authorizeLecturer(...)`: xác nhận owner qua route course-service trước, sau đó lấy result-service nội bộ, kiểm tra `first.assignmentId == requestedAssignmentId`; trả `LecturerTarget(studentId, assignment, results)`. Lỗi assignment owner và cặp ID sai được làm indistinguishable bằng 404.
+- `generate(submissionId, studentId, assignment, results)`: build system/user prompt từ `PromptBuilder`, gọi `ExplanationLlmClient.generateEntity` với `AiExplanationResultDto`. Nếu thất bại, gọi strict completion thêm một lần, cắt markdown fence và `<think>...</think>`, trích JSON object rồi parse bằng `BeanOutputConverter`. Output hợp lệ được lưu; `actionableHints`/`learningKeywords` được flatten thành JSON arrays, `telemetryAudit` lưu JSON của toàn bộ `stepAnalyses`, `modelName` lấy từ cấu hình. Fallback tạo summary mặc định nếu cần nhưng không ghi cache.
+- Khi save bị `DataIntegrityViolationException` do hai request đua unique key, đọc cache vừa được request thắng ghi và trả `fromCache=true`.
+- `toResponse(entity, fromCache)`: parse `telemetryAudit` JSON array thành `List<StepAnalysis>`; JSON sai thì bỏ qua và trả list rỗng. `overallSummary` lấy entity field, fallback về `diagnosis` nếu null.
+- `stripMarkdownFences(raw)`: trim, bỏ prefix `` ```json `` hoặc `` ``` `` và suffix fence; null cho chuỗi rỗng.
+- `traceFeign(spanName, call)`: tạo span Micrometer nếu `Tracer` có mặt, thực thi supplier trong scope, đánh dấu lỗi rồi ném lại nguyên exception; không tự chuyển status HTTP.
+- `LecturerTarget` là record nội bộ chứa `studentId`, `AssignmentDetailDto`, `List<ResultDto>` sau khi quyền sở hữu được chứng minh.
+
 ## 4. Mã lỗi tóm tắt
 
 | Mã | Nguyên nhân | Ném từ |
 |----|-------------|--------|
-| 403 | Sinh viên không phải chủ sở hữu submission | `AiExplanationService.getExplanation` / `explainSubmission` |
-| 404 | Chưa có giải thích (cache trống) / submission không thuộc assignment của lecturer | `AiExplanationController` (getExplanationForLecturer, explainSubmissionForLecturer) |
-| 404 | Assignment không tồn tại / lecturer không sở hữu | `AiExplanationService.authorizeLecturer` (via course-service 404) |
-| 502 | course-service / result-service không khả dụng | `AiExplanationService.authorizeLecturer` / `readGradingResults` |
-| 401/403 | Không có quyền STUDENT/LECTURER | Spring Security (`@PreAuthorize`) |
+| 400 | `X-User-Id` không parse được thành UUID | `UUID.fromString` trong controller |
+| 401 | Chưa xác thực/token không hợp lệ | Spring Security |
+| 403 | Role không đúng, hoặc student đọc/tạo explanation của submission không thuộc mình | `@PreAuthorize` / `AiExplanationService` |
+| 404 | Cache chưa có (GET), không có grading rows, assignment không thuộc lecturer hoặc cặp assignment/submission không khớp | Controller / `readGradingResults` / `authorizeLecturer` |
+| 502 | Không thể xác minh assignment do course-service lỗi hoặc đọc result-service lỗi/timeout | `authorizeLecturer` / `readGradingResults` |
+| 200 fallback | LLM offline/provider/parse không tạo structured output; `fromCache=false`, không cache | `AiExplanationService.generate` |
 
 ---
 
@@ -298,4 +326,4 @@ FE hiển thị thông báo "chưa có giải thích" (hoặc lecturer phải t�
 
 ---
 
-*Tài liệu này là phần của bộ dokument chi tiết luồng API theo plan mode, nằm trong thư mục `docs/api/docs/ai-assistant-service/`. Các controller/service khác sẽ được viết tiếp theo theo cùng mẫu.*
+*Tài liệu này được đối chiếu với source hiện tại.*

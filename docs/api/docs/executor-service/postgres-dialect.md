@@ -154,3 +154,29 @@ bao giờ trả độ dài nên giảng viên hay viết kèm), rồi map tên d
 | `int` | `integer` |
 | `character` | `char` |
 | `time without time zone` / `time with time zone` | `time` / `timetz` |
+
+## Walkthrough câu lệnh thực thi theo source
+
+### Các method dialect
+
+| Method/câu lệnh | Ý nghĩa |
+|---|---|
+| `keys()` → `Set.of("postgres")` | Trả alias duy nhất trong tập bất biến; `postgresql` không được khai báo ở implementation này. |
+| `defaultPort()` → `5432` | Trả cổng mặc định bên trong container. |
+| `jdbcUrl`: `DbDialect.requireSafeDatabase(database)` | Validate tên database trước khi ghép vào URL; input không an toàn ném exception. |
+| `return "jdbc:postgresql://localhost:" + hostPort + "/" + database` | Trả URL loopback tới host port được cấp; không gắn tham số connection bổ sung. |
+| `tableExistsSql()` | Trả query catalog với schema cố định `public` và một parameter tên bảng. |
+| `columnExistsSql()` | Trả query lấy `data_type`; placeholder theo thứ tự table rồi column. |
+| `primaryKeySql()` | Trả COUNT query nối constraint/catalog theo `constraint_name` và `table_schema`, lọc `public`, bảng, loại PRIMARY KEY và cột. |
+| `indexExistsSql()` | Trả COUNT query `pg_indexes`, lọc schema `public`, table và index. |
+| `sameType`: null guard | Nếu expected hoặc actual null thì trả false, không gọi normalize. |
+| `normalize(expected).equals(normalize(actual))` | Chuẩn hóa độc lập hai vế rồi so sánh chính xác; không có fuzzy matching ngoài alias trong switch. |
+
+### `normalize(type)`
+
+| Câu lệnh | Ý nghĩa |
+|---|---|
+| `type.trim().toLowerCase(Locale.ROOT)` | Chuẩn hóa whitespace ngoài cùng và chữ thường ổn định. |
+| `raw.indexOf('(')` | Tìm phần precision/length có thể do giảng viên ghi thêm. |
+| `paren > 0 ? raw.substring(0, paren).trim() : raw` | Cắt suffix bắt đầu ở dấu ngoặc nếu có; nếu không giữ toàn bộ. |
+| `switch (t)` | Quy đổi các tên catalog dài/alias (`character varying`, timestamp/time zone, `double precision`, `bool`, `int`, `character`) về canonical; `default -> t` giữ nguyên type chưa biết. |

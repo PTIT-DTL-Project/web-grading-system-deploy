@@ -265,11 +265,11 @@ topic (tiết kiệm ~128Mi request).
 |---|---|
 | `install.sh` | Cài Tempo 2.4.0 rồi kube-prometheus-stack 92.11.0 từ **OCI GHCR**, apply Ingress Grafana, cảnh báo nếu còn pod node-exporter/kube-state-metrics |
 | `uninstall.sh` | `helm uninstall monitoring` + `tempo`, xoá Ingress; **giữ PVC** |
-| `charts/kube-prometheus-stack-values.yaml` | Tắt mọi thứ không cần (Alertmanager, node-exporter, KSM, control-plane scrape), bật Prometheus 3d/1500MB, Grafana 2 datasource khai báo tường minh |
-| `charts/tempo-values.yaml` | Tắt ballast, `GOMEMLIMIT=800MiB`, bật `streamOverHttpEnabled`, `metricsGenerator` + `local-blocks`, probe cổng 3200 |
-| `manifests/ingress/grafana.yaml` | host `web-dev1-grafana...` → `monitoring-grafana:80` (namespace `observability`) |
-| `templates/application-observability.yaml` | **Mẫu** để merge vào `application.yaml` của service: `management.*` + `logging.pattern` có traceId/spanId |
-| `.env.observability` (gitignored) / `.example` | `GRAFANA_ADMIN_PASSWORD`, `GRAFANA_DOMAIN` |
+| `charts/kube-prometheus-stack-values.yaml` | Helm values giải thích theo từng block/key tại [06 §5.2.1](06-ha-tang-dung-chung.md#521-giải-thích-yaml-kube-prometheus-stack-valuesyaml); tắt exporter/Alertmanager/control-plane scrape, cấu hình Prometheus retention/scrape, Grafana datasource/storage/resources |
+| `charts/tempo-values.yaml` | Helm values: xem [06 §5.4](06-ha-tang-dung-chung.md#54-tempo--tham-số-và-bẫy) để hiểu từng block `tempo.*`, probe, storage, resources và remote-write |
+| `manifests/ingress/grafana.yaml` | Manifest Ingress Grafana; xem [06 §5.6](06-ha-tang-dung-chung.md#56-ingress-grafana--manifest-kubernetes) để biết ý nghĩa từng field/đồng bộ hostname |
+| `templates/application-observability.yaml` | Template copy/merge thủ công, không tự deploy; xem [06 §5.5](06-ha-tang-dung-chung.md#55-phía-ứng-dụng-cần-gì-để-có-metrictrace) và §5.7 để hiểu các nhánh cấu hình |
+| `.env.observability` (gitignored) / `.example` | `GRAFANA_ADMIN_PASSWORD`, `GRAFANA_DOMAIN`; script dùng password lúc Helm upgrade, còn đổi domain phải đồng bộ Ingress/`grafana.ini` (xem [06 §5.7](06-ha-tang-dung-chung.md#57-file-env-và-script-phối-hợp)) |
 | `README.md` | Kiến trúc, tích hợp Spring Boot, ngân sách RAM, troubleshooting |
 
 **Vì sao tải chart từ OCI GHCR:** đường `helm repo add` cổ điển trỏ tới

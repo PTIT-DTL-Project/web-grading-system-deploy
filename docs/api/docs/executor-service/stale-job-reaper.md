@@ -54,7 +54,7 @@ ACTIVE = [PENDING, FETCHING, BUILDING]
 4. Với từng job kẹt:
    - Gọi `gradingOrchestrator.gradeAsync(..., Constant.Reaper.TRACE_ID)` để đẩy lại.
    - Nếu pool chấm đầy (`TaskRejectedException`): log warn và **không tăng** `retryCount` —
-     job ở lại hàng chờ cho chu kỳ sau, không bị trừ lượt oan.
+     job vẫn ở DB và sẽ được xét lại ở chu kỳ sau; không có queue riêng của reaper.
    - Ngược lại: tăng `retryCount`, lưu job, log `REENQUEUE_PREFIX` kèm trạng thái cũ.
 
 ## 5. Trường hợp biên
@@ -64,7 +64,9 @@ ACTIVE = [PENDING, FETCHING, BUILDING]
 | Job không có `startedAt` lẫn `createdAt` | `isStale` trả false — không bị đụng |
 | Job `PENDING` vừa tạo (< 30 phút) | Bỏ qua |
 | Retry đã bằng `maxAttempts` | Bỏ qua, cần can thiệp thủ công |
-| Orchestrator ném lỗi khác `TaskRejectedException` | Không bắt — lỗi lan ra scheduler, job giữ nguyên `retryCount` |
+| Orchestrator ném lỗi khác `TaskRejectedException` | Không bắt — lỗi lan ra scheduler, job giữ nguyên `retryCount`; vòng for hiện tại dừng tại job đó |
+| Nhiều executor pod/scheduler cùng quét | Không có lock/atomic claim ở method này; cùng một stale job có thể được enqueue bởi nhiều instance |
+| Job được enqueue thành công nhưng `gradeAsync` chưa chạy xong | `retryCount` tăng ngay sau dispatch, không phải sau khi grading hoàn tất |
 
 ## 6. Quan hệ
 
@@ -96,7 +98,7 @@ kiện Kafka nếu message bị lỗi, nhưng reaper xử lý trường hợp me
 4. Với từng job: `gradeAsync(jobId, submissionId, assignmentId, studentId, planId,
    rustfsPath, Constant.Reaper.TRACE_ID)`.
    - `TaskRejectedException` (pool bão hoà, queue 10 đầy) → log warn, `continue` **không**
-     tăng `retryCount`: job vẫn còn nguyên lượt cho vòng sau.
+     tăng `retryCount`: DB row không đổi và có thể được xét lại ở vòng scheduler sau; task không nằm trong queue executor.
 5. Thành công → `retryCount + 1`, save, log `REENQUEUE_PREFIX`.
 
 Vì sao loại `RUNNING`: re-enqueue một job đang chạy sẽ chấm hai lần; không có lease/heartbeat
@@ -109,3 +111,27 @@ thủ công (`ResetGradingJobService`).
 Ưu tiên `startedAt` để job đã bắt đầu (FETCHING/BUILDING) không bị coi là mới chỉ vì
 `createdAt` cũ; job chưa có `startedAt` dùng `createdAt`. Cả hai null → không bao giờ stale
 (an toàn: bỏ qua thay vì chấm lại bừa).
+
+## Walkthrough từng câu lệnh theo source
+
+### `reap()`
+
+| Câu lệnh/nhánh | Tác dụng |
+|---|---|
+| `@Scheduled(fixedDelayString=...)` | Lập lịch theo fixed delay; mặc định chuỗi cấu hình là 300000 ms. |
+| Đọc `staleAfterMinutes()` và `maxAttempts()` | Lấy cấu hình reaper; method không tự validate giá trị. |
+| `OffsetDateTime.now().minusMinutes(staleAfterMinutes)` | Tạo cutoff tại thời điểm bắt đầu scan. |
+| `findByStatusIn(ACTIVE)` | Lấy các row PENDING/FETCHING/BUILDING; không dùng query update/lock để claim atomically. |
+| `.stream().filter(isStale).filter(retryCount < maxAttempts).toList()` | Chọn một snapshot danh sách stale có retry còn lượt; `retryCount` null sẽ gây unboxing failure. |
+| Vòng lặp từng job | Xử lý tuần tự trong invocation scheduler. |
+| `gradeAsync(job fields..., TRACE_ID)` | Gọi proxy async để submit task; method trả void, nên không chờ grade hoàn tất. Nếu task executor reject đồng bộ thì ném `TaskRejectedException`. |
+| `catch (TaskRejectedException)` | Log cảnh báo rồi `continue`; không tăng retry. Bất kỳ exception loại khác đều thoát method và dừng xử lý các job sau trong list này. |
+| `job.setRetryCount(job.getRetryCount() + 1)` | Tăng retry ngay sau dispatch được chấp nhận, không đợi kết quả. |
+| `gradingJobRepository.save(job)` | Lưu entity đã đọc trước khi dispatch; không có lock/version check trong reaper. Vì vậy multi-instance hoặc task chạy đồng thời có race khi cập nhật cùng job. |
+| `log.warn(REENQUEUE_PREFIX, ..., job.getStatus(), ...)` | Log status từ entity đang giữ và retry mới sau save; không thay đổi status tại chính đoạn này. |
+
+### `isStale(job, cutoff)`
+
+Chọn `startedAt` nếu khác null, nếu không dùng `createdAt`. Chỉ trả true khi mốc tồn tại và
+`isBefore(cutoff)`; bằng cutoff không stale. Helper không kiểm tra status/retry count — các
+điều kiện đó được áp ở stream bên ngoài.

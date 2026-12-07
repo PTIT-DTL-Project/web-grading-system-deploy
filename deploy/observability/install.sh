@@ -125,11 +125,12 @@ echo ""
 echo "[verify] Tempo HTTP port... (SKIPPED - verify manually via kubectl logs)"
 
 # The Lite stack must contain zero DaemonSets and no kube-state-metrics pod.
-# Chart 72.x gates those subcharts with camelCase keys (nodeExporter.enabled /
-# kubeStateMetrics.enabled); with the old kebab-case keys the values file looks
-# right while both workloads still deploy, which is exactly how this box ended
-# up OOM-restarting pods on an 8 GB node. Warn only: during an upgrade the old
-# pods are still terminating, so a hard failure here would be a false alarm.
+# The pinned chart (92.11.0) gates those subcharts with camelCase keys
+# (nodeExporter.enabled / kubeStateMetrics.enabled); the old kebab-case keys
+# looked right in the values file while both workloads still deployed, which is
+# how this box ended up OOM-restarting pods on an 8 GB node. Warn only: during
+# an upgrade the old pods may still be terminating, so a hard failure could be
+# a false alarm.
 echo ""
 echo "[verify] Lite stack composition..."
 STRAY="$(kubectl -n observability get pods -o name 2>/dev/null \

@@ -25,8 +25,8 @@ từ `step_type` → `StepExecutor`.
 2. Constructor nhận `List<StepExecutor>` (toàn bộ bean), dựng map bằng
    `Collectors.toUnmodifiableMap(StepExecutor::type, identity)`.
 3. Hàm merge của collector **cố tình ném** `IllegalStateException` khi hai executor khai
-   báo cùng `type()`; message nêu tên hai class để sửa ngay. Nhờ vậy lỗi trùng khoá lộ ra
-   lúc khởi động, không phải lúc chấm bài.
+   báo cùng `type()`; message nêu type trùng và tên hai class để sửa ngay. Nhờ vậy lỗi trùng
+   khoá lộ ra lúc khởi động, không phải lúc chấm bài.
 4. Map là `toUnmodifiableMap` — không thể thêm/bớt executor lúc runtime.
 
 ## 3. API
@@ -55,7 +55,7 @@ Spring context
    │ List<StepExecutor> = [HttpStepExecutor, DbQueryExecutor, DbSchemaCheckExecutor, DbMigrationExecutor]
    ▼
 StepRegistry(Map<type, executor>)
-   │ of("HTTP")
+   │ of("HTTP_REQUEST")
    ▼
 HttpStepExecutor
 ```
@@ -87,9 +87,27 @@ executor sau khi khởi động.
 
 | Khía cạnh | Nội dung |
 |---|---|
-| Input | `type` lấy từ `plan.steps[].type` trong DB |
+| Input | `type` lấy từ `GradingStep.getStepType()` (loại bước đã lưu trong plan) |
 | Output | executor tương ứng |
-| Lỗi | `IllegalArgumentException` = `Constant.Message.UNKNOWN_STEP_TYPE` + type |
+| Lỗi | Khi key không tồn tại, `IllegalArgumentException(Constant.Message.UNKNOWN_STEP_TYPE + type)` |
 
-Tra cứu O(1), không cache cục bộ. Thông điệp lỗi chỉ nêu type sai (không liệt kê danh sách
-hợp lệ) — khi cần, xem log khởi động hoặc `StepExecutor` implementations trong mã nguồn.
+Tra cứu trực tiếp bằng `Map.get`. Với type không null nhưng không có trong map, ném
+`IllegalArgumentException(Constant.Message.UNKNOWN_STEP_TYPE + type)`. Thông điệp lỗi chỉ
+nêu type sai (không liệt kê danh sách hợp lệ) — khi cần, xem log khởi động hoặc
+`StepExecutor` implementations trong mã nguồn. Không mô tả hành vi type null: map
+unmodifiable có thể ném `NullPointerException` trước nhánh unknown-type.
+
+## Walkthrough câu lệnh trong source
+
+| Câu lệnh | Tác dụng |
+|---|---|
+| `@Component` | Yêu cầu Spring tạo bean để registry được inject vào orchestrator. |
+| `private final Map<String, StepExecutor> executors` | Giữ bảng ánh xạ sau khi khởi tạo; field không thể gán lại. |
+| Constructor nhận `List<StepExecutor>` | Spring đưa vào toàn bộ bean cùng implement interface, không chỉ class trong package hiện tại. |
+| `executors.stream()` | Tạo stream từ danh sách bean để dựng index một lần lúc khởi động. |
+| `.collect(Collectors.toUnmodifiableMap(StepExecutor::type, Function.identity(), ...))` | Dùng `type()` làm key, chính object executor làm value; kết quả không sửa được sau khi tạo. |
+| Merge lambda `(a, b) -> { throw new IllegalStateException(...) }` | Chỉ chạy khi có key `type` lặp; exception chứa type và tên hai implementation, khiến Spring không khởi tạo ứng dụng với registry mơ hồ. |
+| `StepExecutor executor = executors.get(type)` | Tra cứu key theo chính xác chuỗi type. |
+| `if (executor == null)` | Nhánh type hợp lệ về mặt null nhưng không có implementation trong map. |
+| `throw new IllegalArgumentException(UNKNOWN_STEP_TYPE + type)` | Dừng xử lý bước với lỗi domain; registry không fallback sang executor mặc định. |
+| `return executor` | Trả implementation đã đăng ký để caller gọi `execute`. |

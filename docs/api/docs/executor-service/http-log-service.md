@@ -120,3 +120,38 @@ không lưu body nhị phân vào cột text.
    (link presigned có thể nằm trong JSON response).
 3. Dài hơn 20.000 → cắt + `"...(truncated 20000/<độ dài>)"`; marker dùng chung với
    result-service (phase A3), mẫu số là độ dài **sau** khi che.
+
+## Walkthrough từng câu lệnh theo source
+
+### Khởi tạo, `save`, `headersToJson`
+
+| Câu lệnh/khối | Ý nghĩa |
+|---|---|
+| `@Service`, `@RequiredArgsConstructor`, `@Slf4j` | Đăng ký bean; Lombok sinh constructor cho repository/Gson và logger. |
+| `SENSITIVE_HEADERS` | Tập key lấy từ `Constant.HttpHeader` cộng literal `x-gateway-secret`; so sánh sau lowercase. |
+| `save(httpLog)` | Bắt đầu try, gọi `httpLogRepository.save(httpLog)`; bản executor **không** tự gán UUID trong method này. |
+| `catch (Exception e)` | Log warn và không ném lỗi DB ra caller; không bắt `Error`. |
+| `headersToJson`: tạo `HashMap` | Tạo map đã lọc; iteration/JSON order không được bảo đảm. |
+| `headers.forEach` | Duyệt mọi entry; không có guard cho map, key hoặc collection null. |
+| `name.toLowerCase()` | Chuẩn hóa tên theo default JVM locale trước kiểm tra tập sensitive. |
+| Nếu không nhạy cảm: `sanitized.put(name, String.join(", ", values))` | Giữ tên header theo nguyên spelling đầu vào và gộp các value bằng `, `. |
+| Return ternary | Map rỗng → null; còn dữ liệu → JSON từ Gson. |
+
+### `sanitizeUrl`, `isFileContentType`, `truncate`
+
+| Câu lệnh | Ý nghĩa/nhánh |
+|---|---|
+| `sanitizeUrl`: null guard | Null URL trả null. |
+| `matcher(url).replaceAll("$1REDACTED")` | Regex case-insensitive giữ nguyên query key và thay value nhạy cảm; các params khác không đổi. |
+| `isFileContentType`: null guard | Null trả false. |
+| `split(";")[0].trim().toLowerCase()` | Bỏ media-type parameters, trim và lowercase theo locale mặc định. |
+| Chuỗi `startsWith`/`equals` | Đánh dấu các loại trong allowlist binary; method chỉ phân loại, không tự thay nội dung body. |
+| `truncate`: null/empty guard | Không có bytes hoặc body rỗng trả null. |
+| `new String(bytes, UTF_8)` | Decode toàn bộ byte array sang String trước khi giới hạn; không cắt byte thô. |
+| `SENSITIVE_QUERY_PARAM_PATTERN.matcher(value).replaceAll(...)` | Redact signed URL xuất hiện trong body trước khi đo length. |
+| Ternary theo `value.length() <= 20_000` | Nếu không quá trần trả chuỗi đã redact nguyên vẹn. |
+| `substring(0, MAX_CAPTURE_CHARS)` + marker dùng `value.length()` | Nếu dài hơn, cắt theo UTF-16 index và marker ghi độ dài sau redaction; không bảo toàn boundary surrogate pair. |
+
+### Khác biệt so với submission-service
+
+Class executor-service không tạo ID khi save; caller phải cung cấp ID theo entity lifecycle. Phần sanitize header/URL/body có cùng logic, nhưng hai class là source độc lập.

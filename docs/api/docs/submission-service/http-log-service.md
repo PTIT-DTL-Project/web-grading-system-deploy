@@ -68,7 +68,7 @@ Nhận diện content-type **nhị phân/lớn** để filter capture placeholde
 1. `null`/rỗng → `null`.
 2. Bytes → chuỗi UTF-8, chạy regex presigned-URL (body có thể chứa URL ký tên).
 3. ≤ `MAX_CAPTURE_CHARS` → trả nguyên.
-4. Lớn hơn → trả `value.substring(0, 20000) + "...(truncated 20000/N)"` — hợp đồng đánh dấu thống nhất `...(truncated đã-giữ/tổng)`: tử số là số ký tự **tại bước này** (các dòng log ở đây chưa redact nên mẫu số là độ dài thô).
+4. Lớn hơn → trả `value.substring(0, 20000) + "...(truncated 20000/N)"` — hợp đồng đánh dấu thống nhất `...(truncated đã-giữ/tổng)`: độ dài dùng để cắt/ghi marker được đo trên `value` sau bước thay query-param nhạy cảm.
 
 ---
 
@@ -95,4 +95,42 @@ http_logs (submission_db) — luôn 200 nghiệp vụ, log lỗi chỉ warn
 
 ---
 
-*Tài liệu này là một phần của bộ API reference trong `docs/api/docs/`. Sửa `HttpLogService` / `HttpLoggingFilter` → cập nhật file này trong cùng task.*
+## 6. Walkthrough từng câu lệnh theo source
+
+### Field, `save`, `headersToJson`
+
+| Câu lệnh/khối | Ý nghĩa thực thi |
+|---|---|
+| `@Service`, `@RequiredArgsConstructor`, `@Slf4j` | Đăng ký bean; Lombok sinh constructor cho repository/Gson và logger. |
+| `MAX_CAPTURE_CHARS = 20_000` | Giới hạn theo `String.length()` sau decode/redaction, không phải byte. |
+| `SENSITIVE_HEADERS = Set.of(...)` | Tập tên lowercase chính xác được loại; header không nằm trong tập không bị che bởi method này. |
+| `Pattern.compile("(?i)...")` | Biên dịch regex không phân biệt hoa thường cho các query key S3 và `signature`; group 1 giữ key + dấu `=` để replacement giữ tên param. |
+| `save(httpLog)`: `try` | Bao cả tạo ID và repository save. |
+| `httpLog.setId(UUID.randomUUID())` | Ghi ID mới, ghi đè ID caller truyền vào. |
+| `httpLogRepository.save(httpLog)` | Persist entity; kết quả repository không được dùng. |
+| `catch (Exception e)` + `log.warn` | Nuốt lỗi save để logging không làm hỏng luồng nghiệp vụ; không catch Error. |
+| `headersToJson`: `new HashMap<>()` | Dựng map đã lọc; không bảo đảm thứ tự field JSON. |
+| `headers.forEach(...)` | Duyệt từng tên và collection value; input null không được guard. |
+| `name.toLowerCase()` + `SENSITIVE_HEADERS.contains` | So tên không phân biệt hoa thường theo default JVM locale; nếu match thì không put. |
+| `String.join(", ", values)` | Ghép đa trị bằng dấu phẩy/khoảng trắng. |
+| `sanitized.isEmpty() ? null : gson.toJson(sanitized)` | Không còn header thì trả null; nếu có thì serialize object map bằng Gson. |
+
+### `sanitizeUrl`, `isFileContentType`, `truncate`
+
+| Câu lệnh | Ý nghĩa/nhánh |
+|---|---|
+| `sanitizeUrl`: `url == null` | Trả null ngay, không tạo matcher. |
+| `pattern.matcher(url).replaceAll("$1REDACTED")` | Với mỗi query param khớp regex, giữ nguyên tên/key separator từ group 1 và thay value tới `&`, whitespace, quote hoặc apostrophe bằng `REDACTED`. |
+| `isFileContentType`: null guard | Null content type được xem là không phải file (`false`). |
+| `contentType.split(";")[0]` | Loại bỏ tham số media type sau dấu chấm phẩy (ví dụ charset). |
+| `.trim().toLowerCase()` | Chuẩn hóa phần media type theo locale mặc định. |
+| Các `startsWith`/`equals` kết hợp `||` | Chỉ các prefix/exact type liệt kê mới thành true; các loại binary khác không tự động được nhận diện. |
+| `truncate`: `bytes == null || bytes.length == 0` | Null và mảng byte rỗng cùng trả null. |
+| `new String(bytes, UTF_8)` | Decode bytes thành String; byte sequence UTF-8 lỗi được xử lý theo decoder String constructor, không ném validation riêng. |
+| regex `replaceAll` | Redact các signed query params trong body trước khi tính độ dài/cắt. |
+| `value.length() <= MAX_CAPTURE_CHARS ? value : ...` | Chuỗi sau redaction không vượt trần thì trả nguyên. |
+| `substring(0, MAX_CAPTURE_CHARS)` + marker chứa `value.length()` | Cắt theo chỉ số UTF-16 của String tại 20.000 và ghi tổng độ dài sau redaction; có thể cắt giữa surrogate pair. |
+
+### Đặc điểm riêng bản submission-service
+
+`save` ở service này tự gán `UUID.randomUUID()` trước khi gọi repository; bản executor-service có cùng tên helper nhưng không tự gán ID. Không suy rộng hành vi giữa hai class cùng tên.

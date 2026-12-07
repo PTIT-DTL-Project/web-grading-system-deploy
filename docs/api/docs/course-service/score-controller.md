@@ -385,11 +385,10 @@ X-User-Id: 2be57808-9203-4150-8f29-19aecbe9f725
       "gpa": 2.0
     }
   ],
-  "pageable": { "pageNumber": 0, "pageSize": 20, ... },
+  "pageable": { "pageNumber": 0, "pageSize": 20 },
   "totalElements": 25,
   "totalPages": 2,
-  "last": false,
-  ...
+  "last": false
 }
 ```
 
@@ -491,4 +490,4 @@ FE hiển thị bảng điểm trung bình phân trang
 
 **Tầng service (từng hàm, từng map, công thức):** xem [`score-service.md`](score-service.md).
 
-*Tài liệu này là phần của bộ dokument chi tiết luồng API theo plan mode, nằm trong thư mục `docs/api/docs/course-service/`. Các controller/service khác sẽ được viết tiếp theo theo cùng mẫu.*
+*Tài liệu này được đối chiếu với source hiện tại.*

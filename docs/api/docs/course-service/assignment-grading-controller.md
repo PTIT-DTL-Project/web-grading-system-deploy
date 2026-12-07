@@ -113,7 +113,7 @@ GET /api/v1/assignments/16cebadb-2485-4494-be5b-7f6641887559/results?includeStep
 X-User-Id: 2be57808-9203-4150-8f29-19aecbe9f725
 ```
 
-**Ví dụ response (200):**
+**Ví dụ response (200; lược bỏ các field phân trang không liên quan):**
 ```json
 {
   "content": [
@@ -128,16 +128,15 @@ X-User-Id: 2be57808-9203-4150-8f29-19aecbe9f725
           "planName": "Câu 1: Tạo sinh viên mới",
           "planWeight": 100,
           "score": 8.5,
-          "stepResults": [...]
+          "stepResults": []
         }
       ]
     }
   ],
-  "pageable": { "pageNumber": 0, "pageSize": 20, ... },
+  "pageable": { "pageNumber": 0, "pageSize": 20 },
   "totalElements": 1,
   "totalPages": 1,
-  "last": true,
-  ...
+  "last": true
 }
 ```
 
@@ -191,7 +190,7 @@ GET /api/v1/assignments/16cebadb-2485-4494-be5b-7f6641887559/submissions?page=0&
 X-User-Id: 2be57808-9203-4150-8f29-19aecbe9f725
 ```
 
-**Ví dụ response (200):**
+**Ví dụ response (200; lược bỏ các field phân trang không liên quan):**
 ```json
 {
   "content": [
@@ -208,11 +207,10 @@ X-User-Id: 2be57808-9203-4150-8f29-19aecbe9f725
       "studentName": "Nguyen Van A"
     }
   ],
-  "pageable": { "pageNumber": 0, "pageSize": 20, ... },
+  "pageable": { "pageNumber": 0, "pageSize": 20 },
   "totalElements": 1,
   "totalPages": 1,
-  "last": true,
-  ...
+  "last": true
 }
 ```
 
@@ -292,4 +290,4 @@ Gateway → FE nhận danh sách kết quả chấm bài có phân trang
 
 **Tầng service (từng hàm, làm giàu roster, phân trang):** xem [`assignment-grading-service.md`](assignment-grading-service.md).
 
-*Tài liệu này là phần tiếp theo của bộ dokument chi tiết luồng API theo plan mode, nằm trong thư mục `docs/api/docs/course-service/`. Các controller/service khác sẽ được viết tiếp theo theo cùng mẫu.*
+*Tài liệu này được đối chiếu với source hiện tại.*

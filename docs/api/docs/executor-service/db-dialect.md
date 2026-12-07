@@ -147,3 +147,18 @@ Tham số `(table_name, index_name)`, trả `COUNT(*)`; `> 0` nghĩa là index t
 So sánh kiểu sau chuẩn hoá, không phân biệt hoa thường — PostgreSQL gọi `character varying`,
 MySQL gọi `varchar`. `expected` null/rỗng → dialect trả `false` (check khai thiếu `data_type`
 sẽ fail thay vì pass mù).
+
+## Walkthrough phần thực thi trong interface
+
+Các method `keys`, `defaultPort`, `jdbcUrl`, `tableExistsSql`, `columnExistsSql`, `primaryKeySql`, `indexExistsSql`, `sameType` là khai báo hợp đồng trừu tượng, không có thân hàm ở `DbDialect.java`; câu lệnh SQL và chuẩn hóa type thực tế nằm trong `MysqlDialect`/`PostgresDialect`.
+
+### `requireSafeDatabase(String database)`
+
+| Câu lệnh | Ý nghĩa |
+|---|---|
+| `database == null` | Chặn null trước khi gọi instance method trên chuỗi. |
+| `database.isBlank()` | Chặn chuỗi rỗng hoặc chỉ chứa whitespace. Toán tử `||` short-circuit nên không kiểm tra regex nếu null/blank. |
+| `!database.matches("[A-Za-z0-9_$]+")` | `String.matches` yêu cầu toàn bộ chuỗi khớp một hoặc nhiều ký tự trong allowlist; các ký tự URL separator như `?`, `&`, `#`, `/`, `:` bị loại. |
+| Khối `throw new IllegalArgumentException(...)` | Dừng xử lý trước khi giá trị được ghép vào JDBC URL; message nêu giá trị không an toàn để chẩn đoán. |
+
+Method không trim hoặc tự sửa tên database; input có whitespace đầu/cuối bị từ chối thay vì âm thầm đổi tên.

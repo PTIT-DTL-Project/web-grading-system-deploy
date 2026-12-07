@@ -231,10 +231,100 @@ them on the 8 GB box").
 | **không** dùng `bearer_token_file` | | Token ServiceAccount gắn vào request làm gateway trả 401 trước `permitAll()` ⇒ metric gateway "tối" |
 | `kubelet.serviceMonitor.interval` / `cAdvisorInterval` | `30s` / `30s` | cAdvisor mặc định 10s là lãng phí trên 1 node |
 | `kubeControllerManager/kubeScheduler/kubeProxy/kubeEtcd.enabled` | `false` | k3s chạy chúng trong 1 process ⇒ nếu bật sẽ có target luôn DOWN |
-| `nodeExporter.enabled` / `kubeStateMetrics.enabled` | `false` | **camelCase** mới là công tắc thật trên chart 72.x; dạng kebab-case bị bỏ qua im lặng (đã từng làm pod vẫn deploy) |
+| `nodeExporter.enabled` / `kubeStateMetrics.enabled` | `false` | **camelCase** là dependency condition được dùng trong values; đã render chart đang pin `92.11.0` và xác nhận không có DaemonSet exporter |
 | `alertmanager.enabled` | `false` | Không có ai trực on-call |
 | `defaultRules.create` | `false` | Không tạo bộ rule mặc định (tránh alert vô chủ) |
 | resources | req 100m/256Mi, lim 500m/768Mi | |
+
+### 5.2.1 Giải thích YAML `kube-prometheus-stack-values.yaml`
+
+File `deploy/observability/charts/kube-prometheus-stack-values.yaml` là **Helm values**, không phải Kubernetes manifest để `kubectl apply`. `deploy/observability/install.sh` tải chart OCI `kube-prometheus-stack` phiên bản `92.11.0`, tạo/cập nhật release `monitoring` trong namespace `observability` và truyền file này bằng `-f`. Các đường dẫn bên dưới là key trong values của chart, không nhất thiết cùng tên với object/resource sau khi render.
+
+```text
+kube-prometheus-stack-values.yaml
+├── defaultRules
+├── grafana
+├── prometheusOperator
+├── prometheus
+├── kubelet
+├── kubeControllerManager / kubeScheduler / kubeProxy / kubeEtcd
+├── nodeExporter
+├── kubeStateMetrics
+└── alertmanager
+```
+
+#### `defaultRules`
+
+- `defaultRules.create: false`: không tạo các PrometheusRule mặc định của chart. Stack chỉ thu thập và lưu metric; không cài bộ cảnh báo mặc định. Vì Alertmanager cũng tắt nên hiện chưa có pipeline cảnh báo từ stack này.
+
+#### `grafana`
+
+- `enabled: true`: cài Grafana cùng release `monitoring`.
+- `defaultDashboardsEnabled: false`: không cài sẵn các dashboard tổng quát của chart. Dashboard có thể được import/tạo thủ công; values không tự dựng dashboard ứng dụng.
+- `forceDeployDatasources: true`: vẫn render ConfigMap provision datasource do chart quản lý trong khi datasource sidecar đang tắt. Cấu hình datasource được cung cấp dưới `additionalDataSources`.
+- `sidecar.dashboards.enabled: false`: không chạy sidecar theo dõi ConfigMap dashboard.
+- `sidecar.datasources.enabled: false`: không chạy sidecar dò ConfigMap datasource. Đây là quyết định để tránh race lúc sidecar ghi file sau khi Grafana đã đọc thư mục provisioning; ConfigMap datasource được mount thẳng vào Pod ở dưới.
+- `sidecar.datasources.defaultDatasourceEnabled: false`: tắt datasource mặc định do chart tự thêm. Tên key trong chart là số ít `defaultDatasourceEnabled`; không đổi thành `defaultDatasourcesEnabled`.
+- `sidecar.datasources.label` / `labelValue`: đặt metadata selector/label datasource sidecar nếu cơ chế sidecar được dùng. Hiện sidecar bị tắt nên hai giá trị này không có nghĩa là có tiến trình sidecar đang chạy.
+- `persistence.enabled: true`, `size: 2Gi`, `storageClassName: local-path`: tạo PVC cục bộ cho dữ liệu Grafana như user và cấu hình/datasource state. `local-path` gắn dữ liệu vào node; PVC này không phải backup ngoài node.
+- `resources.requests` và `resources.limits`: request `200m` CPU, `384Mi` RAM; limit `750m` CPU, `768Mi` RAM. Request dùng để scheduler xếp Pod, limit là ngưỡng cgroup; không hiểu limit là mức dùng cố định.
+- `adminUser: admin`: tên tài khoản quản trị khởi tạo.
+- Không khai `adminPassword` trong YAML. Script lấy `GRAFANA_ADMIN_PASSWORD` từ file gitignored `.env.observability`, escape ký tự Helm đặc biệt rồi truyền `--set-string grafana.adminPassword=...`; như vậy credential không nằm trong Git/values.
+- `extraConfigmapMounts`: mount ConfigMap `{{ .Release.Name }}-kube-prometheus-grafana-datasource` (với release cố định `monitoring`, tên thực tế `monitoring-kube-prometheus-grafana-datasource`) vào file `/etc/grafana/provisioning/datasources/datasource.yaml`; `subPath: datasource.yaml` chọn đúng key file và `readOnly: true` không cho container sửa ConfigMap. Mount `subPath` không cập nhật nóng; đổi datasource cần restart Deployment Grafana.
+- `additionalDataSources`: khai báo hai nguồn dữ liệu cụ thể:
+  - Prometheus: `type: prometheus`, UID cố định `prometheus`, `access: proxy`, URL DNS service trong cluster tới cổng 9090, `isDefault: true`; `editable: false` tránh drift cấu hình qua UI. `jsonData.httpMethod: POST` và `timeInterval: 30s` khớp chu kỳ scrape.
+  - Tempo: `type: tempo`, UID `tempo`, URL `http://tempo.observability.svc.cluster.local:3200`; `editable: false`. `tracesToMetrics.datasourceUid: prometheus` liên kết trace sang metric; `streamingEnabled.search: true` bật tìm kiếm streaming; `metrics: false` tránh metric streaming nhưng không tắt truy vấn metrics qua `query_range`.
+- `grafana.ini.server.domain`: hostname công khai của Grafana; `root_url: "https://%(domain)s/"` dùng domain làm URL tuyệt đối; `serve_from_sub_path: false` vì Ingress phục vụ ở `/`, không có prefix như `/grafana`.
+- `grafana.ini.auth.anonymous.enabled: false`: không cho truy cập ẩn danh; `users.allow_sign_up: false`: tắt tự đăng ký account. Đây là map INI phẳng theo section, không lồng `auth: {anonymous: ...}` vì chart sẽ stringify map con thành giá trị INI không hợp lệ.
+
+#### `prometheusOperator`
+
+- `resources.requests` `50m` CPU / `64Mi` RAM và `limits` `200m` / `256Mi`: giới hạn controller vận hành của Prometheus Operator. Operator theo dõi các custom resources và reconcile Prometheus/Grafana; nó khác Prometheus server là tiến trình scrape/lưu metric.
+
+#### `prometheus`
+
+- `enabled: true`: bật Prometheus server.
+- `prometheusSpec.enableRemoteWriteReceiver: true`: mở receiver endpoint cho Tempo metrics-generator remote-write span metrics/service graph vào Prometheus. Đây là luồng Tempo → Prometheus, khác chiều với scrape backend.
+- `storageClassName: local-path`, `size: 2Gi`: PVC TSDB của Prometheus trên đĩa local node.
+- `retention: 3d`, `retentionSize: "1500MB"`: xóa dữ liệu cũ theo thời gian hoặc khi chạm ngưỡng dung lượng, tránh dùng kín PVC 2Gi. Hai ngưỡng cùng hoạt động; retention size thấp hơn dung lượng PVC để còn chỗ cho TSDB head/chunks.
+- `additionalScrapeConfigs: |` là một **chuỗi YAML lồng** được chart đưa vào cấu hình scrape Prometheus:
+  - `job_name: backend-services`, `metrics_path: /actuator/prometheus`, `scheme: http`, `scrape_interval: 30s`: scrape endpoint Actuator qua HTTP nội bộ, không đi Ingress.
+  - `kubernetes_sd_configs.role: pod` + namespace `web-grading`: Prometheus dùng Kubernetes service discovery để tự tìm Pod trong namespace app. Credential/ServiceAccount ở đây dùng hỏi Kubernetes API để khám phá Pod, không tự động gắn Bearer token vào request scrape đến từng ứng dụng.
+  - Các mục `relabel_configs` được áp dụng theo thứ tự. `action: keep` trên nhãn app chỉ giữ 6 service đã nêu; tiếp theo chỉ giữ Pod phase `Running`, readiness `true`, và container port đúng regex `8080|8081|8082|8083|8084|8086`. Bước port loại cổng sidecar DinD 2375; bộ lọc app loại Keycloak/RustFS/Kafka UI.
+  - Các rule cuối copy Kubernetes namespace, pod name, app label sang metric labels `namespace`, `pod`, `service`, giúp query như `up{service="api-gateway"}`.
+  - Không khai `bearer_token_file`/`tls_config` cho target app: scrape endpoint Actuator không cần token, và Bearer token có thể khiến OAuth resource-server của API Gateway trả 401 trước permit của actuator.
+- `prometheus.service.enabled: true`, `type: ClusterIP`: Prometheus chỉ có Service nội bộ để Grafana/Tempo truy cập; values này không tạo Ingress public.
+- `prometheus.resources`: request `100m` CPU / `256Mi` RAM; limit `500m` / `768Mi` RAM.
+
+#### Scrape kubelet, exporters và thành phần bị tắt
+
+- `kubelet.serviceMonitor.interval: 30s`, `cAdvisorInterval: 30s`: hạ chu kỳ cAdvisor từ mặc định nhanh hơn để giảm write load trên node đơn; vẫn thu thập metric container nhưng độ phân giải là 30 giây.
+- `kubeControllerManager.enabled`, `kubeScheduler.enabled`, `kubeProxy.enabled`, `kubeEtcd.enabled` đều `false`: chart không tạo scrape targets các component control-plane riêng. Trong k3s, các thành phần này không được triển khai thành Pod riêng theo kiểu kubeadm; bật mặc định tạo target không khả dụng.
+- `nodeExporter.enabled: false`: không cài DaemonSet exporter metric host.
+- `kubeStateMetrics.enabled: false`: không cài exporter trạng thái object Kubernetes.
+- `alertmanager.enabled: false`: không chạy Alertmanager. Khi thay đổi bật lại cần đồng thời thiết kế route/receiver thực nhận cảnh báo; chỉ bật chart không tự tạo người trực on-call.
+- Hai switch `nodeExporter.enabled` và `kubeStateMetrics.enabled` là dependency condition của chart đã pin; giữ đúng camelCase. Sau khi nâng chart, render lại để xác nhận values vẫn được chart nhận và không xuất hiện DaemonSet/Pod ngoài dự kiến.
+
+#### Cách kiểm tra thay đổi values trước/sau khi cài
+
+```bash
+# Pull chart đúng version như install.sh rồi render với cùng values
+TMP_CHART_DIR="$(mktemp -d)"
+trap 'rm -rf "$TMP_CHART_DIR"' EXIT
+helm pull oci://ghcr.io/prometheus-community/charts/kube-prometheus-stack \
+  --version 92.11.0 -d "$TMP_CHART_DIR"
+helm template monitoring "$TMP_CHART_DIR/kube-prometheus-stack-92.11.0.tgz" \
+  --namespace observability \
+  -f deploy/observability/charts/kube-prometheus-stack-values.yaml >/dev/null
+echo 'Helm render thành công'
+
+# Kiểm tra resource quan trọng sau khi cài
+kubectl get pods,svc,pvc -n observability
+kubectl get servicemonitor,prometheusrule -n observability
+kubectl get pods -n observability | grep -E 'node-exporter|kube-state-metrics' || true
+```
+
+Render chỉ kiểm tra chart output, không tương đương deploy. Chart có thể render Secret với giá trị mặc định nếu không truyền password, vì vậy lệnh trên ẩn toàn bộ output; không truyền password thật hoặc in/lưu output có Secret vào log/chia sẻ. Script chỉ truyền `--set-string grafana.adminPassword` ở bước cài để không hardcode credential trong values.
 
 ### 5.3 Grafana — 3 quyết định đáng nói
 
@@ -266,6 +356,8 @@ Datasource Tempo cần thêm:
 
 ### 5.4 Tempo — tham số và bẫy
 
+Helm values của Tempo nằm ở `deploy/observability/charts/tempo-values.yaml`. Script cài chart OCI `grafana-community/tempo` phiên bản chart `2.4.0` (app Tempo `2.10.8`), release `tempo`, namespace `observability`. Các key của chart được lồng dưới `tempo:`; một số cấu hình Helm chart như `persistence` và `serviceMonitor` nằm ở root. Không phải mọi key có tên giống nhau đều thuộc cùng namespace.
+
 | Key | Giá trị | Vì sao |
 |---|---|---|
 | `tempo.memBallastSizeMbs` | `0` | Tempo 2.x mặc định ballast **1 GiB** ⇒ gấp đôi limit container ⇒ OOMKill liên tục |
@@ -284,10 +376,30 @@ Datasource Tempo cần thêm:
 render `tempo.yaml` từ các khoá dưới `tempo.*`; đặt `config: |` ở gốc sẽ **bỏ qua
 im lặng** toàn bộ nhánh `tempo.*` (probe, service, metricsGenerator…).
 
+#### Giải thích cấu trúc `tempo-values.yaml`
+
+- `tempo.repository: grafana/tempo`, `pullPolicy: IfNotPresent`: chọn image repository và chính sách kéo image. Chart version được pin ở install script; tag image không đặt trong values nên dùng app version mặc định mà chart `2.4.0` khai báo.
+- `memBallastSizeMbs: 0`: không cấp trước ballast 1 GiB vốn có thể chiếm gần hết RAM limit.
+- `extraEnv`: đưa `GOMEMLIMIT=800MiB` vào process Go của Tempo để garbage collector biết ngưỡng heap mục tiêu; đây không phải Kubernetes `resources.limits` thay thế.
+- `reportingEnabled: false`: tắt telemetry báo cáo usage về phía phát hành.
+- `retention: 24h`: thời gian giữ trace trong backend local; PVC 2Gi bên dưới vẫn là giới hạn dung lượng độc lập.
+- `streamOverHttpEnabled: true`: cấu hình endpoint HTTP/2 cho Grafana Tempo datasource streaming; không đồng nghĩa bật gRPC receiver riêng.
+- `metricsGenerator.enabled`, `remoteWriteUrl`: chạy metrics-generator và đẩy span metrics/service graph sang URL receiver của Prometheus. `registry.external_labels.source: tempo` đánh dấu origin metric.
+- `metricsGenerator.storage.path` và `traces_storage.path`: WAL và block trace tạm của generator đặt trong thư mục riêng dưới `/var/tempo/generator/`; không dùng chung trace storage WAL.
+- `metricsGenerator.processor.span_metrics.enable_target_info`: sinh nhãn `target_info` để liên kết service/pod/instance trong trace-to-metrics.
+- `processor.service_graphs.wait: 10s`: thời gian chờ ghép span client/server trước khi tạo cạnh service graph.
+- `processor.local_blocks.flush_to_storage: true`: flush block sinh bởi local-blocks ra storage để truy vấn và phục hồi qua restart.
+- `overrides.defaults.metrics_generator.processors`: danh sách processor được kích hoạt cho tenant mặc định. Khai báo processor dưới `metricsGenerator.processor` mới chỉ định cấu hình; danh sách này mới yêu cầu pipeline chạy chúng.
+- `livenessProbe` / `readinessProbe`: gọi `/ready` qua HTTP port 3200; liveness xác định lúc restart container, readiness quyết định Pod có nhận traffic Service. `initialDelaySeconds`, `periodSeconds`, `timeoutSeconds`, `failureThreshold`, `successThreshold` điều khiển nhịp và ngưỡng probe; không thay thế startupProbe ở ứng dụng JVM.
+- `resources`: Tempo request `100m` CPU/`256Mi`, limit `500m`/`1Gi`. Local-blocks cần RAM đệm trace nên memory limit lớn hơn request.
+- Root `persistence.enabled: true`, `size: 2Gi`, `storageClassName: local-path`: chart tạo PVC gắn tới thư mục local trên node. Đường dẫn dữ liệu bền qua vòng đời Pod nhưng không qua hỏng/mất node.
+- Root `serviceMonitor.enabled: false`: không tạo ServiceMonitor để Operator tự scrape metric nội bộ Tempo; Prometheus chỉ nhận metric được metrics-generator remote-write.
+
+Thứ tự dependency khi triển khai: Tempo được cài trước Prometheus trong script, nhưng remote-write URL chỉ hoạt động sau khi Prometheus service sẵn sàng. Vì vậy nếu Tempo khởi động trước, cần xác minh remote-write được retry/metric bắt đầu xuất hiện sau khi release `monitoring` hoàn tất; không xem trạng thái Helm thành công của Tempo là bằng chứng remote-write đã nhận dữ liệu.
+
 ### 5.5 Phía ứng dụng: cần gì để có metric/trace
 
-`deploy/observability/templates/application-observability.yaml` là mẫu merge vào
-`application.yaml` của mỗi service:
+`deploy/observability/templates/application-observability.yaml` là **mẫu để chép/merge thủ công**, không phải manifest cài bằng Helm/Kubernetes; `install.sh` không đọc file này. Chỉ lấy các nhánh `management:` và `logging:` để đồng bộ cấu hình quan sát. Hai nhánh mẫu `server.port: 8082` và `spring.application.name: submission-service` là giá trị của service ví dụ, phải giữ/điều chỉnh theo từng service, không copy đè lên các dịch vụ khác. Bảng dưới mô tả phần observability:
 
 | Key | Giá trị | Vai trò |
 |---|---|---|
@@ -297,8 +409,34 @@ im lặng** toàn bộ nhánh `tempo.*` (probe, service, metricsGenerator…).
 | `management.opentelemetry.tracing.export.otlp.endpoint` | `http://tempo.observability.svc.cluster.local:4318/v1/traces` | Đích OTLP |
 | `management.otlp.metrics.export.enabled` | `false` | Prometheus **pull** rồi; bật OTLP metrics sẽ đẩy sang Tempo (không nhận metrics) mỗi 60s |
 | `logging.pattern.level` | `%5p [service,%X{traceId:-},%X{spanId:-}]` | In traceId/spanId ra log — **camelCase**, vì micrometer-tracing-bridge-otel đặt MDC key là `traceId` (không phải `trace_id`) |
+| `logging.level.root`, `vn.edu.ptit`, `org.springframework.web`, `io.micrometer.tracing` | INFO / DEBUG / INFO / INFO trong mẫu | Mức log ví dụ; điều chỉnh theo service/môi trường, không cần thiết để Prometheus scrape hay Tempo nhận trace |
 
-### 5.6 Ngân sách RAM của stack
+Các dịch vụ hiện có `management` riêng trong `src-services/<service>/src/main/resources/application.yaml`; khi sửa mẫu phải kiểm tra từng service đã đồng bộ cấu hình thực tế chưa. Mẫu không được tự động nạp chỉ vì nằm dưới `deploy/observability/templates/`.
+
+### 5.6 Ingress Grafana — manifest Kubernetes
+
+`deploy/observability/manifests/ingress/grafana.yaml` là manifest Kubernetes thật, được `install.sh` áp dụng sau Helm release. Nó không cài Grafana; nó chỉ mở route từ Traefik tới Service do Helm tạo.
+
+| YAML field | Tác dụng |
+|---|---|
+| `apiVersion: networking.k8s.io/v1`, `kind: Ingress` | Chọn API Ingress chuẩn Kubernetes |
+| `metadata.name: grafana`, `namespace: observability` | Tạo Ingress tên `grafana` trong namespace chứa Service Grafana |
+| annotation `router.entrypoints: web` | Cho Traefik nhận route qua entrypoint HTTP nội bộ `web`; TLS/public hostname được xử lý ở lớp tunnel/edge theo deploy hiện tại |
+| `spec.ingressClassName: traefik` | Gán Ingress cho controller Traefik |
+| `rules[].host` | Khớp đúng hostname Grafana; phải đồng bộ với `grafana.ini.server.domain` và hostname DNS/tunnel |
+| `paths[].path: /`, `pathType: Prefix` | Chuyển toàn bộ path dưới root host vào Grafana |
+| backend Service `monitoring-grafana`, port `80` | Trỏ tới Service Grafana do Helm release `monitoring` sinh; đây là port Service, không phải container port Grafana |
+
+`GRAFANA_DOMAIN` trong `.env.observability` hiện chỉ được `install.sh` dùng để in URL cuối cùng; script **không** render hostname vào file Ingress hoặc values. Đổi biến này một mình không đổi route. Nếu đổi domain phải cập nhật Ingress, `grafana.ini.server.domain` (và DNS/tunnel bên ngoài) cùng lúc.
+
+### 5.7 File env và script phối hợp
+
+- `.env.observability.example` là mẫu để copy thành `.env.observability` (gitignored). Bắt buộc thay password mẫu bằng password riêng trước khi cài. Không commit file có secret.
+- `install.sh` nạp env, bắt buộc `GRAFANA_ADMIN_PASSWORD`, đặt domain mặc định nếu chưa có, escape dấu `\\` và `,` cho Helm `--set-string`, tải chart OCI và retry riêng bước `helm pull` tối đa 3 lần, tạo namespace nếu chưa có, chạy `helm upgrade --install` cho Tempo rồi kube-prometheus-stack, cuối cùng apply Ingress. Nó không áp dụng `application-observability.yaml`.
+- `uninstall.sh` hỏi xác nhận trước khi `helm uninstall monitoring`, `helm uninstall tempo` và xóa Ingress `grafana`. Script không xóa PVC theo chủ ý để giữ metric/trace/Grafana data; kiểm tra và xóa PVC thủ công nếu thực sự muốn xóa dữ liệu.
+- `deploy/observability/README.md` là runbook ngắn/quick start. Phần giải thích key values đầy đủ nằm ở mục 5.2.1, 5.4 và 5.5–5.7 của tài liệu này.
+
+### 5.8 Ngân sách RAM của stack
 
 | Thành phần | RAM request | RAM limit |
 |---|---|---|

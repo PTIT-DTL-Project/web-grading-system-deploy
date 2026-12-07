@@ -112,3 +112,42 @@ gọi ở cả nhánh thành công và thất bại của orchestrator, nên sag
 
 Tìm saga, set `currentStep = name`, save; null → bỏ qua; lỗi → warn. Tách riêng để `step()`
 vẫn tạo được dòng con dù cập nhật saga cha thất bại.
+
+## Walkthrough từng câu lệnh theo source
+
+### `begin(jobId)`
+
+| Câu lệnh | Tác dụng |
+|---|---|
+| `GradingSaga.builder().jobId(jobId).build()` | Tạo entity saga mới, các giá trị mặc định khác do entity/builder quyết định. |
+| `sagaRepository.save(...).getId()` | Lưu rồi trả ID được gán; repository, persistence hoặc đọc ID exception đều bị catch. |
+| `catch (Exception)` | Log warn chỉ message, trả null; `Error` không bị bắt. |
+
+### `step(sagaId, name, planId, stepId)`
+
+| Câu lệnh/nhánh | Tác dụng |
+|---|---|
+| `sagaId == null` | Return null trước try, không gọi repository. |
+| `currentStep(sagaId, name)` | Cập nhật parent theo helper best-effort; helper nuốt lỗi riêng nên lỗi parent không ngăn tạo step row. |
+| `GradingSagaStep.builder()` | Gán sagaId, stepName, planId, stepId; không gán status/timestamps tại đây. |
+| `stepRepository.save(...).getId()` | Lưu child và trả ID; method không có transaction bao ngoài nên cập nhật parent và child save không atomic. |
+| `catch (Exception)` | Log warn và trả null; lỗi save child không rollback update parent đã thành công. |
+
+### `finishStep(stepRowId, status, error)`
+
+1. `stepRowId == null` → return không truy vấn.
+2. Tìm row qua `findById(...).orElse(null)`; không có row → return im lặng.
+3. Gán status và errorMessage đúng giá trị tham số; `completedAt = OffsetDateTime.now()`.
+4. Gọi `save(row)`; mọi `Exception` trong lookup/mutation/save được warn rồi nuốt. Gọi lặp
+   sẽ ghi đè status/error/completedAt theo lần cuối.
+
+### `finish(sagaId, status)`
+
+Null ID → return. Nếu tìm thấy entity, gán status và thời điểm hoàn tất hiện tại rồi save;
+ID không tồn tại là no-op. Lookup/save exception chỉ warn. Không cập nhật currentStep ở đây.
+
+### `currentStep(sagaId, name)`
+
+Luôn có try/catch riêng: lookup saga; chỉ khi tồn tại mới gán `currentStep=name` và save.
+Không tìm thấy hoặc exception đều không truyền lên `step()`, do đó child row vẫn được thử lưu
+ở bước kế tiếp. Các write saga/step không được gom thành một transaction trong class này.

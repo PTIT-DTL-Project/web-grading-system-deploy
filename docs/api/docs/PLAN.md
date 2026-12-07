@@ -1,10 +1,15 @@
 # PLAN: Viết docs API chi tiết cho tất cả controller/service
 
-Trạng thái: **HOÀN TẤT** (29/29 controller/service đã viết)
+Trạng thái: Nội dung tham chiếu ban đầu **đã viết** (29/29 controller/service); đợt rà soát giải thích mã nguồn theo từng câu lệnh đang tiếp tục cho 62 tài liệu nội dung dưới đây.
 
-Thư mục lưu trữ: `docs/api/docs/<service>/<controller-name>.md`
+Thư mục lưu trữ: `docs/api/docs/<service>/<controller-name>.md`. Trạng thái `[x]` ở danh sách nghĩa là đã có tài liệu tham chiếu, không thay thế việc hoàn tất đợt rà soát line-by-line này.
 
-## Danh sách đã hoàn tất (29 file)
+## Tiến độ walkthrough câu lệnh
+
+- Hoàn tất walkthrough source: `api-gateway/authentication-context-filter.md`, `change-password-controller.md`, `user-import-controller.md`; `ai-assistant-service/operation-controller.md`; `course-service/assignment-controller.md`, `assignment-service.md`, `format-rest-response.md`; `executor-service/artifact-service.md`, `assertion-engine.md`, `evidence-redactor.md`, `http-step-executor.md`, `db-connection-helper.md`, `db-dialect.md`, `db-dialect-registry.md`, `db-migration-executor.md`, `db-query-executor.md`, `db-sandbox-service.md`, `db-schema-check-executor.md`, `db-step-results.md`, `docker-compose-patcher.md`, `docker-compose-runner.md`, `http-log-service.md`, `step-executor.md`, `mysql-dialect.md`, `port-allocator.md`, `postgres-dialect.md`, `saga-tracker.md`, `score-calculator.md`, `stale-job-reaper.md`, `step-context.md`, `step-registry.md`, `variable-context.md`; `result-service/result-service.md`; `submission-service/event-wgs-events-producer.md`, `http-log-service.md`, `submission-webhook-controller.md` (36/62).
+- Còn lại: rà soát 26 tài liệu nội dung; mỗi mục `[x]` bên dưới mới xác nhận tài liệu đã tồn tại, chưa khẳng định walkthrough từng câu lệnh đã hoàn tất.
+
+## Danh sách tài liệu tham chiếu đã có (29 controller/service ban đầu)
 
 ### course-service (7 controller + 8 service)
 - [x] `assignment-controller.md` — AssignmentController (tạo/danh sách/chi tiết/cập nhật/xóa mềm/xuất bản bài tập)
@@ -19,6 +24,7 @@ Thư mục lưu trữ: `docs/api/docs/<service>/<controller-name>.md`
 - [x] `score-service.md` — **ScoreService** (từng hàm: components/scores/transcript, công thức tổng điểm, quy tắc F, map entity↔DTO, ma trận null-vs-0)
 - [x] `test-plan-service.md` — **TestPlanService + StepConfigValidator** (từng hàm plan/step, luật validate config 4 loại bước, map DTO↔entity, internal DTO cho executor)
 - [x] `assignment-service.md` — **AssignmentService** (tạo/sửa/publish, bất biến class_id, map request↔entity↔response, ảnh hưởng publish tới điểm EXERCISE)
+- [x] `format-rest-response.md` — **FormatRestResponse** (ResponseBodyAdvice, phân nhánh converter/path/body/status, ApiMessage, envelope `ApiResponse`, pagination `ResultPaginationDTO`)
 - [x] `assignment-grading-service.md` — **AssignmentGradingService** (màn chấm của giảng viên: owner check, gọi result/submission service, làm giàu roster, tổng hợp sinh viên chưa nộp, phân trang)
 
 ### executor-service (2 controller + 27 lớp tầng service)
@@ -49,7 +55,7 @@ Thư mục lưu trữ: `docs/api/docs/<service>/<controller-name>.md`
 - [x] `submission-zip-viewer-controller.md` — SubmissionController (tree/file/download: xem nội dung zip read-only, presigned tải zip)
 - [x] `submission-service.md` — **SubmissionService** (từng hàm: requestUpload, handleUploadComplete, listByStudent/listByAssignment, getById, updateStatus, getSubmissionTree/getZipFileContent/getSubmissionDownloadUrl, requireOwnedSubmission, buildTree, detectMime/isTextMime, hằng chống zip bomb, luồng end-to-end)
 - [x] `rustfs-service.md` — **RustFSService** (ensureBucketExists, presigned upload/download qua publicMinioClient, buildObjectName, downloadObject, registerWebhookNotification S3 SDK)
-- [x] `event-wgs-events-producer.md` — **WgsEventsProducer** (topic wgs-events, envelope WgsEvent, action GRADE_SUBMISSION, key=submissionId, idempotency)
+- [x] `event-wgs-events-producer.md` — **WgsEventsProducer** (topic wgs-events, envelope WgsEvent, action GRADE_SUBMISSION, key=submissionId; key không tự bảo đảm idempotency hoặc broker ack)
 - [x] `http-log-service.md` — **HttpLogService** (lưu http_logs, redact header nhạy cảm + tham số presigned, truncate 20K, isFileContentType)
 
 ### ai-assistant-service (5 controller)
@@ -63,12 +69,17 @@ Thư mục lưu trữ: `docs/api/docs/<service>/<controller-name>.md`
 - [x] `change-password-controller.md` — ChangePasswordController (đổi mật khẩu tự phục vụ UC-14, không cần token, ApiEnvelope)
 - [x] `user-import-controller.md` — UserImportController (nhập bulk tài khoản CSV, chỉ ADMIN, báo cáo chi tiết từng dòng)
 
-## Mẫu viết cho mỗi file
+## Tiêu chuẩn giải thích mã nguồn (đợt rà soát hiện tại)
+Với **mỗi hàm được tài liệu hóa**, bổ sung walkthrough theo đúng thứ tự source, giải thích từng câu lệnh thực thi: gán biến, guard/return sớm, điều kiện và cả hai nhánh, vòng lặp/reactive operator, gọi repository/client/helper, thay đổi trạng thái, map kết quả và dựng response. Gắn phần giải thích với expression/code ngắn đúng từ source; không chỉ viết lại flow mức khái quát.
+
+Không cần mục riêng cho import, ngoặc nhọn, dòng trống hoặc accessor Lombok sinh tự động. Annotation, field initializer, constructor wiring và các getter/setter đơn giản có thể giải thích theo cụm nếu nói rõ tác động/runtime. Mỗi hàm helper ảnh hưởng validation, quyền, thứ tự, idempotency, persistence, concurrency hoặc mapping phải có walkthrough riêng. Giữ sơ đồ end-to-end riêng để nối caller → handler → service/helper → DB/downstream → response.
+
+## Mẫu nội dung cho mỗi file
 1. Tổng quan (endpoint, method, mục đích, quyền)
-2. DTO liên quan (request/response, từng trường)
-3. Chi tiết từng hàm (controller → service): input, output, luồng xử lý từng bước, ví dụ request/response HTTP, mã lỗi
-4. Các hàm private helper quan trọng
-5. Mã lỗi tóm tắt
+2. DTO liên quan (từng trường, kiểu wire, validation/default/null)
+3. Từng hàm: input/output, walkthrough câu lệnh theo source, nhánh thành công/lỗi, request/response và status được source bảo đảm
+4. Hàm helper/private ảnh hưởng hành vi, cũng giải thích theo từng câu lệnh
+5. Bảng lỗi tóm tắt phân biệt binding, handler, service và advice
 6. Luồng dữ liệu end-to-end (dạng sơ đồ văn bản)
 
 ## Quy tắc đã tuân thủ

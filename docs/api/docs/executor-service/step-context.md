@@ -94,3 +94,22 @@ lý do `executeDataLoop` không mutate config dùng chung.
 Copy 7 field còn lại, chỉ thay `config`. Nhờ chia sẻ `VariableContext`, biến trích ở vòng
 lặp trước đọc được ở vòng sau, và biến trích cuối cùng vẫn nằm trong context gốc mà
 orchestrator đang giữ.
+
+## Walkthrough câu lệnh trong source
+
+### Field và constructor
+
+| Câu lệnh | Tác dụng |
+|---|---|
+| Tám field `private final` | Giữ job/plan/step identity, tên/thứ tự, config, biến và timeout; `final` ngăn thay reference sau constructor. |
+| Mỗi phép gán `this.jobId = jobId` … `this.timeoutMs = timeoutMs` | Sao chép tham số tương ứng vào field; constructor không validate, clone hoặc normalize giá trị. Nullability vì thế do caller quyết định. |
+
+### Getter
+
+`getJobId()`, `getPlanId()`, `getStepId()`, `getStepOrder()`, `getStepName()`, `getConfig()`, `getVariableContext()`, `getTimeoutMs()` mỗi hàm chỉ `return` field cùng tên. Getter không tạo bản sao; đặc biệt config và `VariableContext` vẫn là cùng reference đã truyền vào constructor.
+
+### `withConfig(JsonNode config)`
+
+| Câu lệnh | Tác dụng |
+|---|---|
+| `return new StepContext(jobId, planId, stepId, stepOrder, stepName, config, variableContext, timeoutMs)` | Tạo object context mới: giữ nguyên 7 reference/value hiện có, thay đúng config bằng đối số; không mutate object hiện tại và không clone `VariableContext`. |

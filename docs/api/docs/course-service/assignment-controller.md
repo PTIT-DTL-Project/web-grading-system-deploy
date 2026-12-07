@@ -62,7 +62,7 @@ Dùng cho request cập nhật. Có `@Builder`, các trường về số (port, 
 | `maxCpu` | Double | — | CPU mới |
 
 ### 2.3 `AssignmentResponse` (dto/response)
-Trả về cho client sau mỗi thao tác.
+DTO dữ liệu của bài tập; trên wire thường nằm trong trường `data` của `ApiResponse` do `FormatRestResponse`.
 
 | Trường | Kiểu | Mô tả |
 |--------|------|-------|
@@ -133,7 +133,7 @@ Content-Type: application/json
 }
 ```
 
-**Ví dụ response (201):**
+**Ví dụ phần `data` trong response 201 (đối tượng `AssignmentResponse`; envelope được giải thích ở [`format-rest-response.md`](format-rest-response.md)):**
 ```json
 {
   "id": "16cebadb-2485-4494-be5b-7f6641887559",
@@ -193,26 +193,25 @@ GET /api/v1/assignments?classId=03310ff7-b94f-423a-abf2-6332331c9471&purpose=GRA
 X-User-Id: 2be57808-9203-4150-8f29-19aecbe9f725
 ```
 
-**Ví dụ response (200):**
+**Ví dụ response 200 (excerpt: `result[0]` chỉ hiển thị một số field của `AssignmentResponse`):**
 ```json
 {
-  "content": [
-    {
-      "id": "16cebadb-2485-4494-be5b-7f6641887559",
-      "ownerId": "2be57808-9203-4150-8f29-19aecbe9f725",
-      "classId": "03310ff7-b94f-423a-abf2-6332331c9471",
-      "title": "Bài kiểm tra CRUD quản lý sinh viên",
-      "topic": "quản lý sinh viên",
-      "purpose": "GRADED",
-      "published": false,
-      ...
-    }
-  ],
-  "pageable": { "pageNumber": 0, "pageSize": 20, ... },
-  "totalElements": 1,
-  "totalPages": 1,
-  "last": true,
-  ...
+  "status": 200,
+  "message": "Success",
+  "data": {
+    "meta": { "page": 0, "pageSize": 20, "pages": 1, "total": 1 },
+    "result": [
+      {
+        "id": "16cebadb-2485-4494-be5b-7f6641887559",
+        "ownerId": "2be57808-9203-4150-8f29-19aecbe9f725",
+        "classId": "03310ff7-b94f-423a-abf2-6332331c9471",
+        "title": "Bài kiểm tra CRUD quản lý sinh viên",
+        "topic": "quản lý sinh viên",
+        "purpose": "GRADED",
+        "published": false
+      }
+    ]
+  }
 }
 ```
 
@@ -240,9 +239,13 @@ GET /api/v1/assignments/topics?purpose=GRADED
 X-User-Id: 2be57808-9203-4150-8f29-19aecbe9f725
 ```
 
-**Ví dụ response (200):**
+**Ví dụ response 200 (danh sách nằm trong `data`; message mặc định):**
 ```json
-["quản lý sinh viên", "CRUD cơ bản", "Xử lý lỗi", "Extract & biến"]
+{
+  "status": 200,
+  "message": "Success",
+  "data": ["quản lý sinh viên", "CRUD cơ bản", "Xử lý lỗi", "Extract & biến"]
+}
 ```
 
 ---
@@ -268,7 +271,7 @@ GET /api/v1/assignments/16cebadb-2485-4494-be5b-7f6641887559
 X-User-Id: 2be57808-9203-4150-8f29-19aecbe9f725
 ```
 
-**Ví dụ response (200):** Giống response của `create` ở mục 3.1.
+**Ví dụ response (200):** `data` là `AssignmentResponse` như mục 3.1; toàn body được bọc trong `ApiResponse` với message mặc định `Success`.
 
 **Mã lỗi:**
 - `404`: bài tập không tồn tại hoặc không thuộc về giảng viên gọi.
@@ -309,7 +312,7 @@ Content-Type: application/json
 }
 ```
 
-**Ví dụ response (200):** Giống `AssignmentResponse` ở mục 2.3 với các giá trị mới.
+**Ví dụ response (200):** `data` là `AssignmentResponse` với các giá trị mới; envelope dùng message `Assignment updated`.
 
 **Mã lỗi:**
 - `400`: classId không được thay đổi, tiêu đề trùng, validation lỗi.
@@ -366,9 +369,88 @@ POST /api/v1/assignments/16cebadb-2485-4494-be5b-7f6641887559/publish
 X-User-Id: 2be57808-9203-4150-8f29-19aecbe9f725
 ```
 
-**Ví dụ response (200):** `AssignmentResponse` với `published = true`.
+**Ví dụ response (200):** `data` là `AssignmentResponse` với `published = true`; envelope dùng message `Assignment published`.
 
 ---
+
+### 3.8 Chú giải câu lệnh trong `AssignmentController`
+
+Các bảng dưới đây theo đúng thứ tự thực thi trong `AssignmentController.java`; annotation được giải thích cùng method, không tách import/ngoặc/dòng trống. Lưu ý return type Java chưa phải toàn bộ wire body: `FormatRestResponse` bọc response thành công thông thường trong `ApiResponse`, và chuyển `Page` thành `data.meta` + `data.result` (xem [`format-rest-response.md`](format-rest-response.md)).
+
+#### Khai báo lớp và `create`
+
+| Câu lệnh | Ý nghĩa |
+|---|---|
+| `@Slf4j`, `@RestController`, `@RequestMapping("/api/v1/assignments")` | Sinh logger, đăng ký MVC controller và prefix route. |
+| `@RequiredArgsConstructor` + `private final AssignmentService assignmentService` | Lombok tạo constructor cần thiết; Spring inject service. |
+| `@PreAuthorize("hasRole('LECTURER')")` | Spring Security kiểm tra role trước khi gọi handler. |
+| `@PostMapping` | Gắn method với POST trên prefix lớp. |
+| `@ApiMessage("Assignment created")` | Cung cấp message cho `FormatRestResponse`; body thành công trên wire có `message` này. |
+| `@RequestHeader(... defaultValue = "anonymous") String ownerId` | Bind header; nếu vắng mặt gán chuỗi `anonymous`. Sau đó `UUID.fromString` sẽ không parse được chuỗi mặc định và ném `IllegalArgumentException`, được global handler map 400; default không có nghĩa anonymous được chấp nhận. |
+| `@Valid @RequestBody CreateAssignmentRequest request` | Deserialize JSON rồi chạy Bean Validation trước handler; lỗi field được GlobalExceptionHandler chuẩn hóa. |
+| `UUID.fromString(ownerId)` | Chuyển header thành UUID; chuỗi sai format dừng trước service. |
+| `assignmentService.create(...)` | Gọi nghiệp vụ; nếu ném exception thì không tạo response success. |
+| `ResponseEntity.status(CREATED).body(...)` | Chỉ khi service trả thành công mới tạo HTTP 201 cùng DTO; advice sau đó bọc body JSON. |
+
+#### `listMine`
+
+| Câu lệnh | Ý nghĩa |
+|---|---|
+| `@PreAuthorize` + `@GetMapping` | Yêu cầu role LECTURER và ánh xạ GET collection. |
+| Các `@RequestParam(required=false)` | Bind bộ lọc optional `classId`, `purpose`, `topic`, `published`, `search`; Spring convert UUID/enum/Boolean trước khi method chạy. |
+| `page=0`, `size=20` | Cấp default khi query param vắng mặt; giá trị được chuyển vào `PageRequest`. |
+| `Pageable pageable = PageRequest.of(page, size)` | Tạo phân trang; page âm hoặc size không hợp lệ bị `PageRequest` từ chối trước khi gọi service. |
+| `UUID.fromString(ownerId)` | Chuyển header identity; default `anonymous` cũng gây lỗi UUID thay vì tạo truy vấn anonymous. |
+| `assignmentService.listMine(..., pageable)` | Gửi owner, mọi filter và Pageable theo thứ tự tham số của service. |
+| `ResponseEntity.ok(...)` | Trả HTTP 200; `FormatRestResponse` biến Page thành envelope pagination ở wire. |
+
+#### `listTopics`
+
+| Câu lệnh | Ý nghĩa |
+|---|---|
+| `@GetMapping("/topics")` | Đăng ký GET endpoint cụ thể; route này đứng trước/không bị hiểu là `{id}` vì `@GetMapping` khai path tĩnh. |
+| `@RequestParam AssignmentPurpose purpose` | Query param bắt buộc; thiếu hoặc enum sai bị Spring binding từ chối. |
+| `UUID.fromString(ownerId)` | Chuyển header thành UUID trước khi gọi service. |
+| `assignmentService.listTopics(ownerId, purpose)` | Đọc topic phân biệt trong phạm vi owner và purpose. |
+| `ResponseEntity.ok(...)` | HTTP 200; list được advice bọc vào `ApiResponse.data`. Vì không có `@ApiMessage`, message mặc định `Success`. |
+
+#### `getById`
+
+| Câu lệnh | Ý nghĩa |
+|---|---|
+| `@GetMapping("/{id}")` | Ánh xạ GET một resource theo UUID path. |
+| `@PathVariable UUID id` | Spring convert path segment; UUID không hợp lệ bị từ chối trước handler. |
+| `UUID.fromString(ownerId)` | Parse header identity. |
+| `assignmentService.getById(id, ownerId)` | Service thực hiện owner-scoped lookup và mapping. |
+| `ResponseEntity.ok(...)` | Trả HTTP 200 cùng body success; advice áp dụng message mặc định `Success`. |
+
+#### `update`
+
+| Câu lệnh | Ý nghĩa |
+|---|---|
+| `@PutMapping("/{id}")` | Ánh xạ PUT resource theo id. |
+| `@ApiMessage("Assignment updated")` | Chọn message trên envelope response. |
+| `@Valid @RequestBody UpdateAssignmentRequest request` | Deserialize và validate DTO trước khi gọi service. |
+| `UUID.fromString(ownerId)` | Chuyển header; chuỗi không hợp lệ dừng tại đây. |
+| `assignmentService.update(id, ownerId, request)` | Gọi luồng kiểm tra sở hữu/bất biến/cập nhật; exception được GlobalExceptionHandler xử lý. |
+| `ResponseEntity.ok(...)` | HTTP 200 khi service thành công; response advice bọc DTO. |
+
+#### `delete`
+
+| Câu lệnh | Ý nghĩa |
+|---|---|
+| `@DeleteMapping("/{id}")`, `@ApiMessage("Assignment deleted")` | Ánh xạ DELETE và gắn message dùng nếu response advice tạo envelope cho body. |
+| `assignmentService.delete(id, UUID.fromString(ownerId))` | Parse owner rồi chạy soft-delete ở service; nếu exception, dòng return không chạy. |
+| `return ResponseEntity.ok().build()` | Controller tạo status 200, không truyền body. Không tự kết luận wire body có/không có envelope cho null; `ResponseBodyAdvice` là nơi quyết định body nếu Spring gọi advice với null. |
+
+#### `publish`
+
+| Câu lệnh | Ý nghĩa |
+|---|---|
+| `@PostMapping("/{id}/publish")` + `@ApiMessage("Assignment published")` | Gắn POST publish và message cho success envelope. |
+| `UUID.fromString(ownerId)` | Parse identity từ header. |
+| `assignmentService.publish(id, ownerId)` | Gọi nghiệp vụ xuất bản; service trả response cả khi đã published trước đó. |
+| `ResponseEntity.ok(...)` | HTTP 200 cùng DTO; advice bọc DTO và dùng message annotation. |
 
 ## 4. Các hàm helper private trong AssignmentService
 
@@ -435,4 +517,4 @@ Gateway → FE nhận JSON bài tập vừa tạo
 
 **Tầng service (từng hàm, từng map, bất biến dữ liệu):** xem [`assignment-service.md`](assignment-service.md).
 
-*Tài liệu này là phần đầu của bộ dokument chi tiết luồng API theo plan mode. Các service/controller khác sẽ được viết tiếp theo theo cùng mẫu, tất cả nằm trong thư mục `docs/api/docs/`.*
+*Tài liệu này được đối chiếu với source hiện tại.*

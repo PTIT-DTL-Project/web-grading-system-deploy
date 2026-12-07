@@ -32,7 +32,7 @@ phục hồi quyền thực thi cho wrapper Maven/Gradle, và vá `distributionU
 3. `unzip(zipFile, workDir)`.
 4. `restoreWrapperPermissions(workDir)`.
 5. `patchWrapperDistributionUrl(workDir)`.
-6. Log `Submission artifact ready` và trả `workDir`.
+6. Log `Submission artifact ready` và trả `workDir`. Thư mục không được xóa trước khi giải nén; file cũ của cùng submission có thể còn lại nếu lần trước để sót file.
 
 ## 3. `fetchObject(String rustfsPath)` — `protected`
 
@@ -136,8 +136,9 @@ override, không gọi MinIO thật.
 3. Entry thư mục → `createDirectories`; entry file → tạo thư mục cha rồi `transferTo`.
 4. `closeEntry` từng entry; đóng stream bằng try-with-resources.
 
-Không giới hạn số entry/kích thước giải nén ở đây — giới hạn đến từ quota RustFS và
-`maxMemoryMb` của container app; một zip bom có thể làm đầy đĩa pod.
+Không giới hạn số entry, kích thước nén hay tổng kích thước giải nén ở đây. Giải nén chạy
+trong tiến trình executor-service, không được giới hạn bởi `maxMemoryMb` của app container;
+zip bomb có thể làm đầy ephemeral storage của pod executor.
 
 ### `static void restoreWrapperPermissions(Path workDir)`
 
@@ -166,3 +167,64 @@ hỏng việc chấm; `docker build` mới là cổng kiểm tra thật (lỗi 1
 `true` khi dòng (không phải comment) bắt đầu bằng `distributionUrl=` **và** chứa
 `maven-wrapper-distribution-`. Chỉ artifact đó mới thiếu binary Maven; lọc chặt để không
 ghi đè URL hợp lệ.
+
+## Walkthrough từng câu lệnh theo source
+
+### `fetchWorkDir(submissionId, rustfsPath)` và `fetchObject(rustfsPath)`
+
+| Câu lệnh/nhánh | Tác dụng |
+|---|---|
+| `Path.of(tempDir, submissionId.toString())` | Dùng một thư mục cố định theo submission UUID; lần chấm lại dùng lại cùng path. |
+| `Files.createDirectories(workDir)` | Tạo nếu chưa có; không dọn file cũ trước khi giải nén. |
+| `workDir.resolve(SUBMISSION_ZIP)` | Chọn đường dẫn lưu archive là `submission.zip`. |
+| `fetchObject(rustfsPath)` | Gọi MinIO bucket từ `RustFsProperties` và object key từ payload. |
+| `minioClient.getObject(GetObjectArgs...)` | Trả stream; exception phát sinh lúc lấy stream được catch thành IOException có prefix download. Lỗi đọc stream sau đó được xử lý bởi `Files.copy`. |
+| `Files.copy(..., REPLACE_EXISTING)` | Ghi đè archive đã có; đọc toàn bộ body stream vào file. |
+| `unzip(zipFile, workDir)` | Giải nén vào thư mục dùng chung; zip-slip `IllegalArgumentException` không bị catch bởi fetchWorkDir vì catch chỉ là IOException. |
+| `restoreWrapperPermissions` / `patchWrapperDistributionUrl` | Hai best-effort helper; fetchWorkDir không dùng giá trị boolean của patch. |
+| Log rồi return | Chỉ đạt tới đây nếu tải, giải nén và các helper không ném IOException/RuntimeException không bắt được. |
+| `catch (IOException e)` | Bọc I/O thành `IllegalStateException(FAILED_FETCH_ARTIFACT + rustfsPath, e)`; không cleanup partial files. |
+| `fetchObject`: catch `Exception` | Bọc lỗi MinIO thành `IOException(FAILED_DOWNLOAD_OBJECT + rustfsPath, e)`; phương thức không đóng stream đã trả về — caller dùng try-with-resources. |
+
+### `unzip(zipFile, destDir)`
+
+| Câu lệnh/nhánh | Tác dụng |
+|---|---|
+| Tạo `Files.newInputStream` rồi `ZipInputStream` | Mở archive; try-with-resources đóng cả hai stream khi thoát. |
+| `while ((entry = zis.getNextEntry()) != null)` | Duyệt entry tuần tự, không giới hạn số lượng/kích thước tại đây. |
+| `destDir.resolve(entry.getName()).normalize()` | Tạo target và loại thành phần `.`/`..` theo chuẩn hóa lexical. |
+| `!target.startsWith(destDir.normalize())` | Từ chối entry thoát khỏi root bằng `IllegalArgumentException(ZIP_ESCAPE_PREFIX + name)`; check là path lexical, không phải realpath. |
+| Nếu `entry.isDirectory()` | Tạo thư mục target, không tạo file. |
+| Nhánh file: `createDirectories(target.getParent())` | Tạo parent directory trước khi ghi. |
+| `Files.newOutputStream(target)` | Mở output mặc định tạo mới hoặc truncate file tồn tại; archive entry trùng có thể ghi đè. |
+| `zis.transferTo(out)` | Copy toàn bộ decompressed bytes tới disk; không có byte/ratio quota trong helper. |
+| `zis.closeEntry()` | Đóng entry hiện tại trước khi đọc entry tiếp theo. |
+
+### `restoreWrapperPermissions(workDir)`
+
+Lặp hai tên trong `EXECUTABLE_WRAPPERS` (`mvnw`, `gradlew`) ở root. Mỗi file chỉ được
+chmod khi `Files.isRegularFile` true và `Files.isExecutable` false; permission là
+`rwxr-xr-x`. Mọi `Exception` trong từng file được log warn rồi vòng lặp tiếp tục, nên một
+wrapper lỗi không ngăn thử wrapper còn lại.
+
+### `patchWrapperDistributionUrl(workDir)`
+
+| Câu lệnh/nhánh | Tác dụng |
+|---|---|
+| Lấy `executorProperties.maven()` | Nếu Maven config null thì `pinned=null`; nếu không lấy URL pinned. |
+| `pinned == null || pinned.isBlank()` | Trả false trước khi truy cập properties file. |
+| Resolve `.mvn/wrapper/maven-wrapper.properties` | Nếu không phải file thường trả false. |
+| `Files.readAllLines(..., UTF_8)` | Đọc toàn bộ file thành list dòng. |
+| `anyMatch(isWrapperOnlyDistributionUrl)` | Nếu không có URL wrapper-only phù hợp thì return false, không ghi file. |
+| Vòng qua từng line, tạo `trimmed` | Comment bắt đầu bằng `#` sau trim không bị sửa. |
+| Active line bắt đầu `distributionUrl=` | Thay mọi dòng URL active bằng `distributionUrl=` + pinned, kể cả nếu chỉ một dòng khớp predicate. |
+| Active `distributionSha256Sum=` | Bỏ dòng checksum vì gắn với distribution URL cũ; ghi info. |
+| Nhánh còn lại | Giữ nguyên dòng đầu vào. |
+| `Files.write(props, kept, UTF_8)` | Ghi lại nội dung; việc đổi newline theo môi trường có thể xảy ra. |
+| Return true / catch `Exception` | Thành công ghi file trả true; bất cứ lỗi đọc/sửa/ghi nào log debug và trả false (best-effort). |
+
+### `isWrapperOnlyDistributionUrl(line)`
+
+Trim hai đầu, loại dòng comment, yêu cầu key bắt đầu chính xác `distributionUrl=` và substring
+`maven-wrapper-distribution-` xuất hiện ở bất kỳ vị trí nào trong dòng. Không parse URL hay
+xác minh host/checksum.

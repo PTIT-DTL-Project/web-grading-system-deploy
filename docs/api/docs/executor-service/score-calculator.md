@@ -108,3 +108,23 @@ mẫu số nhưng đóng góp 0 — điểm bị kéo xuống, khớp cách resu
 
 Accessor `passed()`, `skipped()`, `weight()` do record sinh; không có setter nên không thể
 sửa sau khi đưa vào danh sách tính điểm.
+
+## Walkthrough từng câu lệnh theo source
+
+### `score(steps, maxScore)`
+
+| Câu lệnh theo source | Ý nghĩa thực thi |
+|---|---|
+| `int totalWeight = 0`, `passedWeight = 0` | Khởi tạo tổng trọng số và trọng số đạt dưới dạng số nguyên; phép cộng không có kiểm tra overflow. |
+| `for (StepScore step : steps)` | Duyệt toàn bộ danh sách theo thứ tự; list null làm phát sinh NPE vì method không guard. |
+| `totalWeight += step.weight()` | Cộng mọi weight, không loại `skipped`; do đó skipped tiếp tục đóng góp mẫu số. |
+| `if (!step.skipped() && step.passed())` | Chỉ bước vừa không skipped vừa pass được cộng vào tử; nếu skipped true thì short-circuit, không cần đọc nhánh passed. |
+| `passedWeight += step.weight()` | Ghi nhận trọng số đạt, không cộng số bước đơn thuần. |
+| `if (totalWeight == 0)` | Tránh chia cho 0; cũng xảy ra khi list rỗng hoặc tổng weight triệt tiêu do giá trị âm được truyền vào (không có validation ở utility). |
+| `BigDecimal.ZERO.setScale(2)` | Trả zero có scale đúng 2 (`0.00`), không phụ thuộc `maxScore`. |
+| `maxScore.multiply(BigDecimal.valueOf(passedWeight))` | Tạo tử số bằng maximum score × tổng weight đạt; maxScore null gây NPE tại đây khi totalWeight khác 0. |
+| `.divide(BigDecimal.valueOf(totalWeight), 2, HALF_UP)` | Chia theo tổng weight, làm tròn hai chữ số HALF_UP và trả điểm. |
+
+### `StepScore` và constructor
+
+`record StepScore(passed, skipped, weight)` lưu ba giá trị primitive bất biến, không có guard về weight âm/zero. Accessors là `passed()`, `skipped()`, `weight()`. Constructor private rỗng của `ScoreCalculator` chỉ ngăn tạo instance; class không có state.

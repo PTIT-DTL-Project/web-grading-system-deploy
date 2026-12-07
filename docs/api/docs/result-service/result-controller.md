@@ -293,4 +293,4 @@ FE hiển thị kết quả chấm từng bước
 
 **Tầng service (công thức điểm, từng hàm, từng map):** xem [`result-service.md`](result-service.md).
 
-*Tài liệu này là phần của bộ dokument chi tiết luồng API theo plan mode, nằm trong thư mục `docs/api/docs/result-service/`. Các controller/service khác sẽ được viết tiếp theo theo cùng mẫu.*
+*Tài liệu này được đối chiếu với source hiện tại.*

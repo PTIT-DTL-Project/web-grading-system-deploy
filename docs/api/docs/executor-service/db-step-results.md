@@ -107,3 +107,38 @@ lượng và mốc bắt đầu nhất quán kể cả khi hàm được gọi s
 
 Quy tắc này để sinh viên đọc được "kết nối sai engine" và "hết thời gian" mà không bị
 tiền tố "SQL execution failed" làm nhiễu, còn lỗi câu lệnh thật thì được đánh dấu rõ.
+
+## Walkthrough từng câu lệnh trong `DbStepResults`
+
+Lớp là package-private `final`, chỉ được dùng trong package triển khai DB-step; `@Slf4j` cung cấp logger do Lombok sinh. Constructor private rỗng ngăn khởi tạo utility class; không có state instance.
+
+### `buildResult(...)`
+
+| Câu lệnh theo source | Ý nghĩa thực thi |
+|---|---|
+| `String assertionJson;` | Khai báo biến kết quả serialize, được gán ở cả nhánh try/catch. |
+| `details.isEmpty() ? null : mapper.writeValueAsString(details)` | Danh sách trống được lưu DB thành null; nếu không trống thì Jackson serialize danh sách. |
+| `catch (Exception e)` | Bắt lỗi serialize thông thường; không bắt `Error` của JVM. |
+| `log.warn(..., ctx.getStepId(), e)` | Ghi step ID và exception để lỗi không bị im lặng. |
+| `assertionJson = null` | Cho phép vẫn tạo kết quả bước dù phần assertion không serialize được. |
+| `OffsetDateTime now = OffsetDateTime.now()` | Chụp thời điểm hoàn tất sau thao tác serialize; cùng giá trị này dùng cho duration và `completedAt`. |
+| `GradingStepResult.builder()` | Khởi tạo builder để tránh constructor vị trí dài. |
+| `.jobId/.planId/.stepId(ctx...)` | Sao chép danh tính job/plan/step từ `StepContext`. |
+| `.stepOrder(...).stepName(...)` | Sao chép thứ tự và tên hiển thị của bước. |
+| `.stepType(stepType).status(status)` | Ghi loại bước và trạng thái do executor quyết định. |
+| `.assertionResult(assertionJson).errorMessage(err)` | Ghi JSON assertion hoặc null và lỗi/chi tiết lỗi được caller cung cấp. |
+| `.durationMs((int) (now.toInstant().toEpochMilli() - startedMs))` | Tính chênh lệch millisecond giữa thời điểm hoàn tất và mốc bắt đầu; ép về `int`, không clamp giá trị âm hoặc overflow. |
+| `.startedAt(OffsetDateTime.ofInstant(Instant.ofEpochMilli(startedMs), ZoneId.systemDefault()))` | Chuyển epoch millisecond bắt đầu thành thời gian theo timezone mặc định của JVM. |
+| `.completedAt(now).build()` | Đóng builder với đúng mốc `now` đã chụp và trả entity kết quả. |
+
+### `message(SQLException e)`
+
+| Câu lệnh | Ý nghĩa |
+|---|---|
+| `e instanceof DbConnectionException || e instanceof DbStepTimeoutException` | Nhận diện hai lỗi connection/timeout đã được tạo với thông điệp cuối cùng có tính hướng dẫn. |
+| Toán tử `?:` với nhánh `e.getMessage()` | Giữ nguyên message của hai loại đặc biệt. |
+| Nhánh còn lại `Constant.Message.Db.SQL_EXECUTION_ERROR + e.getMessage()` | Thêm tiền tố lỗi SQL cho SQLException phát sinh từ câu lệnh; không thay đổi exception gốc. |
+
+### Constructor
+
+`private DbStepResults() {}` không thực thi logic; quyền truy cập private ngăn caller tạo instance, vì mọi hàm của lớp là static.

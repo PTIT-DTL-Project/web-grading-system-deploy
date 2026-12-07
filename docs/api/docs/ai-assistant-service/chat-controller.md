@@ -1,368 +1,230 @@
-# Tài liệu chi tiết luồng API — ai-assistant-service / ChatController
+# ChatController và ConversationService — hội thoại AI
 
-Nơi lưu: `docs/api/docs/ai-assistant-service/chat-controller.md`
+Source đối chiếu:
 
-Mục đích: giải thích chi tiết từng hàm/controller/service trong luồng hội thoại AI chat (ChatController), bao gồm input, output, điều kiện tiên quyết, ví dụ request/response, và các mã lỗi có thể xảy ra. Viết bằng tiếng Việt.
+- `src-services/ai-assistant-service/src/main/java/vn/edu/ptit/web_grading_system/ai_assistant_service/controller/ChatController.java`
+- `.../service/ConversationService.java`
+- Request: `dto/request/CreateConversationRequest.java`, `SendMessageRequest.java`, `UpdateConversationTitleRequest.java`
+- Response: `dto/response/ConversationResponse.java`, `MessageResponse.java`, `SendMessageResponse.java`
 
----
+Controller khai báo base path `/api/v1/ai/conversations`. JSON trả trực tiếp theo DTO hoặc `Page`, **không có envelope** `{status,message,data,error}` ở service này.
 
-## 1. Tổng quan
+## 1. Danh sách endpoint
 
-`ChatController` là REST controller của service `ai-assistant-service`, trỏ về base path `/api/v1/ai/conversations`. Nó cung cấp các endpoint để quản lý cuộc hội thoại (conversation) và gửi tin nhắn với AI agent (chat mode).
+| Method + path | Body | Kết quả |
+|---|---|---|
+| `POST /api/v1/ai/conversations` | `CreateConversationRequest`, optional | 201 + `ConversationResponse` |
+| `GET /api/v1/ai/conversations?page=0&size=20` | — | 200 + `Page<ConversationResponse>` của user hiện tại |
+| `GET /api/v1/ai/conversations/{id}` | — | 200 + một conversation |
+| `PUT /api/v1/ai/conversations/{id}` | `UpdateConversationTitleRequest` | 200 + conversation sau sửa |
+| `DELETE /api/v1/ai/conversations/{id}` | — | 204, không body |
+| `POST /api/v1/ai/conversations/{id}/messages` | `SendMessageRequest` | 202 + IDs của message/run |
+| `GET /api/v1/ai/conversations/{id}/messages?page=0&size=50` | — | 200 + `Page<MessageResponse>` |
 
-| Endpoint | Method | Mục đích | Quyền |
-|----------|--------|----------|-------|
-| `/api/v1/ai/conversations` | POST | Tạo cuộc hội thoại mới | Người dùng đã xác thực |
-| `/api/v1/ai/conversations` | GET | Lấy danh sách cuộc hội thoại của mình (phân trang) | Người dùng đã xác thực |
-| `/api/v1/ai/conversations/{id}` | GET | Xem chi tiết một cuộc hội thoại | Người dùng đã xác thực (chủ sở hữu) |
-| `/api/v1/ai/conversations/{id}` | PUT | Cập nhật tiêu đề cuộc hội thoại | Người dùng đã xác thực (chủ sở hữu) |
-| `/api/v1/ai/conversations/{id}` | DELETE | Xóa một cuộc hội thoại | Người dùng đã xác thực (chủ sở hữu) |
-| `/api/v1/ai/conversations/{id}/messages` | POST | Gửi tin nhắn mới (kích hoạt agent run, trả về 202 ACCEPTED) | Người dùng đã xác thực (chủ sở hữu) |
-| `/api/v1/ai/conversations/{id}/messages` | GET | Lấy danh sách tin nhắn trong cuộc hội thoại (phân trang) | Người dùng đã xác thực (chủ sở hữu) |
+Mọi handler lấy `UserPrincipal` từ Spring Security. Với endpoint có conversation ID, service truy vấn theo cả `(conversationId, principal.userId())`, không chỉ theo ID.
 
-**Quyền:** Các endpoint đều nhận `UserPrincipal` qua `@AuthenticationPrincipal` (được gateway inject từ JWT). Không có `@PreAuthorize` ở controller level — quyền kiểm tra sở hữu conversation được thực hiện bên trong `ConversationService`. Gửi tin nhắn trả về `202 ACCEPTED` (chấp nhận, xử lý bất đồng bộ qua agent run).
+## 2. DTO và định dạng từng trường
 
-Controller giao tiếp với `ConversationService` để thực hiện logic nghiệp vụ.
+### 2.1 Request
 
----
+**`CreateConversationRequest`** là class có field `title: String`, body optional, không gắn `@Valid` hoặc constraint trong source hiện tại. `null`, chuỗi rỗng hoặc chỉ có whitespace được lưu thành `null`; giá trị có nội dung được `trim()`.
 
-## 2. DTO liên quan
-
-### 2.1 `CreateConversationRequest` (dto/request)
-Yêu cầu tạo cuộc hội thoại mới.
-
-| Trường | Kiểu | Bắt buộc | Mô tả |
-|--------|------|----------|-------|
-| (xem file source) | — | — | Yêu cầu tạo conversation (chi tiết xem source) |
-
-### 2.2 `UpdateConversationTitleRequest` (dto/request)
-Yêu cầu cập nhật tiêu đề.
-
-| Trường | Kiểu | Bắt buộc | Mô tả |
-|--------|------|----------|-------|
-| `title` | String | ✅ | Tiêu đề mới của cuộc hội thoại |
-
-### 2.3 `SendMessageRequest` (dto/request)
-Yêu cầu gửi tin nhắn mới.
-
-| Trường | Kiểu | Bắt buộc | Mô tả |
-|--------|------|----------|-------|
-| (xem file source) | — | — | Nội dung tin nhắn gửi đến AI agent |
-
-### 2.4 `ConversationResponse` (dto/response, record)
-Thông tin một cuộc hội thoại.
-
-| Trường | Kiểu | Mô tả |
-|--------|------|-------|
-| `id` | UUID | ID cuộc hội thoại |
-| `ownerId` | UUID | ID người dùng sở hữu |
-| `title` | String | Tiêu đề |
-| `activeTaskId` | UUID | ID tác vụ (run) đang active |
-| `createdAt` | Instant | Thời điểm tạo |
-| `updatedAt` | Instant | Thời điểm cập nhật lần cuối |
-
-### 2.5 `SendMessageResponse` (dto/response, record)
-Phản hồi sau khi gửi tin nhắn.
-
-| Trường | Kiểu | Mô tả |
-|--------|------|-------|
-| `conversationId` | UUID | ID cuộc hội thoại |
-| `runId` | UUID | ID run (agent run) được tạo |
-| `messageId` | UUID | ID tin nhắn |
-
-### 2.6 `MessageResponse` (dto/response, record)
-Thông tin một tin nhắn trong cuộc hội thoại.
-
-| Trường | Kiểu | Mô tả |
-|--------|------|-------|
-| `id` | UUID | ID tin nhắn |
-| `conversationId` | UUID | ID cuộc hội thoại |
-| `runId` | UUID | ID run liên quan |
-| `role` | String | Vai trò (`user`, `assistant`, `tool`) |
-| `content` | String | Nội dung tin nhắn |
-| `toolCallId` | String | ID tool call (nếu là tool message) |
-| `toolName` | String | Tên tool (nếu là tool message) |
-| `toolArguments` | String | Tham số tool (JSON) |
-| `toolResult` | String | Kết quả tool (JSON) |
-| `clientMessageId` | String | ID tin nhắn phía client |
-| `sequenceNo` | Integer | Số thứ tự tin nhắn |
-| `createdAt` | Instant | Thời điểm tạo |
-
-### 2.7 `UserPrincipal` (security record)
-Thông tin người dùng hiện tại từ JWT.
-
-| Trường | Kiểu | Mô tả |
-|--------|------|-------|
-| `userId` | UUID | ID người dùng |
-| `email` | String | Email |
-| `authorities` | `Collection<GrantedAuthority>` | Danh sách quyền (ví dụ `ROLE_STUDENT`, `ROLE_LECTURER`) |
-
----
-
-## 3. Chi tiết từng hàm
-
-### 3.1 `createConversation` — Tạo cuộc hội thoại mới
-
-**Vị trí:** `ChatController.createConversation(...)` → `ConversationService.createConversation(...)`
-
-**Endpoint:** `POST /api/v1/ai/conversations`
-
-**Header đầu vào:** `UserPrincipal` (từ `@AuthenticationPrincipal`, gateway inject từ JWT)
-
-**Request body:** `CreateConversationRequest` (optional, `required = false`)
-
-**Luồng xử lý:**
-1. Controller nhận `UserPrincipal principal` và `CreateConversationRequest request` (có thể null).
-2. Gọi `conversationService.createConversation(principal, request)`.
-3. Trả về `ResponseEntity.status(HttpStatus.CREATED).body(ConversationResponse)`.
-
-**Ví dụ request:**
-```http
-POST /api/v1/ai/conversations
-Content-Type: application/json
-
-{ "title": "Hỏi về bài tập chấm điểm" }
+```json
+{"title":"  Hỏi về bài tập  "}
 ```
 
-**Ví dụ response (201):**
+Kết quả title lưu là `"Hỏi về bài tập"`. Có thể tạo hội thoại với body `{"title":null}` hoặc không gửi body.
+
+**`UpdateConversationTitleRequest`** là record:
+
+| JSON field | Kiểu | Bắt buộc | Quy tắc |
+|---|---|---|---|
+| `title` | string | Có | `@NotBlank`, `@Size(max=255)`; service trim hai đầu |
+
+**`SendMessageRequest`** là class:
+
+| JSON field | Kiểu | Bắt buộc | Quy tắc/hiệu lực |
+|---|---|---|---|
+| `text` | string | Có | `@NotBlank`; được lưu vào `Message.content` |
+| `clientMessageId` | string/null | Không | Mã idempotency do FE cấp trong phạm vi conversation; nếu đã có message cùng mã thì trả lại IDs cũ |
+| `expectedTaskVersion` | integer/null | Không | Có trong DTO nhưng `ConversationService.sendMessage` hiện không đọc; không có tác dụng kiểm tra phiên bản ở source hiện tại |
+
+Ví dụ hợp lệ:
+
 ```json
 {
-  "id": "a1b2c3d4-...",
-  "ownerId": "e4ab4157-8970-4169-90fb-b88d788a124c",
-  "title": "Hỏi về bài tập chấm điểm",
-  "activeTaskId": null,
-  "createdAt": "2026-11-01T10:30:00Z",
-  "updatedAt": "2026-11-01T10:30:00Z"
+  "text": "Tạo bài tập CRUD quản lý sách, có bước POST và GET.",
+  "clientMessageId": "fe-msg-000042",
+  "expectedTaskVersion": 1
 }
 ```
 
----
+### 2.2 Response
 
-### 3.2 `listConversations` — Lấy danh sách cuộc hội thoại
+**`ConversationResponse`**: `id` (UUID), `ownerId` (UUID), `title` (string/null), `activeTaskId` (UUID/null), `createdAt` và `updatedAt` (`Instant`, ISO-8601 UTC).
 
-**Vị trí:** `ChatController.listConversations(...)` → `ConversationService.listConversations(...)`
+**`SendMessageResponse`**: `conversationId`, `runId`, `messageId` — đều UUID được serialize thành chuỗi.
 
-**Endpoint:** `GET /api/v1/ai/conversations`
+**`MessageResponse`**: `id`, `conversationId`, `runId` (UUID); `role`, `content`, `toolCallId`, `toolName`, `toolArguments`, `toolResult`, `clientMessageId` (string/null); `sequenceNo` (integer); `createdAt` (`Instant`). Field tool có thể null đối với message `user`; trường `toolArguments`/`toolResult` là String trong record, không tự mặc định là object JSON lồng.
 
-**Header đầu vào:** `UserPrincipal`
+Ví dụ message user:
 
-**Query params:**
-| Param | Kiểu | Bắt buộc | Mặc định | Mô tả |
-|-------|------|----------|----------|-------|
-| `page` | int | — | 0 | Trang (0-based) |
-| `size` | int | — | 20 | Kích thước trang |
-
-**Luồng xử lý:**
-1. Controller tạo `Pageable` với `PageRequest.of(page, size)`.
-2. Gọi `conversationService.listConversations(principal, pageable)`.
-3. Trả về `ResponseEntity.ok(Page<ConversationResponse>)`.
-
-**Ví dụ request:**
-```http
-GET /api/v1/ai/conversations?page=0&size=20
-```
-
-**Ví dụ response (200):** `Page<ConversationResponse>`.
-
----
-
-### 3.3 `getConversation` — Xem chi tiết cuộc hội thoại
-
-**Vị trí:** `ChatController.getConversation(...)` → `ConversationService.getConversation(...)`
-
-**Endpoint:** `GET /api/v1/ai/conversations/{id}`
-
-**Path variable:** `id` (UUID) — ID cuộc hội thoại
-
-**Header đầu vào:** `UserPrincipal`
-
-**Luồng xử lý:**
-1. Controller gọi `conversationService.getConversation(principal, id)`.
-2. Service kiểm tra sở hữu conversation (chủ sở hữu mới xem được).
-3. Trả về `ResponseEntity.ok(ConversationResponse)`.
-
-**Ví dụ request:**
-```http
-GET /api/v1/ai/conversations/a1b2c3d4-...
-```
-
-**Ví dụ response (200):** `ConversationResponse`.
-
-**Mã lỗi:** `404` nếu conversation không tồn tại hoặc không thuộc về người gọi.
-
----
-
-### 3.4 `updateConversationTitle` — Cập nhật tiêu đề cuộc hội thoại
-
-**Vị trí:** `ChatController.updateConversationTitle(...)` → `ConversationService.updateTitle(...)`
-
-**Endpoint:** `PUT /api/v1/ai/conversations/{id}`
-
-**Path variable:** `id` (UUID)
-
-**Header đầu vào:** `UserPrincipal`
-
-**Request body:** `UpdateConversationTitleRequest` (có `title()`)
-
-**Luồng xử lý:**
-1. Controller gọi `conversationService.updateTitle(principal, id, request.title())`.
-2. Service cập nhật tiêu đề (chủ sở hữu mới được cập nhật).
-3. Trả về `ResponseEntity.ok(ConversationResponse)`.
-
-**Ví dụ request:**
-```http
-PUT /api/v1/ai/conversations/a1b2c3d4-...
-Content-Type: application/json
-
-{ "title": "Bài tập CRUD sinh viên" }
-```
-
-**Ví dụ response (200):** `ConversationResponse` với tiêu đề mới.
-
-**Mã lỗi:** `404` nếu conversation không tồn tại hoặc không thuộc về người gọi.
-
----
-
-### 3.5 `deleteConversation` — Xóa cuộc hội thoại
-
-**Vị trí:** `ChatController.deleteConversation(...)` → `ConversationService.deleteConversation(...)`
-
-**Endpoint:** `DELETE /api/v1/ai/conversations/{id}`
-
-**Path variable:** `id` (UUID)
-
-**Header đầu vào:** `UserPrincipal`
-
-**Luồng xử lý:**
-1. Controller gọi `conversationService.deleteConversation(principal, id)`.
-2. Service xóa conversation (chủ sở hữu mới được xóa).
-3. Trả về `ResponseEntity.noContent().build()` (204 No Content, không body).
-
-**Ví dụ request:**
-```http
-DELETE /api/v1/ai/conversations/a1b2c3d4-...
-```
-
-**Ví dụ response (204):** Rỗng.
-
-**Mã lỗi:** `404` nếu conversation không tồn tại hoặc không thuộc về người gọi.
-
----
-
-### 3.6 `sendMessage` — Gửi tin nhắn mới (kích hoạt agent run)
-
-**Vị trí:** `ChatController.sendMessage(...)` → `ConversationService.sendMessage(...)`
-
-**Endpoint:** `POST /api/v1/ai/conversations/{id}/messages`
-
-**Path variable:** `id` (UUID) — ID cuộc hội thoại
-
-**Header đầu vào:** `UserPrincipal`
-
-**Request body:** `SendMessageRequest` (nội dung tin nhắn)
-
-**Luồng xử lý:**
-1. Controller gọi `conversationService.sendMessage(id, principal, request)`.
-2. Service:
-   - Lưu tin nhắn của người dùng vào conversation.
-   - Tạo một `Run` (agent run) mới với status `QUEUED`/`RUNNING`.
-   - Bắt đầu agent run bất đồng bộ (LLM phân tích intent, có thể gọi tool, tạo plan/step, ...).
-   - Trả về `SendMessageResponse` với `conversationId`, `runId`, `messageId`.
-3. Controller trả về `ResponseEntity.status(HttpStatus.ACCEPTED).body(SendMessageResponse)`.
-
-**Ghi chú:** Trả về `202 ACCEPTED` (chấp nhận yêu cầu, xử lý bất đồng bộ). Client có thể theo dõi trạng thái qua `GET /api/v1/ai/runs/{runId}/events` (SSE) hoặc `GET /api/v1/ai/runs/{runId}`.
-
-**Ví dụ request:**
-```http
-POST /api/v1/ai/conversations/a1b2c3d4-.../messages
-Content-Type: application/json
-
-{ "content": "Tôi muốn tạo bài tập quản lý sinh viên với các bước tạo, lấy, sửa, xóa" }
-```
-
-**Ví dụ response (202):**
 ```json
 {
-  "conversationId": "a1b2c3d4-...",
-  "runId": "e5f6g7h8-...",
-  "messageId": "i9j0k1l2-..."
+  "id": "19d0c1e2-1234-5678-9abc-def012345678",
+  "conversationId": "a1b2c3d4-1234-5678-9abc-def012345678",
+  "runId": "e5f6a7b8-1234-5678-9abc-def012345678",
+  "role": "user",
+  "content": "Tạo bài tập CRUD quản lý sách.",
+  "toolCallId": null,
+  "toolName": null,
+  "toolArguments": null,
+  "toolResult": null,
+  "clientMessageId": "fe-msg-000042",
+  "sequenceNo": 1,
+  "createdAt": "2026-11-01T10:30:05Z"
 }
 ```
 
----
+## 3. Giải thích từng handler và service
 
-### 3.7 `getMessages` — Lấy danh sách tin nhắn
+### 3.1 `createConversation(principal, request)`
 
-**Vị trí:** `ChatController.getMessages(...)` → `ConversationService.getMessages(...)`
+`POST /api/v1/ai/conversations`, `request` có thể null.
 
-**Endpoint:** `GET /api/v1/ai/conversations/{id}/messages`
+1. Chọn title: chỉ giữ khi request khác null, title khác null và không blank.
+2. Trim title; title không hợp lệ/không được gửi thì entity lưu `null`.
+3. Tạo `Conversation` với `ownerId=principal.userId()` và title đã chuẩn hóa; repository `save` sinh ID/timestamp.
+4. `mapToResponse` chiếu đúng 6 field thành `ConversationResponse`; trả 201.
 
-**Path variable:** `id` (UUID) — ID cuộc hội thoại
+### 3.2 `listConversations(principal, pageable)`
 
-**Header đầu vào:** `UserPrincipal`
+`GET /?page=0&size=20`.
 
-**Query params:**
-| Param | Kiểu | Bắt buộc | Mặc định | Mô tả |
-|-------|------|----------|----------|-------|
-| `page` | int | — | 0 | Trang (0-based) |
-| `size` | int | — | 50 | Kích thước trang |
+1. Controller mặc định `page=0`, `size=20` rồi tạo `PageRequest.of(page,size)`.
+2. Service gọi `findByOwnerIdOrderByUpdatedAtDesc(principal.userId(), pageable)` — chỉ lấy hội thoại của caller, mới cập nhật trước.
+3. Mỗi entity được ánh xạ qua `mapToResponse`; trả `Page` trực tiếp.
 
-**Luồng xử lý:**
-1. Controller tạo `Pageable` với `PageRequest.of(page, size)`.
-2. Gọi `conversationService.getMessages(id, principal, pageable)`.
-3. Trả về `ResponseEntity.ok(Page<MessageResponse>)`.
+Ví dụ `Page` rút gọn (metadata thực tế còn các thuộc tính `pageable`/`sort` do Spring Data serialize):
 
-**Ví dụ request:**
+```json
+{
+  "content": [{
+    "id": "a1b2c3d4-1234-5678-9abc-def012345678",
+    "ownerId": "e4ab4157-8970-4169-90fb-b88d788a124c",
+    "title": "Hỏi về bài tập",
+    "activeTaskId": null,
+    "createdAt": "2026-11-01T10:30:00Z",
+    "updatedAt": "2026-11-01T10:30:00Z"
+  }],
+  "number": 0,
+  "size": 20,
+  "totalElements": 1,
+  "totalPages": 1,
+  "first": true,
+  "last": true,
+  "empty": false
+}
+```
+
+### 3.3 `getConversation(principal, id)`
+
+1. `id` được Spring parse thành UUID.
+2. Repository tìm bằng `findByIdAndOwnerId(id, principal.userId())`.
+3. Thiếu ID hoặc ID của người khác đều đi cùng nhánh `IllegalArgumentException("Conversation not found")`.
+4. Có entity thì map thành response và trả 200.
+
+### 3.4 `updateConversationTitle(principal, id, request)`
+
+1. `@Valid` kiểm tra title không blank và tối đa 255 ký tự.
+2. Service tìm conversation theo ID + owner; không khớp thì ném `IllegalArgumentException`.
+3. Gọi `title.trim()`, đặt lên entity, save rồi map thành `ConversationResponse`.
+4. Trả 200. Đây là PUT chỉ cập nhật title, không thay `ownerId`, task hoặc messages.
+
+### 3.5 `deleteConversation(principal, id)`
+
+Service tìm conversation theo ID + owner. Nếu tìm thấy gọi `conversationRepository.delete(conv)`; controller trả 204 không body. Source dùng repository delete, không tự đặt `deletedAt` trong handler/service này. Hành vi cascade của message/run phụ thuộc mapping entity/DB, không suy diễn từ API doc.
+
+### 3.6 `sendMessage(principal, id, request)`
+
+`POST /{id}/messages`.
+
+1. Bean Validation từ `@Valid` yêu cầu `text` không blank.
+2. Tìm conversation bằng ID và `principal.userId()`, nếu sai owner thì dừng.
+3. Nếu `clientMessageId` có nội dung, tìm message theo `(conversationId, clientMessageId)`. Có rồi thì trả `SendMessageResponse` chứa `conversationId`, `msg.runId`, `msg.id`, không insert bản ghi mới và không chạy agent lần nữa.
+4. Nếu là message mới: `sequenceNo = findMaxSequenceNo(conversationId) + 1`. Nếu sequence đầu tiên và title null, bật cờ `needsTitle`.
+5. Tạo `Run`: `conversationId`, email caller, danh sách role đã xác thực chỉ giữ `ROLE_STUDENT`/`ROLE_LECTURER` (distinct, sort, nối bằng dấu phẩy), `status=QUEUED`, `version=1`.
+6. Tạo message với `role="user"`, `content=request.text`, `runId` vừa tạo, client ID và sequence number; save cả run lẫn message trong transaction.
+7. Đăng ký worker sau khi transaction commit: `runWorker.processRunAsync(runId)`. Nếu đây là message đầu và title chưa có, gọi `titleWorker.generateAsync(conversationId, firstQuestion)` sau commit.
+8. Trả 202 với `SendMessageResponse`. 202 có nghĩa yêu cầu đã được nhận; không khẳng định LLM/run đã hoàn tất.
+
+Ví dụ request đầy đủ:
+
 ```http
-GET /api/v1/ai/conversations/a1b2c3d4-.../messages?page=0&size=50
+POST /api/v1/ai/conversations/a1b2c3d4-1234-5678-9abc-def012345678/messages
+Authorization: Bearer <access-token>
+Content-Type: application/json
+
+{"text":"Tạo bài tập CRUD quản lý sách.","clientMessageId":"fe-msg-000042","expectedTaskVersion":1}
 ```
 
-**Ví dụ response (200):** `Page<MessageResponse>`.
+Response:
 
----
-
-## 4. Mã lỗi tóm tắt
-
-| Mã | Nguyên nhân | Ném từ |
-|----|-------------|--------|
-| 404 | Cuộc hội thoại không tồn tại / không thuộc người gọi | `ConversationService` |
-| 401/403 | Chưa xác thực / không có quyền | Spring Security (gateway + `@AuthenticationPrincipal`) |
-| 202 | Yêu cầu gửi tin nhắn đã được chấp nhận, đang xử lý bất đồng bộ | `ChatController.sendMessage` |
-
----
-
-## 5. Luồng dữ liệu từ đầu đến cuối (ví dụ sinh viên gửi tin nhắn tạo bài tập)
-
-```
-Sinh viên (FE)
-   │ POST /api/v1/ai/conversations/{id}/messages
-   │    body: { "content": "Tôi muốn tạo bài tập quản lý sinh viên..." }
-   │    (UserPrincipal từ JWT: userId = e4ab4157-...)
-   ▼
-ai-assistant-service: ChatController.sendMessage()
-   │ 1. Nhận UserPrincipal, conversationId, SendMessageRequest
-   │ 2. Gọi ConversationService.sendMessage(id, principal, request)
-   ▼
-ConversationService.sendMessage()
-   │ 3. Lưu tin nhắn user vào conversation
-   │ 4. Tạo Run mới (status QUEUED/RUNNING)
-   │ 5. Bắt đầu agent run bất đồng bộ (AgentOrchestrator/AgentRuntime)
-   │    - LLM phân tích intent tiếng Việt
-   │    - Có thể gọi tool (course-service API, ...)
-   │    - Tạo plan/step config (nếu lecturer hỏi tạo bài tập)
-   │    - Hỏi lecturer xác nhận trước khi lưu ("hỏi giảng viên trước... giảng viên muốn tạo hết cho thì mới nhấn lưu")
-   │ 6. Trả về SendMessageResponse{conversationId, runId, messageId}
-   ▼
-ChatController.sendMessage()
-   │ 7. Trả về 202 ACCEPTED + SendMessageResponse
-   ▼
-FE nhận runId, có thể theo dõi tiến độ qua SSE:
-   │ GET /api/v1/ai/runs/{runId}/events (SSE)
-   │ GET /api/v1/ai/runs/{runId} (xem status)
-   ▼
-Agent run hoàn thành → FE hiển thị phản hồi của AI (có thể là JSON config để lecturer xem xét, hoặc thông báo đã tạo plan/step)
+```json
+{
+  "conversationId": "a1b2c3d4-1234-5678-9abc-def012345678",
+  "runId": "e5f6a7b8-1234-5678-9abc-def012345678",
+  "messageId": "19d0c1e2-1234-5678-9abc-def012345678"
+}
 ```
 
----
+`expectedTaskVersion` trong ví dụ chỉ minh họa DTO field; source chưa dùng nó. FE retry phải gửi lại đúng `clientMessageId` trong cùng conversation để tránh tạo message/run trùng.
 
-*Tài liệu này là phần của bộ dokument chi tiết luồng API theo plan mode, nằm trong thư mục `docs/api/docs/ai-assistant-service/`. Các controller/service khác sẽ được viết tiếp theo theo cùng mẫu.*
+### 3.7 `getMessages(principal, id, pageable)`
+
+1. Controller mặc định `page=0`, `size=50`.
+2. Service xác nhận conversation thuộc caller bằng `findByIdAndOwnerId`.
+3. Truy vấn `findByConversationIdOrderBySequenceNoAsc(id,pageable)`, map từng row qua `mapMessageToResponse`.
+4. Trả `Page<MessageResponse>` trực tiếp, theo thứ tự sequence tăng dần.
+
+### 3.8 Hai mapper private
+
+- `mapToResponse(Conversation c)`: `id`, `ownerId`, `title`, `activeTaskId`, `createdAt`, `updatedAt`. Không đọc message hoặc run.
+- `mapMessageToResponse(Message m)`: chép lần lượt `id`, `conversationId`, `runId`, `role`, `content`, `toolCallId`, `toolName`, `toolArguments`, `toolResult`, `clientMessageId`, `sequenceNo`, `createdAt`; không parse chuỗi arguments/result thành JSON node.
+
+## 4. Luồng client đầy đủ
+
+```text
+1. POST /api/v1/ai/conversations
+   body {"title":"Hỏi về bài tập"} (hoặc body rỗng)
+   → 201 ConversationResponse, FE lưu id
+
+2. POST /api/v1/ai/conversations/{id}/messages
+   body {"text":"...", "clientMessageId":"fe-msg-000042"}
+   → transaction lưu Message + Run(QUEUED)
+   → sau commit worker được chạy
+   → 202 {conversationId,runId,messageId}
+
+3. GET /api/v1/ai/runs/{runId} hoặc GET /api/v1/ai/runs/{runId}/events
+   → theo dõi status / SSE timeline (xem run-controller.md)
+
+4. GET /api/v1/ai/conversations/{id}/messages?page=0&size=50
+   → đọc hội thoại và câu trả lời theo sequenceNo
+
+5. PUT /api/v1/ai/conversations/{id}
+   body {"title":"Bài tập CRUD sách"}
+   → đổi tiêu đề; DELETE cùng path xóa conversation, trả 204
+```
+
+## 5. Lỗi và status
+
+| Tình huống | Source/HTTP |
+|---|---|
+| Thiếu token hoặc token sai | Spring Security chặn, thường 401 |
+| `text` blank hoặc title cập nhật blank/quá 255 | `@Valid`/Bean Validation, request lỗi 400 |
+| UUID sai định dạng | Spring MVC không bind được, 400 |
+| Conversation thiếu hoặc không thuộc caller | Service ném `IllegalArgumentException("Conversation not found")`; module không có `@RestControllerAdvice` riêng map thành 404, nên không cam kết 404 |
+| `page < 0`, `size <= 0` | `PageRequest.of` ném `IllegalArgumentException`; chưa có validate/map riêng trong controller |
+| Message đã nhận với cùng client ID | Không phải lỗi; trả lại run/message IDs trước đó |
+| Gửi message mới | 202 Accepted; worker xử lý sau transaction commit |
+| Xóa thành công | 204 No Content |

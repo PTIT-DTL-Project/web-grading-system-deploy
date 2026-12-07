@@ -40,7 +40,7 @@ Chạy một bước với tham số trong `ctx` và trả về kết quả đã
 Đầu vào `StepContext` gồm: `jobId`, `planId`, `stepId`, `stepOrder`, `stepName`,
 `config` (JsonNode của bước), `variableContext` (biến thay thế `${...}`), `timeoutMs`.
 
-Đầu ra `GradingStepResult` phải điền tối thiểu:
+Theo convention, implementation nên điền các trường liên quan trong `GradingStepResult`; interface không validate các trường này:
 
 | Trường | Ý nghĩa |
 |---|---|
@@ -60,9 +60,10 @@ vào kết quả plan. Executor chỉ cần trả trạng thái và bằng chứ
 1. Tạo class `@Component` implements `StepExecutor` trong `service/step/impl/`.
 2. `type()` trả về chuỗi không trùng với bất kỳ executor nào khác (nếu trùng, ứng dụng
    không khởi động được — xem `StepRegistry`).
-3. `execute()` không được ném exception ra ngoài: lỗi cấu hình/parse phải được bắt và
-   trả về `GradingStepResult` với `status = ERROR`, kèm thông điệp. Nếu ném ra ngoài,
-   `GradingOrchestrator` sẽ đánh dấu cả job `FAILED` thay vì chỉ bước đó.
+3. Theo convention, `execute()` nên chuyển lỗi có thể dự đoán thành `GradingStepResult(ERROR)`.
+   Interface không enforce điều này; trong luồng chấm thường, `GradingOrchestrator.runStep`
+   bắt `Exception` và persist status `ERROR` cho step (sau đó required/flow policy quyết định
+   có dừng plan hay không). Lỗi `Error` không thuộc catch đó.
 4. Mọi giá trị nhạy cảm trong `config`/response phải đi qua `EvidenceRedactor` trước khi
    ghi vào kết quả, vì log và kết quả được đẩy sang result-service và hiển thị cho sinh viên.
 5. Tôn trọng `ctx.getTimeoutMs()` (nếu loại bước có timeout riêng) và không chặn vô hạn.
@@ -89,9 +90,11 @@ GradingStepResult (lưu DB + đẩy sang result-service)
 
 | Tình huống | Nơi phát sinh | Kết quả |
 |---|---|---|
-| `step_type` không có executor | `StepRegistry.of` | `IllegalArgumentException` (message `UNKNOWN_STEP_TYPE + type`) |
+| `step_type` không có executor | `StepRegistry.of` | `IllegalArgumentException`; luồng chấm thường catch riêng và persist `FAILED` với `UNKNOWN_STEP_TYPE + type` |
+| `execute()` ném `Exception` hoặc lưu result lỗi | `GradingOrchestrator.runStep` | Catch và persist step `ERROR`; plan/job policy được quyết định ở orchestrator |
 | Hai executor cùng `type()` | `StepRegistry` constructor | `IllegalStateException`, ứng dụng dừng khởi động |
-| Executor ném exception | `execute` | Bước bị đánh `ERROR`, job có thể `FAILED` tuỳ orchestrator |
+| Executor ném `Exception` | `GradingOrchestrator.runStep` | Persist step `ERROR`; interface không tự quyết định job status |
+| Executor trả null | Caller khi dùng result | Interface không chặn; xử lý phụ thuộc caller. Luồng chấm thường sẽ lỗi khi save null và đi qua catch `ERROR`; không coi đây là output hợp lệ |
 
 ---
 
@@ -108,19 +111,34 @@ trùng khoá → `IllegalStateException`, ứng dụng không lên.
 
 | Khía cạnh | Nội dung |
 |---|---|
-| Input | `ctx` bất biến: job/plan/step id, `stepOrder`, `stepName`, `config` (JsonNode), `variableContext`, `timeoutMs` |
-| Output | luôn khác null; lỗi nghiệp vụ → `status = FAILED`, lỗi hạ tầng → `ERROR` |
-| Side effect được phép | đọc/ghi `variableContext`, ghi `http_logs`, gửi HTTP tới app sinh viên, chạy SQL sandbox |
+| Input | `StepContext` có field reference final gồm job/plan/step id, `stepOrder`, `stepName`, `config` (JsonNode), `variableContext`, `timeoutMs`; các object được tham chiếu có thể mutable |
+| Output | Hợp đồng trả `GradingStepResult`; interface không validate null hoặc áp đặt status theo loại lỗi |
+| Side effect được phép | Implementation có thể đọc/ghi `variableContext`, ghi `http_logs`, gửi HTTP tới app sinh viên, chạy SQL sandbox |
 | Side effect bị cấm | đổi trạng thái `GradingJob`, nộp kết quả cho result-service — orchestrator giữ độc quyền |
 
 Trình tự chuẩn một implementation:
 
-1. Đọc `ctx.getConfig()` (đã merge default ở orchestrator), `ctx.getVariableContext()`.
-2. Thực hiện hành vi (gọi HTTP / chạy SQL / so schema).
-3. Sinh `GradingStepResult` đầy đủ bằng chứng: request/response, assertion, biến trích,
-   `durationMs`, `startedAt`, `completedAt`.
-4. Trả kết quả — **không** ném ngoại lệ ra orchestrator; chỉ ném khi lỗi lập trình thật
-   (`IllegalStateException` do config hỏng cấu trúc) để job `FAILED` kèm stack trace.
+1. Interface không có implementation: nó chỉ khai báo `type()` và `execute(ctx)`, không đọc config hoặc áp timeout.
+2. Implementation tự đọc context, thực hiện HTTP/SQL/schema check và tự chọn bằng chứng/status.
+3. Nên trả `GradingStepResult` không null với các trường liên quan; interface không enforce completeness.
+4. Nếu implementation ném `Exception`, luồng chấm thường bắt trong `GradingOrchestrator.runStep` và persist step `ERROR`; dry-run cũng có nhánh catch riêng. Đây không đồng nghĩa cả job luôn `FAILED`.
+5. Các field của `StepContext` là `final`, nhưng `JsonNode config` và `VariableContext` được truyền bằng reference; không kết luận toàn bộ object graph bất biến.
 
 `score`/`weight` không nằm trong kết quả: orchestrator tự tính từ `status` + `weight`
 trong config bước.
+
+## Walkthrough từng câu lệnh trong interface
+
+`StepExecutor` không có field, constructor, default method hay thân hàm thực thi:
+
+| Khai báo | Ý nghĩa |
+|---|---|
+| `String type();` | Abstract method: implementation trả key định tuyến. Interface không tự kiểm tra rỗng, uniqueness hay ổn định key; `StepRegistry` chịu trách nhiệm phát hiện duplicate khi dựng map. |
+| `GradingStepResult execute(StepContext ctx);` | Abstract method nhận context và trả result. Không có `throws` checked exception, validation, catch, timeout enforcement hoặc status mapping trong interface. Runtime exception vẫn có thể được ném bởi implementation. |
+
+### Caller policy của `GradingOrchestrator.runStep`
+
+Trong luồng chấm, orchestrator tra `stepRegistry.of(stepType)` trước; unknown type được persist
+thành `FAILED`. Sau đó gọi `executor.execute(new StepContext(...))` và lưu result;
+`catch (Exception)` persist `ERROR` nếu execute hoặc save ném. `Error` không bị bắt bởi nhánh
+này. Đây là hành vi caller, không phải bảo đảm do interface cung cấp.

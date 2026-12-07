@@ -67,7 +67,7 @@ không được phép che lỗi gốc.
 
 | Tình huống | Hành vi |
 |---|---|
-| App không phản hồi `/` trong `startupTimeoutMs*2` | Start timeout → stop container → ném lỗi |
+| App không trả status < 500 từ `/` trong timeout wait strategy | Start timeout → stop container → ném lỗi; status 4xx được chấp nhận, 5xx không |
 | Compose file sai/không build được | `RuntimeException` → stop → ném lỗi |
 | Image không có trong registry | Lỗi pull, cùng đường xử lý |
 | `stop()` lỗi | Log warn, không ném |
@@ -101,17 +101,45 @@ khi bước/assertion ném.
    docker CLI; daemon là DinD qua `DOCKER_HOST`.
 2. `.withExposedService(service, containerPort, Wait.forHttp("/")
    .forStatusCodeMatching(s -> s < 500).withStartupTimeout(startupTimeoutMs * 2))` — app
-   được coi là lên khi `GET /` trả bất kỳ status < 500; 4xx/5xx vẫn là "đã lên".
+   được coi là lên khi `GET /` trả status < 500; 4xx được chấp nhận, 5xx thì không.
 3. `.withBuild(true)` — luôn build lại image từ Dockerfile sinh viên.
 4. `.withStartupTimeout(startupTimeoutMs)` — hạn cho toàn bộ compose.
-5. `compose.start()`; `RuntimeException` → `stopQuietly(compose)` rồi ném lại, vì boot fail
-   vẫn để lại container giữ port (Ryuk bị tắt) và job sau trong pod sẽ chết với
-   "port is already allocated" (sự cố 2026-10-29).
-6. `getServiceHost/getServicePort` theo `containerPort`; log `Grading container up: ...`;
-   trả `RunningCompose`.
+5. `compose.start()`; nếu ném `RuntimeException` thì `stopQuietly(compose)` rồi rethrow, vì
+   boot fail vẫn có thể để lại container giữ port (Ryuk bị tắt).
+6. Sau start mới lấy `host`/`port`, log rồi trả `RunningCompose`. Lỗi ở bước lấy host/port nằm
+   ngoài catch cleanup nên không được dọn bởi `boot()` này.
 
 ### `private static void stopQuietly(ComposeContainer compose)`
 
 `compose.stop()` trong try/catch `Exception`; lỗi chỉ log warn
-`COMPOSE_STOP_FAILED` + message. Không bao giờ ném — dùng ở cả `close()` và nhánh boot lỗi,
-nên một container hỏng không được phép che lỗi gốc.
+`COMPOSE_STOP_FAILED` + message. Exception không ném ra caller; `Error` không bị bắt. Helper
+dùng ở cả `close()` và nhánh start lỗi, nên stop exception không che lỗi gốc.
+
+## Walkthrough từng câu lệnh theo source
+
+### `RunningCompose.close()` và `boot(effective, startupTimeoutMs)`
+
+| Câu lệnh/nhánh | Tác dụng |
+|---|---|
+| Record fields `compose`, `host`, `port` | Giữ ComposeContainer cần stop và địa chỉ app để caller chạy HTTP steps. |
+| `close()` → `stopQuietly(compose)` | Cho phép try-with-resources tự dọn compose sau khi caller nhận được RunningCompose. |
+| `new ComposeContainer(new DockerImageName("docker:25.0.5"), composeFile.toFile())` | Tạo Testcontainers Compose runner; Docker daemon được truy cập qua cấu hình môi trường DOCKER_HOST, không qua Docker CLI trong executor image. |
+| `.withExposedService(serviceName, containerPort, ...)` | Khai báo service/port cần chờ; không chờ mọi service trong compose. |
+| `Wait.forHttp("/")` | Dùng HTTP probe ở path `/` cho service app. |
+| `.forStatusCodeMatching(status -> status < 500)` | Chấp nhận response dưới 500 (bao gồm 4xx); 5xx không thỏa readiness predicate. |
+| `.withStartupTimeout(Duration.ofMillis(startupTimeoutMs * 2L))` | Gán budget wait strategy gấp đôi input; phép nhân không được validate overflow. |
+| `.withBuild(true)` | Bật build compose services có cấu hình build; không phải chỉ build service app. |
+| `.withStartupTimeout(Duration.ofMillis(startupTimeoutMs))` | Cấu hình timeout tổng của ComposeContainer, riêng với timeout được gán cho wait strategy. |
+| Khởi tạo/fluent chain ngoài try | Runtime exception ở khâu dựng container/configuration không đi qua nhánh cleanup. |
+| `try { compose.start(); }` | Bắt đầu project; việc build/pull/start/readiness xảy ra bên trong Testcontainers. |
+| `catch (RuntimeException e)` | Chỉ khi `start()` ném RuntimeException thì gọi stopQuietly rồi rethrow cùng exception. Error không bị bắt. |
+| `getServiceHost(serviceName, containerPort)` | Lấy host đã resolve bởi Testcontainers sau khi start. |
+| `getServicePort(serviceName, containerPort)` | Lấy port được publish ra host; có thể khác containerPort. Cả hai lời gọi nằm ngoài try/catch cleanup. |
+| Log `Grading container up` | Chỉ ghi thông tin endpoint sau khi start và đọc host/port thành công. |
+| `return new RunningCompose(...)` | Chuyển quyền cleanup cho caller; nếu lấy host/port ném lỗi trước return, boot không tự stop compose. |
+
+### `stopQuietly(compose)`
+
+Gọi `compose.stop()` trong try. `catch (Exception)` log warn bằng `COMPOSE_STOP_FAILED` và
+message exception, rồi return bình thường; không rethrow exception thường nên lỗi cleanup
+không che lỗi start/caller. `Error` vẫn truyền ra ngoài.

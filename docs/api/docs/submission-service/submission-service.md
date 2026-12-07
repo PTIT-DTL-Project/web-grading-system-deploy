@@ -78,7 +78,7 @@ Các hằng áp dụng cho cả `getSubmissionTree` lẫn `getZipFileContent` (c
 
 ### 3.2 `handleUploadComplete(String objectName)` — xác nhận upload từ webhook
 
-**`@Transactional`.** Gọi gián tiếp từ `SubmissionWebhookController` qua `handleUploadCompleteAsync` (xem 3.3).
+**Có annotation `@Transactional`, nhưng lời gọi webhook hiện đi qua `handleUploadCompleteAsync` rồi gọi method này bằng self-invocation.** Spring proxy cho `@Async` chỉ bọc method async; lời gọi nội bộ `handleUploadComplete(objectName)` không đi qua proxy transaction, nên không được đảm bảo chạy trong một transaction bao trọn method này. Các thao tác repository vẫn có transaction theo cấu hình repository riêng.
 
 **Luồng:**
 1. `submissionRepository.findByRustfsPath(objectName)`. Không tìm thấy → **chỉ log warn, KHÔNG ném lỗi** (webhook có thể tới trước khi submission record nhìn thấy được, hoặc object lạ). Trả về bình thường để webhook trả 200.
@@ -91,16 +91,13 @@ Các hằng áp dụng cho cả `getSubmissionTree` lẫn `getZipFileContent` (c
 
 ### 3.3 `handleUploadCompleteAsync(String objectName)` — wrapper `@Async`
 
-Chỉ là wrapper gắn `@Async` để controller không chặn thread HTTP khi tải/kích hoạt Kafka. Spring gọi nó trên thread pool riêng; bên trong chạy đúng 3.2. Lý dùng: webhook RustFS trả 200 ngay, xử lý thực sự chạy nền.
+Wrapper gắn `@Async` để controller không chặn thread HTTP khi kích hoạt xử lý. Spring proxy chạy method này trên thread pool riêng; thân hàm gọi trực tiếp `handleUploadComplete(objectName)` trên cùng instance. Vì là self-invocation, annotation `@Transactional` của method 3.2 không được kích hoạt qua proxy ở luồng webhook này. Webhook chỉ biết lời gọi async đã được dispatch, không chờ DB/Kafka/grading hoàn tất.
 
 ---
 
 ### 3.4 `publishGradingIfNotStarted(Submission submission, SubmissionStatus previous)` — private
 
-Chống publish trùng khi webhook bắn nhiều lần:
-
-- `previous ∈ {GRADING, DONE, FAILED}` → bỏ qua (grading pipeline đã chạy rồi).
-- Còn lại → `wgsEventsProducer.publishGradeSubmission(...)` với payload:
+Chỉ bỏ qua khi trạng thái đã quan sát trước đó thuộc `{GRADING, DONE, FAILED}`. Nếu hai webhook xử lý đồng thời khi cả hai cùng đọc `PENDING`/null, source hiện không có lock/idempotency record để đảm bảo chỉ publish một event. Trường hợp còn lại gọi `wgsEventsProducer.publishGradeSubmission(...)` với payload:
 
 ```json
 {
@@ -110,7 +107,7 @@ Chống publish trùng khi webhook bắn nhiều lần:
 }
 ```
 
-Message được key bằng `submissionId` trên Kafka (đảm bảo thứ tự/idempotency theo bài nộp). executor-service consumer nhận `GRADE_SUBMISSION`, tạo `GradingJob` và bắt đầu chấm (đổi status sang `GRADING` qua internal API).
+Message được key bằng `submissionId` trên Kafka để cùng key đi cùng partition và giữ thứ tự theo key; đây không tự nó đảm bảo idempotency. Executor-service consumer nhận `GRADE_SUBMISSION`, tạo hoặc nhận diện job theo logic consumer/orchestrator và bắt đầu chấm (đổi status sang `GRADING` qua internal API).
 
 ---
 

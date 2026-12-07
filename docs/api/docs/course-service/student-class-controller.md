@@ -117,8 +117,7 @@ X-User-Email: b22dckh024@example.com
   "pageable": { "pageNumber": 0, "pageSize": 20, "sort": [{"property":"createdAt","direction":"DESC"}] },
   "totalElements": 1,
   "totalPages": 1,
-  "last": true,
-  ...
+  "last": true
 }
 ```
 
@@ -245,11 +244,10 @@ X-User-Email: b22dckh024@example.com
     { "studentCode": "b22dckh024", "studentName": "Nguyen Van A" },
     { "studentCode": "b22dckh025", "studentName": "Tran Thi B" }
   ],
-  "pageable": { "pageNumber": 0, "pageSize": 20, ... },
+  "pageable": { "pageNumber": 0, "pageSize": 20 },
   "totalElements": 25,
   "totalPages": 2,
-  "last": false,
-  ...
+  "last": false
 }
 ```
 
@@ -316,4 +314,4 @@ FE hiển thị điểm của sinh viên trong lớp
 
 ---
 
-*Tài liệu này là phần của bộ dokument chi tiết luồng API theo plan mode, nằm trong thư mục `docs/api/docs/course-service/`. Các controller/service khác sẽ được viết tiếp theo theo cùng mẫu.*
+*Tài liệu này được đối chiếu với source hiện tại.*

@@ -266,9 +266,9 @@ GET /api/v1/internal/results/assignment/16cebadb-2485-4494-be5b-7f6641887559?stu
     "exerciseScore": "8.50",
     "results": [
       {
-        "id": "a1b2c3d4-...",
-        "submissionId": "c49eb1e3-...",
-        "planId": "7e31465c-...",
+        "id": "a1b2c3d4-1234-5678-90ab-cdef12345678",
+        "submissionId": "c49eb1e3-1234-5678-90ab-cdef12345678",
+        "planId": "7e31465c-1234-5678-90ab-cdef12345678",
         "planWeight": 100,
         "scope": "PLAN",
         "score": "8.50",
@@ -276,7 +276,7 @@ GET /api/v1/internal/results/assignment/16cebadb-2485-4494-be5b-7f6641887559?stu
         "status": "DONE",
         "summaryLog": "Passed 5/5 steps (100%), Score: 8.50/10.00",
         "latest": true,
-        "steps": [...]
+        "steps": []
       }
     ]
   }
@@ -412,4 +412,4 @@ executor-service: patch submission status = DONE
 
 **Tầng service (công thức điểm, từng hàm, từng map):** xem [`result-service.md`](result-service.md).
 
-*Tài liệu này là phần của bộ dokument chi tiết luồng API theo plan mode, nằm trong thư mục `docs/api/docs/result-service/`. Các controller/service khác sẽ được viết tiếp theo theo cùng mẫu.*
+*Tài liệu này được đối chiếu với source hiện tại.*

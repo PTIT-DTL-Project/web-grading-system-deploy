@@ -53,8 +53,9 @@ dialect, cách gộp kết quả thành `AssertionDetail`, và giới hạn th�
 
 ### 4.2 `COLUMN_EXISTS`
 
-Không có dòng trả về → `actualType = null` → `sameType` false → fail với message
-`column 'c' is null, expected <type>`.
+`rs.next()` false không được kiểm tra; code vẫn gọi `rs.getString(1)` trước khi cursor vào row.
+Với driver JDBC thông thường, truy cập như vậy phát sinh `SQLException`, nên check cột
+không tồn tại có thể làm cả step thành `ERROR` (không tạo detail `FAILED` riêng).
 
 Có dòng: `ok = dialect.sameType(expectedType, actualType)`. Message khi đạt:
 `column 'c' is <expected>`, khi hỏng: `column 'c' is <actual>, expected <expected>`.
@@ -127,7 +128,9 @@ Xem thêm: `db-dialect.md`, `db-connection-helper.md`, `db-step-results.md`.
 
 Chi tiết từng nhánh:
 
-- Luôn `rs.next()` một lần rồi đọc cột 1; `setQueryTimeout` theo thời gian còn lại.
+- Gọi `rs.next()` một lần rồi đọc cột 1; kết quả boolean không được kiểm tra. Các câu COUNT
+  luôn trả một row. Riêng check cột không có row thì `getString(1)` có thể ném `SQLException`
+  và làm step `ERROR`; source không chuyển trường hợp đó thành assertion `FAILED`.
 - `COLUMN_EXISTS` khai thiếu `data_type` → `expectedType = ""` → `sameType` trả `false`,
   message nêu kiểu thực tế. Đây là chủ ý: check cột mà không nói kiểu vẫn phải chỉ rõ kiểu
   mong đợi, tránh pass mù.
@@ -138,3 +141,48 @@ Chi tiết từng nhánh:
 ### `private static AssertionDetail assertion(String kind, Object expected, Object actual, boolean passed, String message)`
 
 Factory `AssertionDetail.builder()`; `kind` trùng `check.kind` để FE nhóm theo loại.
+
+## Walkthrough từng câu lệnh theo source
+
+### `type()` và `execute(ctx)`
+
+| Câu lệnh/nhánh | Tác dụng |
+|---|---|
+| `type()` | Trả `Constant.DbStep.TYPE_SCHEMA_CHECK` để registry định tuyến loại step. |
+| `config = ctx.getConfig()` | Lấy JsonNode cấu hình; method không validate schema tại đây. |
+| `connection = config.path(CONNECTION)` | Lấy object connection; nếu thiếu, các `path` sau tiếp tục cho node missing. |
+| `connection.path(DB_TYPE).asString(DEFAULT_DB_TYPE)` | Lấy engine, mặc định theo constant (hiện `postgres`). |
+| Cast `vars.get(DB_PORT)` sang `Integer` | Đọc cổng host từ context; giá trị null/khác kiểu không được kiểm tra trước. |
+| Đọc `timeoutMs` qua `asInt(fallback)` | Thứ tự fallback: config → `ctx.timeoutMs` khác null → 30.000 ms. |
+| `deadline = now + timeoutMs`; `started = now` | Tạo deadline chung trước khi bắt đầu đo duration. Mỗi check dùng chung một ngân sách, không được cấp lại toàn timeout. |
+| Khởi tạo `details` | Tích lũy assertion theo thứ tự cấu hình; detail trước đó được giữ nếu check sau phát sinh SQL error/timeout. |
+| `db.withConnection(config, hostPort, timeoutMs, callback)` | Mở connection trong budget truyền vào; callback đóng connection thông qua helper. |
+| `dialect = db.resolve(dbType)` | Chọn dialect một lần cho tất cả check trong step. |
+| `for (check : config.get(CHECKS))` | Lặp checks theo thứ tự; source không null-check `checks` hoặc validate từng phần tử trước. |
+| `remaining = deadline - now` | Tính ngân sách còn lại trước mỗi check. |
+| `remaining <= 0` | Ném `DbStepTimeoutException` có message `SQL_TIMEOUT_ERROR` cộng timeout gốc và `ms`; exception được catch như SQLException phía ngoài. |
+| Gọi `runCheck(..., max(1, ceil(remaining/1000)))` | Làm tròn thời gian còn lại lên giây, tối thiểu 1 giây, truyền vào timeout từng statement. |
+| `catch (SQLException e)` | Bắt lỗi SQL/check kind lạ/timeout và trả `ERROR`; `DbStepResults.message` chuẩn hóa message. Runtime exception do cấu hình sai không thuộc nhánh này. |
+| `allMatch(AssertionDetail::isPassed)` | Tất cả check đạt thành PASSED; có ít nhất một detail false thì FAILED; danh sách rỗng cũng PASSED. |
+| `buildResult(..., err=null, started)` | Tạo kết quả thường, với duration tính từ `started`. |
+
+### `runCheck(conn, dialect, check, timeoutSeconds)`
+
+| Câu lệnh/nhánh | Tác dụng |
+|---|---|
+| `kind = check.path("kind").asText()` | Đọc discriminator; thiếu thành chuỗi rỗng, method hiện dùng `asText`. |
+| `switch (kind)` | Chọn SQL template do dialect cung cấp; mọi tên bảng/cột/index được truyền qua prepared-statement parameter, không nối vào SQL. |
+| `prepareStatement(sql)` | Tạo statement có placeholder; mỗi nhánh tự quản lý statement/resultset bằng try-with-resources. |
+| `setString(...)` | Bind tham số theo thứ tự dialect query, ngăn giá trị cấu hình thành cú pháp SQL. |
+| `setQueryTimeout(timeoutSeconds)` | Đặt timeout còn lại trên statement trước execute. |
+| `executeQuery()` rồi `rs.next()` | Chạy truy vấn catalog; nhánh COUNT mong một row, nhánh COLUMN_EXISTS có thể không có row nhưng source không xử lý boolean của `next()`. |
+| `getInt(1) > 0` cho table/PK/index | Chuyển COUNT thành boolean `ok`; expected luôn true. |
+| `getString(1)` cho column | Đọc actual data type; nếu không có row, driver có thể ném SQLException thay vì trả type null. |
+| `dialect.sameType(expectedType, actualType)` | So sánh alias theo logic từng dialect; kết quả trở thành `passed`, không ném khi mismatch bình thường. |
+| `yield assertion(...)` | Trả detail cho đúng một check; không short-circuit các check còn lại khi assertion chỉ fail. |
+| `default` | Ném SQLException với `UNKNOWN_CHECK_KIND + kind`; outer catch chuyển cả step thành ERROR. |
+
+### Helper `assertion(...)`
+
+Gọi `AssertionDetail.builder()` gán `kind`, `expected`, `actual`, `passed`, `message`, sau
+đó build. Hàm chỉ đóng gói giá trị caller đã tính; không tự chạy check hay biến SQL error thành assertion.

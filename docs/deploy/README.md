@@ -21,7 +21,7 @@
 | 3 | [03-helm-chart-va-tham-so.md](03-helm-chart-va-tham-so.md) | Một Helm chart gồm gì? **Từng key values** và **từng biến môi trường** có vai trò gì, đổi nó thì điều gì xảy ra, hỏng theo kiểu gì? |
 | 4 | [04-gitops-argocd.md](04-gitops-argocd.md) | ArgoCD Application là gì, `prune`/`selfHeal` nghĩa là gì, CI cập nhật tag ảnh thế nào, rollback ra sao, `dev-scale.sh` can thiệp vào đâu? |
 | 5 | [05-ingress-va-cloudflare.md](05-ingress-va-cloudflare.md) | 12 hostname public ánh xạ vào service nào, Traefik đứng ở đâu, Cloudflare Zero Trust tunnel hoạt động thế nào, CORS của RustFS vì sao phải khai? |
-| 6 | [06-ha-tang-dung-chung.md](06-ha-tang-dung-chung.md) | Keycloak, RustFS, Kafka (Aiven) + Kafka UI, Prometheus/Grafana/Tempo, PostgreSQL (Neon) — mỗi thành phần cấu hình gì và vì sao? |
+| 6 | [06-ha-tang-dung-chung.md](06-ha-tang-dung-chung.md) | Keycloak, RustFS, Kafka (Aiven) + Kafka UI, Prometheus/Grafana/Tempo, PostgreSQL (Neon) — mỗi thành phần cấu hình gì và vì sao? Có giải thích theo từng block/key YAML của `kube-prometheus-stack-values.yaml`, `tempo-values.yaml`, template Spring và Ingress Grafana. |
 | 7 | [07-secrets-va-bien-moi-truong.md](07-secrets-va-bien-moi-truong.md) | Có bao nhiêu Secret, key nào, ai đọc, xoay vòng thế nào, sai thì hỏng ra sao? `.env` chứa gì? |
 | 8 | [08-van-hanh-va-xu-ly-su-co.md](08-van-hanh-va-xu-ly-su-co.md) | Cài lần đầu, deploy phiên bản mới, rollback, đổi log level, scale, chẩn đoán lỗi — lệnh nào, kiểm tra gì? |
 | 9 | [09-thuyet-trinh-va-hoi-dap.md](09-thuyet-trinh-va-hoi-dap.md) | Dàn ý thuyết trình 10 phút, số liệu nên trích, 25 câu hỏi – đáp án, các lỗi hay bị hỏi vặn. |
@@ -91,7 +91,9 @@ Ba namespace, ba vai trò:
   `09` (dàn ý + Q&A).
 - **Bị hỏi "file này để làm gì":** mở `02`, tra theo tên file.
 - **Bị hỏi "tham số này để làm gì":** mở `03` (values/env của service) hoặc `06`
-  (tham số của Keycloak/RustFS/Observability).
+  (tham số của Keycloak/RustFS/Observability). Phần YAML của observability bắt đầu ở
+  `06 §5.2.1` (kube-prometheus-stack), `§5.4` (Tempo), `§5.5` (Spring), `§5.6`
+  (Ingress) và `§5.7` (env/script).
 - **Bị hỏi "làm sao chứng minh chạy được":** mở `08`, mục "kiểm tra sau khi deploy"
   — toàn lệnh `kubectl`/`curl` đã dùng thật khi dựng cụm.
 

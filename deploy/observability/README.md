@@ -42,18 +42,20 @@ cluster. Sized for an 8 GB RAM box.
   needs an extra image from quay.io and RBAC to watch ConfigMaps. Because the
   mount uses `subPath`, changing `additionalDataSources` requires
   `kubectl -n observability rollout restart deploy/monitoring-grafana`.
-  `install.sh` verifies the file from inside the pod at the end of the run.
+  `install.sh` applies the values but does not exec into Grafana to verify the mounted file; check the pod and Grafana datasource list after installation.
 
 There is **no Loki, Mimir, Alloy, Pyroscope, node-exporter, kube-state-metrics,
 or Alertmanager** in this deployment. Do not re-add them on the 8 GB box.
 
 node-exporter and kube-state-metrics are switched off with the **camelCase
-condition keys** `nodeExporter.enabled` / `kubeStateMetrics.enabled`. On chart
-72.x the kebab-case `prometheus-node-exporter` / `kube-state-metrics` blocks are
-only the subcharts' own value namespaces: `enabled: false` there is silently
-ignored and both workloads still render (seen 2026-11-08 — the pods were running
-next to this supposedly Lite stack and the node kept restarting pods).
-`install.sh` warns if either pod is still present after the upgrade.
+condition keys** `nodeExporter.enabled` / `kubeStateMetrics.enabled` used by the
+currently pinned kube-prometheus-stack chart 92.11.0. The kebab-case
+`prometheus-node-exporter` / `kube-state-metrics` blocks are only the subcharts'
+own value namespaces: `enabled: false` there is silently ignored and both
+workloads still render. This caused the previous Lite-stack misconfiguration
+(seen 2026-11-08 — both pods were running and the node kept restarting pods).
+`helm template` against the pinned chart currently renders no DaemonSets, and
+`install.sh` warns if either pod is still present after an upgrade.
 
 ## Components
 
@@ -76,10 +78,9 @@ vim .env.observability  # set GRAFANA_ADMIN_PASSWORD
 # 3. Check
 kubectl get pods -n observability
 
-# 4. CRITICAL: Verify Tempo is on port 3200 (not 3100)
-kubectl exec -n observability tempo-0 -- cat /conf/tempo.yaml | grep http_listen_port
-# Must output: http_listen_port: 3200
-# If 3100 → re-run ./install.sh to apply latest config
+# 4. Verify Tempo listener from its logs (the image does not include `cat`)
+kubectl logs -n observability tempo-0 --tail=50 | grep 'listening on addresses'
+# Expect the HTTP listener on port 3200; if not, inspect the rendered values and logs
 ```
 
 `install.sh` prints a warning if other Helm releases still exist in the
@@ -219,11 +220,11 @@ raised after OOMKills; the numbers below mirror the values files, not guesses).
 
 **Cause:** Tempo is listening on port 3100 (chart default) instead of 3200 (expected by Grafana datasource).
 
-**Diagnosis:**
+**Diagnosis:** the Tempo image does not include `cat`, so inspect its startup log:
 ```bash
-kubectl exec -n observability tempo-0 -- cat /conf/tempo.yaml | grep http_listen_port
+kubectl logs -n observability tempo-0 --tail=100 | grep 'listening on addresses'
 ```
-If output is `http_listen_port: 3100` → config not applied.
+If the HTTP listener is `http=[::]:3100`, the expected port configuration was not applied.
 
 **Fix:**
 ```bash
@@ -233,9 +234,9 @@ cd deploy/observability
 
 **Verify:**
 ```bash
-# 1. Check config
-kubectl exec -n observability tempo-0 -- cat /conf/tempo.yaml | grep http_listen_port
-# Output: http_listen_port: 3200 ✓
+# 1. Confirm the runtime listener
+kubectl logs -n observability tempo-0 --tail=100 | grep 'listening on addresses'
+# Expect: http=[::]:3200
 
 # 2. Test connectivity
 kubectl exec -n observability deployment/monitoring-grafana -- \

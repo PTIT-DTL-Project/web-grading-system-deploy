@@ -81,11 +81,10 @@ GET /api/v1/internal/submissions/assignment/16cebadb-2485-4494-be5b-7f6641887559
       "planId": null
     }
   ],
-  "pageable": { "pageNumber": 0, "pageSize": 20, ... },
+  "pageable": { "pageNumber": 0, "pageSize": 20 },
   "totalElements": 1,
   "totalPages": 1,
-  "last": true,
-  ...
+  "last": true
 }
 ```
 
@@ -168,4 +167,4 @@ FE/sinh viên có thể xem status DONE qua GET /api/v1/submissions (của sinh 
 
 ---
 
-*Tài liệu này là phần của bộ dokument chi tiết luồng API theo plan mode, nằm trong thư mục `docs/api/docs/submission-service/`. Tiếp theo sẽ viết tài liệu cho `SubmissionWebhookController`.*
+*Tài liệu này được đối chiếu với source hiện tại.*

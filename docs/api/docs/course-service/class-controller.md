@@ -152,7 +152,7 @@ GET /api/v1/classes?search=name:Lap%20trinh;semester:20261&status=ACTIVE&page=0&
 X-User-Id: 2be57808-9203-4150-8f29-19aecbe9f725
 ```
 
-**Ví dụ response (200):**
+**Ví dụ response (200; đã lược bỏ chi tiết sort trong pageable):**
 ```json
 {
   "content": [
@@ -165,11 +165,10 @@ X-User-Id: 2be57808-9203-4150-8f29-19aecbe9f725
       "createdAt": "2026-11-01T03:15:35.384324Z"
     }
   ],
-  "pageable": { "pageNumber": 0, "pageSize": 20, "sort": [{"property":"createdAt","direction":"DESC"}] },
+  "pageable": { "pageNumber": 0, "pageSize": 20 },
   "totalElements": 1,
   "totalPages": 1,
-  "last": true,
-  ...
+  "last": true
 }
 ```
 
@@ -326,28 +325,27 @@ GET /api/v1/classes/03310ff7-b94f-423a-abf2-6332331c9471/students?page=0&size=20
 X-User-Id: 2be57808-9203-4150-8f29-19aecbe9f725
 ```
 
-**Ví dụ response (200):**
+**Ví dụ response (200; lược bỏ các field phân trang không liên quan):**
 ```json
 {
   "content": [
     {
-      "id": "a1b2c3d4-...",
+      "id": "a1b2c3d4-1234-5678-90ab-cdef12345678",
       "studentCode": "b22dckh024",
       "studentName": "Nguyen Van A",
       "email": "nguyenvana@example.com"
     },
     {
-      "id": "e5f6g7h8-...",
+      "id": "e5f6a7b8-1234-5678-90ab-cdef12345678",
       "studentCode": "b22dckh025",
       "studentName": "Tran Thi B",
       "email": null
     }
   ],
-  "pageable": { "pageNumber": 0, "pageSize": 20, ... },
+  "pageable": { "pageNumber": 0, "pageSize": 20 },
   "totalElements": 2,
   "totalPages": 1,
-  "last": true,
-  ...
+  "last": true
 }
 ```
 
@@ -431,4 +429,4 @@ Gateway → FE nhận {imported, skipped}
 
 ---
 
-*Tài liệu này là phần tiếp theo của bộ dokument chi tiết luồng API theo plan mode, nằm trong thư mục `docs/api/docs/course-service/`. Các controller/service khác sẽ được viết tiếp theo theo cùng mẫu.*
+*Tài liệu này được đối chiếu với source hiện tại.*

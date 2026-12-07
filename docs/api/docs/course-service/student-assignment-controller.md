@@ -132,15 +132,13 @@ X-User-Email: b22dckh024@example.com
       "title": "Bài kiểm tra CRUD quản lý sinh viên",
       "purpose": "GRADED",
       "topic": "quản lý sinh viên",
-      "published": true,
-      ...
+      "published": true
     }
   ],
-  "pageable": { "pageNumber": 0, "pageSize": 20, ... },
+  "pageable": { "pageNumber": 0, "pageSize": 20 },
   "totalElements": 1,
   "totalPages": 1,
-  "last": true,
-  ...
+  "last": true
 }
 ```
 
@@ -253,7 +251,7 @@ X-User-Email: b22dckh024@example.com
         "stepOrder": 1,
         "name": "POST tạo sinh viên mới",
         "type": "HTTP_REQUEST",
-        "config": { "method": "POST", "path": "/api/students", ... },
+        "config": { "method": "POST", "path": "/api/students" },
         "weight": 30,
         "timeoutMs": 5000
       }
@@ -338,4 +336,4 @@ FE hiển thị danh sách plan và bước (không thấy thông tin kết nố
 
 ---
 
-*Tài liệu này là phần của bộ dokument chi tiết luồng API theo plan mode, nằm trong thư mục `docs/api/docs/course-service/`. Các controller/service khác sẽ được viết tiếp theo theo cùng mẫu.*
+*Tài liệu này được đối chiếu với source hiện tại.*

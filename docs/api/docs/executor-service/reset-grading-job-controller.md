@@ -161,4 +161,4 @@ Lecturer nhận phản hồi reset, sau đó theo dõi kết quả chấm điể
 
 ---
 
-*Tài liệu này là phần của bộ dokument chi tiết luồng API theo plan mode, nằm trong thư mục `docs/api/docs/executor-service/`. Tiếp theo sẽ viết tài liệu chi tiết cho `GradingOrchestrator` (cách chấm điểm).*
+*Tài liệu này được đối chiếu với source hiện tại.*

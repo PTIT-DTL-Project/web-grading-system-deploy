@@ -81,7 +81,7 @@ Một bản ghi sự kiện trong payload.
 2. **Service `SubmissionService.handleUploadCompleteAsync(String objectName)` (@Async):**
    - Gọi `handleUploadComplete(objectName)`.
 
-3. **Service `SubmissionService.handleUploadComplete(String objectName)` (@Transactional):**
+3. **Service `SubmissionService.handleUploadComplete(String objectName)` (có `@Transactional`, nhưng luồng gọi này self-invocation nên transaction advice không được áp dụng):**
    - Truy vấn `submissionRepository.findByRustfsPath(objectName)`. Nếu null → log warn `"Webhook received for unknown object: {}"`, trả về.
    - Lấy `previous = submission.getStatus()`.
    - Nếu `previous == null` hoặc `previous == PENDING`:
@@ -120,7 +120,7 @@ Một bản ghi sự kiện trong payload.
 
 **Ví dụ response (200):** Rỗng (không body).
 
-**Mã lỗi:** Không có mã lỗi HTTP (luôn trả về 200 OK ngay cả khi không có sự kiện hợp lệ hoặc object không tìm thấy — log warn thay vì ném lỗi).
+**Response trong các nhánh được xử lý bình thường:** 200 OK rỗng, kể cả payload không có record hợp lệ hoặc object không tìm thấy. Đây không phải bảo đảm với mọi input: body không parse được, `payload`/record/key null hoặc key có percent-encoding sai có thể phát sinh exception trước khi return 200; controller này không bắt các lỗi đó.
 
 ---
 
@@ -129,12 +129,13 @@ Một bản ghi sự kiện trong payload.
 | Tình huống | Xử lý |
 |------------|-------|
 | Payload `records` null hoặc rỗng | Log `"RustFS empty payload."`, trả về 200 OK |
+| Body literal null, record null, key null hoặc URL encoding lỗi | Có thể ném exception trước response 200; controller không có handler riêng cho các lỗi này |
 | `eventName` không chứa `ObjectCreated:Put` | Bỏ qua bản ghi đó |
 | `s3` hoặc `s3.object` null | Bỏ qua bản ghi đó |
 | Object key không bắt đầu `submissions/` hoặc không kết thúc `.zip` | Bỏ qua bản ghi đó |
 | `objectName` không tìm thấy submission nào | Log warn `"Webhook received for unknown object: {}"`, trả về (không làm gì) |
 | Submission đã GRADING/DONE/FAILED | Bỏ qua publish grading (không hồi quy status), log thông báo |
-| Webhook bị gửi nhiều lần (duplicate) | Bản thứ hai trở đi thấy status đã != PENDING → bỏ qua publish |
+| Webhook bị gửi nhiều lần (duplicate) | Chỉ bỏ qua nếu đã quan sát status `GRADING`/`DONE`/`FAILED`; khi nhiều webhook cùng xử lý status `PENDING`/null, source không bảo đảm chỉ publish một event |
 
 ---
 
@@ -156,7 +157,7 @@ submission-service: SubmissionWebhookController.handleRustFsWebhook()
 SubmissionService.handleUploadCompleteAsync()  (@Async)
    │ 7. Gọi handleUploadComplete(objectName)
    ▼
-SubmissionService.handleUploadComplete()  (@Transactional)
+SubmissionService.handleUploadComplete()  (self-call; @Transactional không qua proxy)
    │ 8. Tìm submission theo rustfsPath = objectName
    │ 9. Nếu status PENDING/null → giữ PENDING, lưu
    │    Nếu đã GRADING/DONE/FAILED → bỏ qua (không hồi quy)
@@ -179,11 +180,58 @@ FE/sinh viên xem status qua GET /api/v1/submissions hoặc course-service gradi
 
 | Quyết định | Lý do |
 |------------|-------|
-| Trả về 200 OK luôn (không ném lỗi) | Webhook từ infrastructure không nên làm fail do sự kiện không liên quan; log warn thay vì ném lỗi |
+| Trả 200 cho các nhánh bình thường/không liên quan | Event bị lọc hoặc object không tìm thấy không làm webhook retry; input lỗi trước khi đi tới return vẫn có thể phát sinh exception |
 | Không hồi quy status khi đã GRADING/DONE/FAILED | Tránh webhook trùng/gửi làm muộn làm quay lại trạng thái cũ, gây lỗi chấm điểm |
-| `@Async` trên `handleUploadCompleteAsync` | Webhook phản hồi ngay cho RustFS, xử lý publish Kafka ở nền |
+| `@Async` trên `handleUploadCompleteAsync` | Controller gọi qua Spring proxy và trả sau khi task được dispatch; xử lý DB/Kafka chạy nền, nhưng không chờ xác nhận thành công |
 | Chỉ lọc `submissions/*.zip` | Bỏ qua các sự kiện object khác trên cùng bucket (ví dụ metadata, log) |
 
 ---
 
-*Tài liệu này là phần của bộ dokument chi tiết luồng API theo plan mode, nằm trong thư mục `docs/api/docs/submission-service/`. Các controller/service của submission-service hiện đã viết đầy đủ (3 file). Tiếp theo sẽ viết tài liệu cho ai-assistant-service (5 controller).*
+*Tài liệu này được đối chiếu với source hiện tại.*
+
+## 7. Walkthrough từng câu lệnh thực thi
+
+### 7.1 `handleRustFsWebhook(payload)`
+
+| Câu lệnh theo source | Tác dụng/nhánh |
+|---|---|
+| `@RestController`, `@RequestMapping(...)`, `@RequiredArgsConstructor` | Đăng ký controller tại prefix webhook và sinh constructor inject `SubmissionService`. |
+| `@PostMapping("/upload-complete")` | Ghép với class prefix thành POST `/api/v1/submissions/webhook/upload-complete`. |
+| `@RequestBody RustFsPayload payload` | Jackson bind body; method không khai `@Valid`, vì vậy controller không có Bean Validation gate tại đây. |
+| `payload.getRecords()` | Lấy list record; source không null-guard chính `payload`, nên body JSON literal null có thể ném lỗi trước response 200. |
+| `records == null || records.isEmpty()` | Payload hợp lệ nhưng records thiếu/null/rỗng được coi là không có event; `||` ngăn gọi `isEmpty()` khi null. |
+| `log.info("RustFS empty payload.")` | Ghi nhận body rỗng và không log toàn bộ payload. |
+| `return ResponseEntity.ok().build()` | Kết thúc sớm bằng 200 với body rỗng. |
+| `log.info("RustFS webhook received...", records.size())` | Ghi số lượng records trước khi lặp. |
+| `for (RustFsRecord record : records)` | Duyệt mỗi event record; các record không hợp lệ không làm hỏng vòng lặp nếu bị guard. |
+| `record.getEventName() != null && contains("ObjectCreated:Put")` | Chỉ vào xử lý khi eventName có substring này; so sánh phân biệt hoa thường. Nếu record null thì dereference có thể lỗi vì không có null guard cho record. |
+| `record.getS3() == null || record.getS3().getObject() == null` | Bỏ qua event không có S3 object; short-circuit ngăn dereference object khi s3 null. |
+| `getKey()` rồi `URLDecoder.decode(rawKey, UTF_8)` | Đọc key và decode form URL UTF-8; dấu `+` được decoder xử lý theo semantics URLDecoder. Source không guard key null. |
+| Điều kiện `startsWith("submissions/") && endsWith(".zip")` | Chỉ nhận key đúng prefix và suffix, phân biệt hoa thường; key khác đi qua ngoài if mà không dispatch. |
+| `log.info(...decodedKey..., size)` | Ghi object key/kích thước từ event; không log body/credentials. |
+| `handleUploadCompleteAsync(decodedKey)` | Chuyển công việc cho service method `@Async`; controller không chờ Kafka hay grading hoàn thành. |
+| `return ResponseEntity.ok().build()` cuối method | Trả 200 rỗng sau khi dispatch xong các record hợp lệ; không xác nhận mọi async work đã thành công. |
+
+### 7.2 DTO bind RustFS
+
+| DTO/source | Tác dụng |
+|---|---|
+| `RustFsPayload.@JsonProperty("EventName")` → `rootEventName` | Bind metadata root event nhưng controller hiện không đọc field này. |
+| `@JsonProperty("Key")` → `rootKey` | Bind root object key nhưng controller xử lý key bên trong từng record thay vì field này. |
+| `@JsonProperty("Records")` → `records` | Bind danh sách record từ JSON field viết hoa. |
+| `@JsonIgnoreProperties(ignoreUnknown=true)` | Bỏ qua field RustFS không được model khai báo. |
+| `RustFsRecord.eventName`, `s3`; `RustFsS3.bucket`, `object`; `RustFsObject.key`, `size`, `eTag` | Jackson bind nested object; Lombok `@Data` tạo accessors. Trong handler chỉ dùng `eventName`, `s3.object.key`, `size`; bucket/eTag/root metadata không tham gia filter. |
+
+### 7.3 Service side-effect được gọi
+
+| Câu lệnh | Tác dụng |
+|---|---|
+| `handleUploadCompleteAsync(objectName)` gọi `handleUploadComplete(objectName)` | Proxy `@Async` của Spring chuyển lời gọi vào executor async khi được gọi qua bean; `@EnableAsync` bật cơ chế này. |
+| `findByRustfsPath(objectName).orElse(null)` | Tìm submission; không tìm thấy chuyển Optional empty thành null. |
+| `submission == null` → warn + `return` | Object không gắn submission nào không publish event. |
+| `previous = submission.getStatus()` | Chụp trạng thái cũ để quyết định idempotency sau khi cập nhật entity. |
+| `previous == null || previous == PENDING` | Chỉ status chưa xử lý mới được xác nhận upload. |
+| `setStatus(PENDING)` + `save` | Giữ trạng thái PENDING và persist; webhook không chuyển submission sang GRADING. |
+| Nhánh status khác | Chỉ log, không ghi ngược status về PENDING. |
+| `publishGradingIfNotStarted(submission, previous)` | Dùng status cũ: GRADING/DONE/FAILED thì return; null/PENDING thì build payload và gọi producer. Không có lock/idempotency row nên hai invocation đồng thời cùng thấy PENDING vẫn có thể publish duplicate. |
+| `@Transactional` trên `handleUploadComplete` | Có trên method nhưng lời gọi nội bộ từ `handleUploadCompleteAsync` không qua proxy transaction; không khẳng định một transaction bao toàn flow webhook. Repository vẫn áp dụng transaction riêng; không có transactional outbox. |

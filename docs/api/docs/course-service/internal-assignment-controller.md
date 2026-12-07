@@ -322,7 +322,7 @@ Content-Type: application/json
 GET /api/v1/internal/assignments/16cebadb-2485-4494-be5b-7f6641887559/config-schema?type=HTTP_REQUEST
 ```
 
-**Ví dụ response (200) — đoạn trích:**
+**Ví dụ response (200) — đoạn trích JSON hợp lệ; các thuộc tính schema chi tiết khác được lược bỏ:**
 ```json
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
@@ -330,15 +330,15 @@ GET /api/v1/internal/assignments/16cebadb-2485-4494-be5b-7f6641887559/config-sch
   "type": "object",
   "required": ["method", "path"],
   "properties": {
-    "method": { "type": "string", "enum": ["DELETE","GET","HEAD","OPTIONS","PATCH","POST","PUT"] },
+    "method": { "type": "string", "enum": ["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT"] },
     "path": { "type": "string", "pattern": "^/" },
     "expected_status": { "type": "integer", "minimum": 100, "maximum": 599 },
     "headers": { "type": "object" },
     "query_params": { "type": "object" },
     "body": { "description": "Request body (JSON), optional" },
-    "assertions": { "type": "array", ... },
-    "extract": { "type": "array", ... },
-    "data": { "type": "array", ... },
+    "assertions": { "type": "array" },
+    "extract": { "type": "array" },
+    "data": { "type": "array" },
     "auto_inject_headers": { "type": "object" }
   }
 }
@@ -443,4 +443,4 @@ FE hiển thị báo cáo dry-run cho lecturer xem trước
 
 ---
 
-*Tài liệu này là phần tiếp theo của bộ dokument chi tiết luồng API theo plan mode, nằm trong thư mục `docs/api/docs/course-service/`. Các controller/service khác sẽ được viết tiếp theo theo cùng mẫu.*
+*Tài liệu này được đối chiếu với source hiện tại.*

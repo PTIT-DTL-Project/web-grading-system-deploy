@@ -126,3 +126,41 @@ Trình tự:
 làm việc với `Connection` mà vẫn khai báo checked exception, nhờ đó helper giữ được
 `throws SQLException` và caller (`DbQueryExecutor`, `DbMigrationExecutor`, `DbSandboxService`)
 đóng gói thành lỗi bước.
+
+## Walkthrough từng câu lệnh theo source
+
+### `withConnection(config, hostPort, timeoutMs, action)`
+
+| Câu lệnh/khối theo source | Ý nghĩa thực thi |
+|---|---|
+| `config.path(CONNECTION)` | Lấy node con `connection`; nếu thiếu, JsonNode cung cấp missing node thay vì tự tạo config. |
+| `path(DB_TYPE).asString(DEFAULT_DB_TYPE)` | Đọc db type dạng string; thiếu/null theo quy tắc Jackson `asString` dùng giá trị mặc định `postgres`. |
+| Các `path(...).asString("")` cho database/username/password | Đọc credential text; field thiếu dùng chuỗi rỗng. Không log password. |
+| `dialectRegistry.resolve(dbType)` | Chọn implementation; null/blank fallback theo registry, key lạ ném lỗi trước khi thử kết nối. |
+| `dialect.jdbcUrl(hostPort, database)` | Gọi dialect tạo URL và validate tên DB; lỗi validation xảy ra trước khi chỉnh DriverManager. |
+| `SQLException last = null` | Dự trữ lỗi connect cuối để gắn cause/message nếu mọi lần thử thất bại. |
+| `start = System.currentTimeMillis()` | Bắt đầu budget thời gian kết nối trước khi thay timeout và retry. |
+| `saved = DriverManager.getLoginTimeout()` | Ghi cấu hình JVM hiện tại để khôi phục sau vòng connect. |
+| `DriverManager.setLoginTimeout(5)` | Giới hạn một lần gọi login theo số giây; giá trị toàn cục này được bảo vệ bằng single-job gate nêu trong class docs. |
+| `Connection conn = null` | Giá trị null biểu thị chưa mở được kết nối. |
+| `for (attempt = 1; attempt <= CONNECT_RETRIES; attempt++)` | Thử tối đa 5 lượt, đánh số từ 1 để ghi log dễ đọc. |
+| `currentTimeMillis() - start > timeoutMs` | Kiểm tra budget trước mỗi lần connect; nếu hết, ném timeout ngay, không tiếp tục retry. |
+| `DriverManager.getConnection(url, username, password)` | Mở JDBC session tới DB bằng URL/credential. |
+| `break` khi thành công | Thoát retry loop và giữ connection để chạy callback. |
+| `catch (SQLException e) { last = e; ... }` | Chỉ lỗi mở connection được retry; lỗi từ callback chưa chạy ở giai đoạn này. |
+| `attempt < CONNECT_RETRIES && elapsed + CONNECT_RETRY_MS <= timeoutMs` | Chỉ ngủ/thử lại nếu còn lượt và delay 1 giây vẫn nằm trong ngân sách dự kiến. |
+| `log.warn(...)` | Ghi lượt, db type, message; không ghi credential hoặc URL. |
+| `Thread.sleep(CONNECT_RETRY_MS)` | Chờ DB container khởi tạo trước lượt kế tiếp. |
+| `catch (InterruptedException ie)` | Không nuốt interrupt trong lúc sleep. |
+| `Thread.currentThread().interrupt()` | Phục hồi interrupt flag đã bị `sleep` clear. |
+| `throw new SQLException("DB connection interrupted", ie)` | Kết thúc kết nối ngay thay vì retry khi thread bị hủy; finally vẫn khôi phục login timeout. |
+| `finally { DriverManager.setLoginTimeout(saved); }` | Khôi phục timeout JVM trên cả thành công, hết lượt, timeout budget và exception. |
+| `if (conn == null)` | Sau loop, nhận diện mọi trường hợp không tạo được connection do các lần connect thất bại. |
+| `new DbConnectionException(prefix + dbType + suffix + last.getMessage(), last)` | Ném lỗi đã phân biệt dialect, giữ SQLException cuối làm cause; nhánh budget timeout đã ném trước nên không được chuyển thành lỗi connection. |
+| `return action.apply(conn)` | Chạy callback duy nhất sau khi mở connection thành công; SQLException callback lan ra, không được retry. |
+| `finally { conn.close(); }` | Đóng connection ngay cả khi callback trả kết quả bình thường hay ném exception. |
+
+### `resolve` và `ConnectionAction<T>`
+
+- `resolve(key)` trả trực tiếp `dialectRegistry.resolve(key)`; không cache hoặc mở connection.
+- `@FunctionalInterface` bảo đảm callback có đúng một abstract method. `T apply(Connection conn) throws SQLException` cho phép lambda gọi JDBC API checked-exception; helper là nơi quản lý lifecycle, còn caller chịu xử lý lỗi thao tác.

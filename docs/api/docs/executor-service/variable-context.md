@@ -181,3 +181,67 @@ test.
 
 `"faker-" + random(100000)` cho `$FAKER_*` chưa hỗ trợ, để plan dùng token lạ vẫn chạy thay
 vì thành chuỗi rỗng.
+
+## Walkthrough từng câu lệnh theo source
+
+### Field khởi tạo và `put/get/snapshot`
+
+| Câu lệnh | Ý nghĩa |
+|---|---|
+| `VAR_PATTERN = Pattern.compile("\\$\\{([^}]+)}")` | Tạo regex tĩnh: token phải có ít nhất một ký tự bên trong `${...}`; capture kết thúc ở dấu `}` đầu tiên, không hỗ trợ nesting. |
+| `Configuration.builder().options(SUPPRESS_EXCEPTIONS).build()` | Cấu hình JsonPath dùng chung cho deep navigation; lookup không thành công thường thành null/empty thay vì throw. |
+| `new ConcurrentHashMap<>()` | Tạo map cho giá trị của một context/job; map không nhận key hoặc value null. |
+| `put(name,value)` → `variables.put` | Ghi/ghi đè atomically theo key; method không validate tên/giá trị trước nên null gây NPE theo hợp đồng ConcurrentHashMap. |
+| `get(name)` → `variables.get` | Trả object gốc (không stringify) hoặc null nếu không có key. |
+| `snapshot()` → `Map.copyOf(variables)` | Tạo map snapshot bất biến tại thời điểm gọi; không cho phép sửa snapshot; map nguồn không chứa null do ConcurrentHashMap. |
+
+### `substitute(template)`
+
+| Câu lệnh | Ý nghĩa/nhánh |
+|---|---|
+| `if (template == null) return null` | Giữ null nguyên trạng, không tạo matcher. |
+| `VAR_PATTERN.matcher(template)` | Tìm các token `${...}` độc lập trong chuỗi đầu vào. |
+| `new StringBuilder()` | Buffer để dựng output mà không sửa template. |
+| `while (matcher.find())` | Xử lý từng match từ trái sang phải; token mới được resolve tại từng occurrence nên dynamic token lặp có thể khác nhau. |
+| `matcher.group(1)` | Lấy nội dung không gồm `${`/`}`. |
+| `resolveToken(token)` | Thử dynamic, deep access, rồi biến thường theo thứ tự trong helper. |
+| `resolved == null` | Missing/unknown token được xem là không resolve. |
+| `log.warn(VARIABLE_NOT_FOUND, token)` | Log tên token thiếu, không log cả template hay các giá trị biến. |
+| `matcher.appendReplacement(sb, "")` | Thay match bằng chuỗi rỗng. |
+| `Matcher.quoteReplacement(resolved)` trong nhánh có giá trị | Escape `$` và `\\` để replacement string không bị diễn giải thành group/backreference. |
+| `matcher.appendTail(sb)` | Nối phần template sau match cuối cùng. |
+| `return sb.toString()` | Trả chuỗi đã thay; text ngoài token được giữ nguyên. |
+
+### `resolveToken(token)` và `resolveDynamic(token)`
+
+| Câu lệnh | Ý nghĩa/nhánh |
+|---|---|
+| `token.startsWith(DYNAMIC_PREFIX)` | Mọi token bắt đầu `$` đi vào resolver dynamic trước khi tra map, nên không thể đọc biến thường bắt đầu bằng `$`. |
+| `resolveDynamic(token)` | Switch các token built-in; UUID tạo `UUID.randomUUID().toString()`, timestamp lấy epoch millis, faker gọi helper ngẫu nhiên. |
+| Nhánh `default` trong switch dynamic | Prefix `$FAKER_` gọi fallback; token `$` khác trả null và caller thay rỗng/cảnh báo. |
+| `bracketIdx = token.indexOf('[')` | Tìm bắt đầu deep navigation. |
+| `if (bracketIdx > 0)` | Chỉ coi là deep access khi có base name trước dấu ngoặc; `[` ở vị trí đầu không vào nhánh này. |
+| `substring(0, bracketIdx)` và `substring(bracketIdx)` | Tách base variable và JsonPath navigation suffix. |
+| `variables.get(baseName)` | Tìm object base; null trả null ngay, không log ở helper này (log do `substitute`). |
+| `navigateJson(base, nav)` | Truy cập sâu; kết quả null trả null, giá trị khác stringify bằng `String.valueOf`. |
+| Nhánh thường `variables.get(token)` | Tra biến nguyên tên và stringify object nếu có; không có thì null. |
+
+### `navigateJson(base, nav)`
+
+| Câu lệnh | Ý nghĩa/nhánh |
+|---|---|
+| `if (base == null) return null` | Guard trước khi serialize/parse. |
+| `base instanceof String str ? str : new Gson().toJson(base)` | Chuỗi được giả định đã là JSON text; object/list khác được serialize thành JSON. Chuỗi thường không phải JSON hợp lệ có thể lỗi khi parse. |
+| `JsonPath.using(jsonPathConfig).parse(json).read(nav)` | Đọc suffix như `[0].id` từ gốc JSON; SUPPRESS_EXCEPTIONS có thể làm lookup sai trả null. |
+| `catch (Exception e)` | Bắt lỗi parse/navigate còn lại, warn path và trả null thay vì ném. |
+
+### Faker helpers
+
+| Helper/câu lệnh | Ý nghĩa |
+|---|---|
+| `new Random()` theo instance | Sinh ngẫu nhiên giả; không phải bộ Faker external và không deterministic giữa lần gọi. |
+| `fakerName()` | Độc lập chọn một phần tử trong FIRST_NAMES và một trong LAST_NAMES rồi nối khoảng trắng. |
+| `fakerBookTitle()` | Chọn tiêu đề sách, nối ` @` và số trong khoảng 1000–9999 (`nextInt(9000)` + 1000). |
+| `fakerWord()` | Chọn ngẫu nhiên một phần tử trong WORDS. |
+| `fakerEmail()` | Gọi `fakerWord`, nối số 0–9999 và chọn domain; không có đảm bảo uniqueness. |
+| `fakerFallback(token)` | Tham số token hiện không được dùng trong thân hàm; sinh chuỗi `faker-` + số 0–99999. |

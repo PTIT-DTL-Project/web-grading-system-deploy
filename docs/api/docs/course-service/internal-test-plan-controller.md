@@ -1,322 +1,217 @@
-# Tài liệu chi tiết luồng API — course-service / InternalTestPlanController
+# `InternalTestPlanController` — kiểm tra cấu hình test plan
 
-Nơi lưu: `docs/api/docs/course-service/internal-test-plan-controller.md`
+Source chính: `src-services/course-service/src/main/java/vn/edu/ptit/web_grading_system/course_service/controller/InternalTestPlanController.java`, DTO `dto/internal/ValidateQuestionRequest.java`, `ValidateQuestionResponse.java`, `dto/request/CreatePlanRequest.java`, `CreateStepRequest.java`, service utility `StepConfigValidator.java`.
 
-Mục đích: giải thích chi tiết từng hàm/controller/service trong luồng kiểm tra cấu trúc test-plan (validate) của course-service, dùng bởi ai-assistant-service để kiểm tra config shape trước khi tạo pending action, bao gồm input, output, điều kiện tiên quyết, ví dụ request/response, và các mã lỗi có thể xảy ra. Viết bằng tiếng Việt.
+## 1. Tổng quan và quyền truy cập
 
----
+Base path: `/api/v1/internal/test-plans`. Các route này kiểm tra cấu trúc; không ghi test plan/step vào database. `SecurityConfig.PUBLIC_PATHS` cho phép `/api/v1/internal/**` qua security chain mà không yêu cầu identity header. Không có kiểm tra owner/role trong controller. Chỉ nên gọi từ workload tin cậy; `permitAll` có nghĩa là route cũng được truy cập qua ingress nếu route được expose.
 
-## 1. Tổng quan
+| Method + path | Ý nghĩa |
+|---|---|
+| `POST /api/v1/internal/test-plans/validate` | Validate DTO câu hỏi (plan tùy chọn + danh sách steps) và từng `config` |
+| `POST /api/v1/internal/test-plans/validate-step` | Validate DTO một step; dùng cùng `CreateStepRequest` như luồng tạo step |
+| `GET /api/v1/internal/test-plans/capabilities` | Trả metadata validator và JSON Schema theo step type |
 
-`InternalTestPlanController` là REST controller của service `course-service`, trỏ về base path `/api/v1/internal/test-plans`. Nó cung cấp các endpoint kiểm tra cấu trúc payload test-plan (plan + steps) **không lưu bất cứ thứ gì vào cơ sở dữ liệu**.
+Response validation nghiệp vụ luôn là HTTP 200 với `{valid, errors}`. JSON/body/enum không parse được trước khi vào handler thì được `GlobalExceptionHandler` map thành HTTP 400.
 
-Đây là controller quan trọng trong luồng AI agent: ai-assistant-service gọi endpoint này để kiểm tra hình dạng config trước khi tạo pending action, sodass agent nhận được một "repair loop" (vòng sửa lỗi) thay vì nhận lỗi 400 tại thời điểm confirm.
+## 2. DTO và kiểu dữ liệu
 
-| Endpoint | Method | Mục đích | Gọi bởi |
-|----------|--------|----------|---------|
-| `/api/v1/internal/test-plans/validate` | POST | Kiểm tra toàn bộ payload câu hỏi (plan + các bước) | ai-assistant-service |
-| `/api/v1/internal/test-plans/validate-step` | POST | Kiểm tra config của một bước đơn lẻ | ai-assistant-service |
-| `/api/v1/internal/test-plans/capabilities` | GET | Trả về JSON Schema + mô tả năng lực của validator | ai-assistant-service / FE |
+### `ValidateQuestionRequest`
 
-**Quan trọng:** Route nằm dưới `/api/v1/internal/**` which is `permitAll` (`SecurityConfig.java:34`), nên có thể reachable từ ai-assistant-service mà không cần token LECTURER. Tuy nhiên, đây chỉ là validate shape config — không kiểm tra sở hữu assignment, không lưu dữ liệu.
+| JSON field | Java type | Ràng buộc/default |
+|---|---|---|
+| `plan` | `CreatePlanRequest` hoặc null | `@Valid`, nhưng không có `@NotNull`; có thể bỏ. Nếu có object thì các ràng buộc bên dưới được kiểm tra. |
+| `steps` | `List<CreateStepRequest>` | `@NotEmpty`, mỗi phần tử `@Valid`; phải có ít nhất một step. |
 
-Controller giao tiếp trực tiếp với `StepConfigValidator` (utility tĩnh, không cần Spring context) để validate cấu trúc config JSON theo từng loại bước.
+### `CreatePlanRequest` — trường `plan` (nếu gửi)
 
----
+| Field | Kiểu | Bắt buộc/ràng buộc | Default |
+|---|---|---|---|
+| `name` | String | `@NotBlank` | không có |
+| `description` | String/null | tùy chọn | null |
+| `sequenceOrder` | Integer | `@NotNull`, `@Min(0)` | null |
+| `weight` | Integer | `@Min(1)` | 1 |
 
-## 2. DTO liên quan (nội bộ, không envelope)
+`plan` được validate Bean Validation khi có mặt; controller không dùng nó để gọi `StepConfigValidator` và không persist.
 
-### 2.1 `ValidateQuestionRequest` (dto/internal)
-Yêu cầu validate toàn bộ câu hỏi (một plan kèm các bước).
+### `CreateStepRequest` — từng phần tử `steps`
 
-| Trường | Kiểu | Bắt buộc | Mô tả |
-|--------|------|----------|-------|
-| `steps` | `List<ValidateStepRequest>` | ✅ | Danh sách các bước cần validate |
+| Field | Kiểu | Bắt buộc/ràng buộc | Default |
+|---|---|---|---|
+| `stepOrder` | Integer | `@NotNull`, `@Min(0)` | null |
+| `name` | String | `@NotBlank` | không có |
+| `description` | String/null | tùy chọn; ghi chú cho sinh viên | null |
+| `stepType` | enum `StepType` | `@NotNull` | null |
+| `config` | `JsonNode` object | `@NotNull`; cấu trúc do validator kiểm tra | null |
+| `expectedResult` | `JsonNode`/null | tùy chọn | null |
+| `weight` | Integer | `@Min(1)` | 1 |
+| `timeoutMs` | Integer/null | nếu có thì `@Min(1)` | null |
+| `required` | Boolean | tùy chọn | true |
 
-### 2.2 `ValidateStepRequest` (dto/internal)
-Yêu cầu validate config của một bước đơn lẻ.
+Enum `StepType`: `HTTP_REQUEST`, `DB_QUERY`, `DB_SCHEMA_CHECK`, `DB_MIGRATION`, `EXTRACT`, `DELAY`. Hai giá trị cuối parse được thành enum nhưng validator từ chối chúng làm step độc lập.
 
-| Trường | Kiểu | Bắt buộc | Mô tả |
-|--------|------|----------|-------|
-| `stepType` | `StepType` | ✅ | Loại bước: `HTTP_REQUEST`, `DB_QUERY`, `DB_SCHEMA_CHECK`, `DB_MIGRATION` |
-| `config` | `JsonNode` | ✅ | JSON config của bước |
+### `ValidateQuestionResponse`
 
-### 2.3 `ValidateQuestionResponse` (dto/internal)
-Phản hồi kết quả validate.
+| Field | Kiểu | Ý nghĩa |
+|---|---|---|
+| `valid` | boolean | true khi danh sách lỗi rỗng |
+| `errors` | `List<ValidationError>` | các lỗi Bean Validation hoặc cấu hình |
 
-| Trường | Kiểu | Mô tả |
-|--------|------|-------|
-| `valid` | boolean | `true` nếu toàn bộ payload hợp lệ, `false` nếu có lỗi |
-| `errors` | `List<ValidationError>` | Danh sách lỗi validation (rỗng nếu valid) |
+Mỗi `ValidationError` có `path` (String) và `message` (String). JSON key là `path`/`message`, không phải `field`/`defaultMessage`.
 
-Lớp lồng `ValidateQuestionResponse.ValidationError`:
-| Trường | Kiểu | Mô tả |
-|--------|------|-------|
-| `field` | String | Tên trường bị lỗi (ví dụ `steps[0].config`, `config`) |
-| `defaultMessage` | String | Thông báo lỗi chi tiết |
+## 3. `POST /validate` — validate plan cùng các step
 
-### 2.4 `StepType` (entity)
-Enum loại bước: `HTTP_REQUEST`, `DB_QUERY`, `DB_SCHEMA_CHECK`, `DB_MIGRATION`, `EXTRACT`, `DELAY`. Hai loại cuối (`EXTRACT`, `DELAY`) không thể chạy độc lập và sẽ bị validator từ chối.
+Signature: `validate(@Valid @RequestBody ValidateQuestionRequest request, BindingResult bindingResult)`.
 
----
+Luồng:
 
-## 3. Chi tiết từng hàm
+1. Spring deserialize body, chạy Bean Validation trên `plan` (nếu khác null), `steps` và từng `CreateStepRequest`.
+2. Nếu `BindingResult.hasErrors()`, controller chuyển từng `FieldError` thành `{path: field, message: defaultMessage}` rồi trả HTTP 200, `valid=false`. Khi có lỗi binding, controller trả luôn; không kiểm tra config và không gom lỗi cấu trúc cùng response đó.
+3. Nếu DTO hợp lệ, duyệt từng step theo thứ tự, gọi `StepConfigValidator.validateAndSerialize(stepType, config)`.
+4. Bắt từng `IllegalArgumentException`, thêm lỗi với path `steps[i].config`; tiếp tục qua các step còn lại.
+5. Trả HTTP 200; `valid` bằng `errors.isEmpty()`.
 
-### 3.1 `validate` — Kiểm tra toàn bộ payload câu hỏi (plan + steps)
+Ví dụ request hợp lệ — `plan` tùy chọn, nhưng nếu gửi thì phải có đủ trường bắt buộc:
 
-**Vị trí:** `InternalTestPlanController.validate(...)`
-
-**Endpoint:** `POST /api/v1/internal/test-plans/validate`
-
-**Request body:** `ValidateQuestionRequest`
-
-| Trường | Kiểu | Bắt buộc | Mô tả |
-|--------|------|----------|-------|
-| `steps` | `List<ValidateStepRequest>` | ✅ | Danh sách bước |
-
-**Luồng xử lý:**
-
-1. **Controller:** Nhận `ValidateQuestionRequest request` và `BindingResult bindingResult` (Spring Validation tự động bind).
-2. **Bước 1 — Kiểm tra lỗi binding:** Nếu `bindingResult.hasErrors()` → duyệt từng `FieldError`, tạo `ValidationError(field, defaultMessage)` cho mỗi lỗi, trả về `ResponseEntity.ok(ValidateQuestionResponse.builder().valid(false).errors(errors).build())`. **Trả về 200 OK** (không phải 400) với `valid = false`, để caller dễ xử lý nhất quán.
-3. **Bước 2 — Validate từng bước config:** Duyệt `request.getSteps()` theo chỉ số `i`:
-   - Tạo prefix `steps[i].` (ví dụ `steps[0].config`).
-   - Gọi `StepConfigValidator.validateAndSerialize(step.getStepType(), step.getConfig())`.
-   - Nếu ném `IllegalArgumentException` → thêm `ValidationError(prefix + ".config", e.getMessage())` vào danh sách lỗi.
-   - **Tiếp tục duyệt các bước còn lại** (không dừng ở bước lỗi đầu tiên), để caller nhận được tất cả lỗi cùng lúc.
-4. **Bước 3 — Trả về kết quả:** `valid = errors.isEmpty()`, `errors` là danh sách lỗi đã thu thập. Trả về `ResponseEntity.ok(...)`.
-
-**Ví dụ request (hợp lệ):**
 ```http
 POST /api/v1/internal/test-plans/validate
 Content-Type: application/json
 
 {
+  "plan": {
+    "name": "Tạo sinh viên",
+    "description": "Kiểm tra API sinh viên",
+    "sequenceOrder": 0,
+    "weight": 1
+  },
   "steps": [
     {
+      "stepOrder": 0,
+      "name": "Kiểm tra health",
+      "description": "",
       "stepType": "HTTP_REQUEST",
-      "config": {
-        "method": "POST",
-        "path": "/api/students",
-        "body": {
-          "email": "${$FAKER_EMAIL}",
-          "fullName": "${$FAKER_NAME}",
-          "studentCode": "SV${$TIMESTAMP}"
-        },
-        "expected_status": 201,
-        "assertions": [
-          { "kind": "status", "equals": 201 },
-          { "kind": "json_path", "path": "$.id" }
-        ],
-        "extract": [
-          { "name": "studentId", "from": "response_body", "expression": "$.id" }
-        ]
-      }
+      "config": {"method": "GET", "path": "/health"},
+      "expectedResult": null,
+      "weight": 1,
+      "timeoutMs": 5000,
+      "required": true
     }
   ]
 }
 ```
 
-**Ví dụ response (200, hợp lệ):**
+Response thành công:
+
 ```json
-{
-  "valid": true,
-  "errors": []
-}
+{"valid":true,"errors":[]}
 ```
 
-**Ví dụ response (200, có lỗi):**
+Ví dụ lỗi cấu hình (message cụ thể phụ thuộc nhánh kiểm tra đầu tiên gặp phải):
+
 ```json
 {
   "valid": false,
   "errors": [
-    {
-      "field": "steps[0].config",
-      "defaultMessage": "HTTP_REQUEST: path must start with '/'"
-    },
-    {
-      "field": "steps[1].config",
-      "defaultMessage": "DB_QUERY: connection is required"
-    }
+    {"path": "steps[0].config", "message": "HTTP_REQUEST: path must start with '/'"}
   ]
 }
 ```
 
-**Mã lỗi:** Không có mã lỗi HTTP (luôn trả về 200). Lỗi được truyền qua trường `valid` và `errors` trong body.
+## 4. `POST /validate-step` — validate một step
 
----
+Signature nhận `@Valid @RequestBody CreateStepRequest` và `BindingResult`; endpoint **không** nhận `ValidateStepRequest` dù DTO đó tồn tại trong package.
 
-### 3.2 `validate-step` — Kiểm tra config của một bước đơn lẻ
+1. Lỗi Bean Validation → chuyển các `FieldError` thành `{path,message}`, trả HTTP 200/`valid=false`.
+2. Nếu binding hợp lệ, gọi `StepConfigValidator.validateAndSerialize(stepType, config)`.
+3. Bắt `IllegalArgumentException` thành lỗi path `config`; trả HTTP 200 với `valid` theo errors.
 
-**Vị trí:** `InternalTestPlanController.validateStep(...)`
+Ví dụ (các trường không liên quan validator vẫn cần đáp ứng Bean Validation của `CreateStepRequest`):
 
-**Endpoint:** `POST /api/v1/internal/test-plans/validate-step`
-
-**Request body:** `ValidateStepRequest`
-
-| Trường | Kiểu | Bắt buộc | Mô tả |
-|--------|------|----------|-------|
-| `stepType` | `StepType` | ✅ | Loại bước |
-| `config` | `JsonNode` | ✅ | JSON config |
-
-**Luồng xử lý:**
-
-1. **Controller:** Nhận `ValidateStepRequest request` và `BindingResult bindingResult`.
-2. **Bước 1 — Kiểm tra lỗi binding:** Tương tự `validate` — nếu có lỗi binding → trả về `valid = false` kèm danh sách `ValidationError`.
-3. **Bước 2 — Validate config:** Gọi `StepConfigValidator.validateAndSerialize(request.getStepType(), request.getConfig())`.
-   - Nếu thành công (không ném exception) → bước hợp lệ.
-   - Nếu ném `IllegalArgumentException` → thêm `ValidationError("config", e.getMessage())`.
-4. **Bước 3 — Trả về kết quả:** `valid = errors.isEmpty()`. Trả về `ResponseEntity.ok(...)`.
-
-**Ví dụ request:**
 ```http
 POST /api/v1/internal/test-plans/validate-step
 Content-Type: application/json
 
 {
+  "stepOrder": 0,
+  "name": "Truy vấn",
   "stepType": "DB_QUERY",
   "config": {
-    "query": "SELECT id FROM students WHERE id = '${studentId}'",
-    "expected": { "row_count": 1 },
+    "query": "SELECT id FROM students",
     "connection": {
       "db_type": "postgres",
       "db_service": "db",
       "db_port": 5432,
       "database": "wgs",
       "username": "postgres",
-      "password": "postgres"
+      "password": "<password>"
     }
-  }
+  },
+  "weight": 1,
+  "required": true
 }
 ```
 
-**Ví dụ response (200, hợp lệ):**
+`config` hợp lệ theo validator sẽ trả `{"valid":true,"errors":[]}`. Password chỉ là dữ liệu cấu hình kết nối; không dùng thông tin thật trong ví dụ công khai.
+
+## 5. `GET /capabilities`
+
+Controller trả trực tiếp `StepConfigValidator.capabilities()` dưới dạng JSON node, không có envelope. Response chứa `stepTypes`, `dbConnection`, `httpMethods`, `assertionKinds`, `schemaCheckKinds`, `limits`, `schemas`. Một trích đoạn JSON hợp lệ (không phải toàn bộ response; `schemas` được lược bỏ ở trích đoạn này):
+
 ```json
 {
-  "valid": true,
-  "errors": []
-}
-```
-
-**Ví dụ response (200, sai):**
-```json
-{
-  "valid": false,
-  "errors": [
-    {
-      "field": "config",
-      "defaultMessage": "DB_QUERY: connection.database must be a bare identifier [A-Za-z0-9_$]+"
-    }
-  ]
-}
-```
-
-**Mã lỗi:** Không có mã lỗi HTTP (luôn trả về 200).
-
----
-
-### 3.3 `capabilities` — Trả về JSON Schema + mô tả năng lực
-
-**Vị trí:** `InternalTestPlanController.capabilities()`
-
-**Endpoint:** `GET /api/v1/internal/test-plans/capabilities`
-
-**Luồng xử lý:**
-
-1. **Controller:** Gọi `StepConfigValidator.capabilities()`.
-2. **Trả về:** `ResponseEntity.ok(JsonNode)` — một JSON node chứa:
-   - `stepTypes`: danh sách các loại bước có thể chạy (`HTTP_REQUEST`, `DB_QUERY`, `DB_SCHEMA_CHECK`, `DB_MIGRATION`).
-   - `dbConnection`: object với `required = true` và `requiredFields` (`database`, `username`, `password`).
-   - `httpMethods`: danh sách các phương thức HTTP cho phép.
-   - `assertionKinds`: danh sách các loại assertion (`status`, `body_structure`, `body_equals`, `json_path`, `contains`, `field_equals`, `array_length`, `contains_item`, `json_path_equals`, `greater_than`, `less_than`, `matches_regex`, `any_of`).
-   - `schemaCheckKinds`: danh sách các loại kiểm tra schema (`TABLE_EXISTS`, `COLUMN_EXISTS`, `INDEX_EXISTS`, `PRIMARY_KEY`).
-   - `limits`: object với `dataMaxItems = 10`.
-   - `schemas`: object chứa JSON Schema draft-07 cho từng loại bước (`HTTP_REQUEST`, `DB_QUERY`, `DB_SCHEMA_CHECK`, `DB_MIGRATION`).
-
-**Ví dụ request:**
-```http
-GET /api/v1/internal/test-plans/capabilities
-```
-
-**Ví dụ response (200) — đoạn trích:**
-```json
-{
-  "stepTypes": ["DB_MIGRATION", "DB_QUERY", "DB_SCHEMA_CHECK", "HTTP_REQUEST"],
-  "dbConnection": { "required": true, "requiredFields": ["database", "username", "password"] },
+  "stepTypes": ["HTTP_REQUEST", "DB_QUERY", "DB_SCHEMA_CHECK", "DB_MIGRATION"],
+  "dbConnection": {"required": true, "requiredFields": ["database", "username", "password"]},
   "httpMethods": ["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT"],
-  "assertionKinds": ["any_of", "array_length", "contains", "contains_item", "field_equals", "greater_than", "json_path", "json_path_equals", "less_than", "matches_regex", "status", "body_equals", "body_structure"],
+  "assertionKinds": ["any_of", "array_length", "body_equals", "body_structure", "contains", "contains_item", "field_equals", "greater_than", "json_path", "json_path_equals", "less_than", "matches_regex", "status"],
   "schemaCheckKinds": ["COLUMN_EXISTS", "INDEX_EXISTS", "PRIMARY_KEY", "TABLE_EXISTS"],
-  "limits": { "dataMaxItems": 10 },
-  "schemas": {
-    "HTTP_REQUEST": { "$schema": "http://json-schema.org/draft-07/schema#", ... },
-    "DB_QUERY": { ... },
-    ...
-  }
+  "limits": {"dataMaxItems": 10}
 }
 ```
 
-**Mã lỗi:** Không có (luôn trả về 200).
+## 6. `StepConfigValidator` — hàm và quy tắc cấu trúc
 
----
+Utility tĩnh, không cần Spring bean. Unknown keys được cho phép; config bắt buộc là JSON object. `validateAndSerialize(type, config)` dispatch theo enum, trả JSON string sau khi hợp lệ hoặc ném `IllegalArgumentException`.
 
-## 4. StepConfigValidator (cơ chế validation phía sau)
+- `requireText(node, field, context)`: yêu cầu field tồn tại, khác null và có text theo `JsonNode.asString()` + `StringUtils.hasText`.
+- `validateHttp(config)`: cần `method` (đối chiếu HTTP methods không phân biệt hoa thường) và `path` bắt đầu `/`. `expected_status` nếu có phải integer 100–599. `headers`, `query_params` nếu khác null phải là object. Nếu `assertions`/`extract` là array thì kiểm tra từng entry; giá trị khác array hiện không bị chặn ở nhánh này. `data` nếu có phải array không rỗng, tối đa 10 object. `auto_inject_headers` nếu có phải object có value textual.
+  - Assertion kinds được cho phép: `status`, `body_structure`, `body_equals`, `json_path`, `contains`, `field_equals`, `array_length`, `contains_item`, `json_path_equals`, `greater_than`, `less_than`, `matches_regex`, `any_of`. Các field bắt buộc được kiểm tra theo kind; `any_of.assertions` phải là array không rỗng và cấm lồng status assertion trực tiếp.
+  - Mỗi extract cần `name`, `from`, `expression` dạng có text.
+- `validateDbQuery(config)`: `connection` hợp lệ, `query` có text; `expected` nếu khác null phải là object.
+- `validateConnection(config, context)`: cần object `connection` với `database`, `username`, `password` có text. `db_type` nếu có chỉ nhận `postgres`, `mysql`, `mariadb`; `database` phải khớp `[A-Za-z0-9_$]+`; `db_port` nếu có phải integer 1–65535.
+- `validateSchemaCheck(config)`: connection hợp lệ; `checks` phải array không rỗng; hỗ trợ `TABLE_EXISTS`, `COLUMN_EXISTS`, `INDEX_EXISTS`, `PRIMARY_KEY` với các field tương ứng (`table_name`; `table_name/column_name/data_type`; `index_name/table_name`; `column/table_name`).
+- `validateMigration(config)`: connection hợp lệ; `statements` phải array không rỗng gồm các string có text.
+- `generateHttpSchema()`, `generateDbQuerySchema()`, `generateSchemaCheckSchema()`, `generateMigrationSchema()`: tạo draft-07 schema cho từng config; schema là metadata hỗ trợ caller, không thay việc gọi validator runtime.
+- `connectionSchema()`, `assertionSchema()`, `extractSchema()`, `dataSchema()`, `autoInjectHeadersSchema()`: helper tạo các phần schema.
+- `generateSchema(type)`: chọn schema theo step type; step không được hỗ trợ trả lỗi.
+- `capabilities()`: ghép danh sách types/methods/kinds, required DB fields, giới hạn `dataMaxItems=10` và schemas vào một object JSON.
 
-`StepConfigValidator` là utility class tĩnh (không cần Spring context), dùng bởi cả `InternalTestPlanController` và `TestPlanService`. Nó cung cấp:
+`EXTRACT` và `DELAY` hiện bị từ chối như step độc lập; extract chỉ cấu hình bên trong HTTP step. `DB_SCHEMA_CHECK`/`DB_MIGRATION` kiểm tra cấu trúc ở đây; validator không thực thi SQL.
 
-- `validateAndSerialize(StepType type, JsonNode config)`: validate cấu trúc config JSON theo loại bước, rồi serialize thành chuỗi. Ném `IllegalArgumentException` nếu không hợp lệ.
-  - **HTTP_REQUEST:** bắt buộc `method` (trong tập cho phép), `path` (bắt đầu bằng `/`); `expected_status` phải là integer 100–599; assertions phải có `kind` hợp lệ và các trường bắt buộc theo kind; `extract[]` phải có `name`, `from`, `expression`; `data[]` tối đa 10 entry (loop safety governor); `auto_inject_headers` phải là object của chuỗi.
-  - **DB_QUERY:** bắt buộc `connection` (database, username, password), `query`; `db_type` phải là postgres/mysql/mariadb; `database` phải là bare identifier `[A-Za-z0-9_$]+`.
-  - **DB_SCHEMA_CHECK:** bắt buộc `connection`, `checks[]` không rỗng; mỗi check phải có `kind` (TABLE_EXISTS/COLUMN_EXISTS/INDEX_EXISTS/PRIMARY_KEY) và các trường bắt buộc theo kind.
-  - **DB_MIGRATION:** bắt buộc `connection`, `statements[]` không rỗng, mỗi entry là chuỗi không rỗng.
-  - **EXTRACT/DELAY:** ném lỗi (không thể chạy độc lập).
-- `generateSchema(StepType type)`: trả về JSON Schema draft-07 cho loại bước.
-- `capabilities()`: trả về mô tả năng lực (step types, db connection required fields, http methods, assertion kinds, schema check kinds, limits, schemas).
+## 7. HTTP errors và giới hạn thực tế
 
----
+| Tình huống | HTTP/body theo source |
+|---|---|
+| DTO hợp lệ, config hợp lệ | 200 `{"valid":true,"errors":[]}` |
+| Bean Validation trên DTO fail | 200 `{"valid":false,"errors":[{"path":"...","message":"..."}]}` |
+| Config fail (`IllegalArgumentException` được controller bắt) | 200 `valid=false`, path `steps[i].config` hoặc `config` |
+| JSON malformed, enum `stepType` không parse được, body thiếu/không hợp lệ trước method | 400 qua `GlobalExceptionHandler` (`ApiResponse`, message `Malformed request body` hoặc lỗi validation tương ứng) |
+| `steps:[null]` | Phần tử list không có `@NotNull`; có thể qua Bean Validation rồi gây lỗi runtime khi controller gọi `step.getStepType()`. Không xem đây là lỗi validation có response 200 được bảo đảm. |
+| DB/internal exception khác | Global handler có safety-net 500 `ApiResponse` |
 
-## 5. Mã lỗi tóm tắt
+Lỗi validation thường không trả HTTP 400: controller bắt lỗi binding trong `BindingResult` và tự trả 200. Tuy nhiên, lỗi deserialize xảy ra trước khi controller chạy nên theo luồng global exception handler.
 
-| Mã | Nguyên nhân | Ném từ |
-|----|-------------|--------|
-| 200 (valid=false) | Lỗi binding `@Valid` (trường thiếu, kiểu sai) | `BindingResult` |
-| 200 (valid=false) | Config bước không hợp lệ (thiếu trường, kiểu sai, values ngoài phạm vi) | `StepConfigValidator.validateAndSerialize` |
-| 200 (valid=true) | Toàn bộ payload hợp lệ | — |
+## 8. Luồng end-to-end
 
-Lưu ý: Controller **không bao giờ trả về 400** cho lỗi validation config — tất cả đều được gói vào body `valid = false` kèm `errors`. Điều này giúp ai-assistant-service dễ dàng_parse và hiển thị lỗi cho lecturer để sửa.
-
----
-
-## 6. Luồng dữ liệu từ đầu đến cuối (ví dụ ai-assistant-service validate trước khi tạo pending action)
-
+```text
+ai-assistant-service
+  └─ POST /api/v1/internal/test-plans/validate
+       body: {plan?, steps:[CreateStepRequest...]}
+       └─ course-service SecurityConfig: /api/v1/internal/** permitAll
+            └─ InternalTestPlanController.validate
+                 ├─ Bean Validation fail → 200 {valid:false, errors:[path,message]}
+                 └─ StepConfigValidator.validateAndSerialize cho từng step
+                      ├─ IllegalArgumentException → gom lỗi, tiếp tục step kế
+                      └─ không lỗi → step hợp lệ
+                 └─ 200 {valid, errors}
+       └─ caller chỉ tạo pending action khi valid=true
 ```
-AI agent (ai-assistant-service)
-   │ 1. Sinh ra plan config JSON từ intent của giảng viên (bằng LLM)
-   │ 2. Gọi POST /api/v1/internal/test-plans/validate
-   │    body: { steps: [ {stepType, config}, ... ] }
-   ▼
-course-service: InternalTestPlanController.validate()
-   │ 3. Kiểm tra BindingResult (nếu có)
-   │ 4. Duyệt từng bước, gọi StepConfigValidator.validateAndSerialize(stepType, config)
-   │ 5. Thu thập tất cả lỗi (không dừng ở bước đầu)
-   │ 6. Trả về 200 OK { valid, errors }
-   ▼
-AI agent
-   │ 7. Nếu valid = false: hiển thị errors cho giảng viên, cho sửa và gửi lại
-   │ 8. Nếu valid = true: tạo pending action, chờ giảng viên confirm → lưu thật
-```
-
-```
-AI agent (ai-assistant-service) — validate một bước đơn lẻ
-   │ POST /api/v1/internal/test-plans/validate-step
-   │    body: { stepType, config }
-   ▼
-course-service: InternalTestPlanController.validateStep()
-   │ 1. Kiểm tra BindingResult
-   │ 2. Gọi StepConfigValidator.validateAndSerialize(stepType, config)
-   │ 3. Trả về 200 OK { valid, errors }
-   ▼
-AI agent nhận kết quả validate từng bước
-```
-
----
-
-*Tài liệu này là phần tiếp theo của bộ dokument chi tiết luồng API theo plan mode, nằm trong thư mục `docs/api/docs/course-service/`. Các controller/service khác sẽ được viết tiếp theo theo cùng mẫu.*

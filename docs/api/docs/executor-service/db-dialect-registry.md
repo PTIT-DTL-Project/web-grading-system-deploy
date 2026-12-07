@@ -93,3 +93,32 @@ Xem thêm: `db-dialect.md`, `mysql-dialect.md`, `postgres-dialect.md`.
 Chuẩn hoá `key.toLowerCase(Locale.ROOT).trim()`; rỗng → fallback `postgres` (plan cũ không
 khai `db_type` vẫn chấm được). Không rỗng mà lạ → ném kèm danh sách key hợp lệ để sửa
 config ngay.
+
+## Walkthrough từng câu lệnh theo source
+
+### Constructor `DbDialectRegistry(List<DbDialect> dialects)`
+
+| Câu lệnh theo source | Ý nghĩa thực thi |
+|---|---|
+| `new HashMap<String, DbDialect>()` | Tạo map tạm mutable để xây bảng tra trong lúc khởi động. |
+| `for (DbDialect dialect : dialects)` | Duyệt toàn bộ bean implementation Spring inject. |
+| `for (String key : dialect.keys())` | Với từng bean, duyệt tất cả alias mà dialect công bố. |
+| `map.put(key.toLowerCase(Locale.ROOT), dialect)` | Chuẩn hóa key về chữ thường không phụ thuộc locale máy chủ rồi lưu bean; kết quả trả về là mapping cũ nếu key bị trùng. |
+| `if (prev != null)` | Phát hiện rằng key này đã được một dialect trước đó đăng ký; `put` vừa ghi đè trong map tạm nhưng constructor ném ngay nên object registry không được tạo. |
+| `throw new IllegalStateException(...)` | Fail-fast khi hai class cùng nhận một `db_type`, kèm cả simple name để truy vết wiring. |
+| `this.byKey = Map.copyOf(map)` | Sau khi không trùng, đóng map bất biến để không bị sửa sau khởi động. |
+| `byKey.get(DEFAULT_DB_TYPE)` | Tìm dialect mặc định dùng cho config thiếu `db_type`. |
+| `if (fallback == null)` và `throw` | Không cho ứng dụng khởi động nếu dialect mặc định chưa được đăng ký; tránh lỗi null muộn khi chạy grading. |
+| `this.defaultDialect = fallback` | Lưu bean mặc định để nhánh null/blank trả trực tiếp. |
+
+### `resolve(String key)`
+
+| Câu lệnh theo source | Ý nghĩa/nhánh |
+|---|---|
+| `if (key == null || key.isBlank())` | Kiểm tra null hoặc chỉ whitespace; trả `defaultDialect` mà không tra map. |
+| `key.trim().toLowerCase(Locale.ROOT)` | Với input có nội dung, loại whitespace hai đầu và chuẩn hóa lowercase để tra cứu. |
+| `byKey.get(...)` | Tìm dialect đã đăng ký. |
+| `if (dialect == null)` | Chỉ key không rỗng nhưng không map được mới đi vào lỗi unknown. |
+| `byKey.keySet().stream().sorted().collect(joining(", "))` | Tạo danh sách key hợp lệ được sort ổn định cho thông báo; không sửa map. |
+| `throw new IllegalArgumentException(UNKNOWN_DIALECT + key + allowed)` | Ném lỗi cấu hình, giữ input gốc trong message và thêm allowlist hiện tại. |
+| `return dialect` | Trả bean đã tra được; registry không tự tạo/khởi tạo dialect. |

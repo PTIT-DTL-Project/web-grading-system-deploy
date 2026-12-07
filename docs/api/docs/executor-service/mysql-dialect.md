@@ -139,3 +139,32 @@ Join `table_constraints` với `key_column_usage` theo `constraint_schema` + `co
    `tinyint(1)`.
 3. Cắt phần trong ngoặc (`varchar(255)` → `varchar`) vì display width không thuộc kiểu.
 4. Map `bool`/`boolean` → `boolean`, `int`/`integer` → `integer`, còn lại giữ nguyên.
+
+## Walkthrough câu lệnh thực thi theo source
+
+### Các method dialect
+
+| Method/câu lệnh | Ý nghĩa |
+|---|---|
+| `keys()` → `Set.of("mysql", "mariadb")` | Trả tập alias bất biến; Registry tạo hai map entry trỏ cùng bean. |
+| `defaultPort()` → `3306` | Trả cổng mặc định trong container; không mở socket tại đây. |
+| `jdbcUrl`: `requireSafeDatabase(database)` | Dừng sớm bằng `IllegalArgumentException` nếu database null/blank hoặc không an toàn. |
+| Các phép nối `"jdbc:mysql://localhost:" + hostPort + "/" + database + ...` | Ghép host port được cấp và database sau kiểm tra vào URL; hậu tố giữ SSL tắt, public-key retrieval bật, timezone UTC. |
+| `tableExistsSql()` | Trả SQL parameterized, placeholder duy nhất dành cho tên bảng; method chỉ trả chuỗi, executor mới bind/chạy query. |
+| `columnExistsSql()` | Trả `column_type` với hai placeholder table/column để giữ độ rộng/kiểu hiển thị. |
+| `primaryKeySql()` | Trả query nối constraints với key-column usage theo schema và constraint name; hai placeholder là bảng và cột. |
+| `indexExistsSql()` | Trả query statistics với placeholder table và index. |
+
+### `sameType(expected, actual)` và `normalize(type)`
+
+| Câu lệnh | Ý nghĩa/nhánh |
+|---|---|
+| `if (expected == null || actual == null) return false` | Không tự suy ra kiểu nếu một phía thiếu. |
+| `"boolean".equals(normalize(expected))` | Chuẩn hóa expected trước để nhận cả `bool`, `boolean`, `tinyint(1)`. Cách gọi constant-side tránh NPE. |
+| `String raw = actual.trim().toLowerCase(Locale.ROOT)` | Giữ bản raw normalized để kiểm tra ngoại lệ `bit(1)` trước khi phần độ rộng bị cắt. |
+| `normalize(actual).equals("boolean") || raw.equals("bit(1)")` | Với expected boolean, chấp nhận kiểu actual đã quy về boolean hoặc spelling chính xác `bit(1)`. |
+| `return normalize(expected).equals(normalize(actual))` | Với kiểu khác boolean, so sánh tên đã normalize; `bit` và `bit(1)` cùng về `bit`. |
+| `type.trim().toLowerCase(Locale.ROOT)` trong `normalize` | Bỏ whitespace hai đầu và chuẩn hóa không phụ thuộc locale. |
+| `raw.startsWith("tinyint(1)")` | MySQL lưu BOOL/BOOLEAN thành tinyint(1); cả suffix như unsigned vẫn vào nhánh do kiểm tra prefix. |
+| `raw.indexOf('(')` và phép chọn `substring(0, paren)` | Nếu có dấu ngoặc sau ký tự đầu, cắt display width/precision; nếu không thì giữ nguyên. |
+| `switch (t)` | Map bool/boolean→boolean, int/integer→integer; các type khác trả nguyên tên đã chuẩn hóa. |

@@ -163,11 +163,10 @@ X-User-Id: e4ab4157-8970-4169-90fb-b88d788a124c
       "planId": null
     }
   ],
-  "pageable": { "pageNumber": 0, "pageSize": 20, ... },
+  "pageable": { "pageNumber": 0, "pageSize": 20 },
   "totalElements": 1,
   "totalPages": 1,
-  "last": true,
-  ...
+  "last": true
 }
 ```
 
@@ -337,4 +336,4 @@ FE hiển thị danh sách bài nộp
 
 ---
 
-*Tài liệu này là phần của bộ dokument chi tiết luồng API theo plan mode, nằm trong thư mục `docs/api/docs/submission-service/`. Tiếp theo sẽ viết tài liệu cho `SubmissionInternalController` và `SubmissionWebhookController`.*
+*Tài liệu này được đối chiếu với source hiện tại.*

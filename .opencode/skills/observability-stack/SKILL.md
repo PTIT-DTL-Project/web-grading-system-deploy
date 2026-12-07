@@ -21,13 +21,12 @@ NOT deployed: Loki, Mimir, Alloy, Pyroscope, node-exporter,
 kube-state-metrics, Alertmanager. Do not add them back on this box.
 
 Gating keys are **camelCase**: `nodeExporter.enabled`, `kubeStateMetrics.enabled`.
-On kube-prometheus-stack 72.x the kebab-case blocks (`prometheus-node-exporter`,
-`kube-state-metrics`) are the subcharts' own value namespaces, so
-`enabled: false` there is silently ignored and BOTH workloads still render.
-Symptom: node-exporter/KSM pods exist next to a stack documented as Lite, and
-the node starts OOM-restarting pods. Always confirm with
-`helm template ... | grep -c 'kind: DaemonSet'` (must be 0) instead of trusting
-the values file.
+The currently pinned kube-prometheus-stack chart is 92.11.0; its values use
+these dependency-condition keys. Older kebab-case blocks (`prometheus-node-exporter`,
+`kube-state-metrics`) were silently ignored in the previous chart configuration,
+leaving both workloads running on the node. Confirm the pinned chart after any
+upgrade with `helm template ... | grep -c 'kind: DaemonSet'` (must be 0), not
+just by inspecting the values file.
 
 Data paths:
 - Metrics: Prometheus -> pod SD in `web-grading` -> app label + port filter.
@@ -71,7 +70,7 @@ cp .env.observability.example .env.observability   # set GRAFANA_ADMIN_PASSWORD
   container start. Trade-off: `subPath` is not hot-reloaded, so after editing
   `additionalDataSources` run
   `kubectl -n observability rollout restart deploy/monitoring-grafana`.
-  `install.sh` verifies the file from inside the pod and fails if absent.
+  `install.sh` applies values but does not exec into Grafana to verify the mounted file; verify the Grafana datasource list after install.
 - `install.sh` warns about leftover releases (loki/mimir/alloy/pyroscope) in
   the namespace; those keep using RAM and must be uninstalled manually.
 
@@ -92,9 +91,10 @@ Tempo:
 - **CRITICAL: HTTP server port must be 3200.** Chart default is 3100 (legacy
   Loki port). Grafana datasource expects 3200. Probes must also target 3200
   (`tempo.livenessProbe` / `tempo.readinessProbe`); chart 1.x probes pointed at
-  3100 and crash-looped the pod. Verify runtime:
-  `kubectl exec tempo-0 -- cat /conf/tempo.yaml | grep http_listen_port` →
-  must output `3200`.
+  3100 and crash-looped the pod. The Tempo image lacks `cat`, so verify the
+  runtime listener from logs:
+  `kubectl logs -n observability tempo-0 --tail=50 | grep 'listening on addresses'`
+  → expect `http=[::]:3200`.
 - `tempo.streamOverHttpEnabled: true` is mandatory for Grafana streaming
   TraceQL. Without it port 3200 answers HTTP/1.1 and Grafana logs
   `http2: frame too large ... looked like an HTTP/1.1 header`. Verify with
@@ -280,3 +280,31 @@ Optional, when still short: disable k3s metrics-server (`--disable=metrics-serve
 in `/etc/rancher/k3s/config.yaml`, ~40Mi), scale `kafka-ui` to 0 between demos
 (~250Mi), lower `OTEL_TRACES_SAMPLING_PROBABILITY` to 0.1-0.2, or run
 `setup_without_observability.sh` when only business flows are needed.
+
+## 8. Deploy YAML documentation
+
+When a request asks to explain observability deployment YAML, update the canonical
+Vietnamese reference `docs/deploy/06-ha-tang-dung-chung.md` and link from
+`docs/deploy/02-danh-muc-file.md` / `docs/deploy/README.md` where appropriate.
+Explain the actual repository files, not generic Helm concepts:
+
+- Distinguish Helm values (`charts/*-values.yaml`), Kubernetes manifests
+  (`manifests/`), copy/merge templates (`templates/`), and scripts that consume
+  them. State which files are automatically applied and which are examples only.
+- Walk through each top-level block and meaningful nested key in
+  `kube-prometheus-stack-values.yaml` and `tempo-values.yaml`, including
+  resource requests vs limits, PVCs, scrape/relabel flow, datasource provisioning,
+  probes, retention and remote-write dependencies.
+- Explain chart/version/release/namespace values from `install.sh`; check
+  `uninstall.sh` for PVC/Ingress deletion semantics and avoid claiming values are
+  consumed when script does not read them (e.g. `GRAFANA_DOMAIN` only affects the
+  printed URL unless rendered elsewhere).
+- Document `application-observability.yaml` as a template, not an applied
+  manifest; distinguish illustrative `server.port`/service-name values from the
+  observability block to merge.
+- Explain Ingress host → service name/port and synchronize with Grafana
+  `domain`/`root_url` and external DNS/tunnel; don't imply the script renders
+  values files or routes automatically beyond its actual commands.
+- After changes, validate YAML and render the pinned Helm chart where available;
+  inspect generated names/selectors and ensure chart-schema keys (especially
+  dependency conditions) still work. Never print secrets while testing.

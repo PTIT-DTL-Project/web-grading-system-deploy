@@ -1,190 +1,199 @@
-# Tài liệu chi tiết luồng API — api-gateway / ChangePasswordController
+# ChangePasswordController — đổi mật khẩu tự phục vụ
 
-Nơi lưu: `docs/api/docs/api-gateway/change-password-controller.md`
+Source đối chiếu:
 
-Mục đích: giải thích chi tiết endpoint đổi mật khẩu tự phục vụ (self-service change-password, UC-14) của api-gateway, bao gồm input, output, luồng xử lý, ví dụ, và mã lỗi. Viết bằng tiếng Việt.
+- `src-services/api-gateway/src/main/java/vn/edu/ptit/web_grading_system/api_gateway/web/ChangePasswordController.java`
+- `.../web/ChangePasswordRequest.java`, `ApiEnvelope.java`
+- `.../service/PasswordChangeService.java`, `ChangePasswordException.java`
 
----
+## 1. Route, điều kiện bật và bảo mật
 
-## 1. Tổng quan
+| Thuộc tính | Giá trị |
+|---|---|
+| Method/path | `POST /api/v1/account/change-password` |
+| Request | JSON `ChangePasswordRequest` |
+| Success | HTTP 204, body rỗng |
+| Failure | JSON `ApiEnvelope(status,message,data)` |
+| Bật/tắt | Controller chỉ đăng ký khi `rate-limit.enabled=true` |
+| Bearer token | Không bắt buộc; route có security chain riêng để token cũ không chặn màn hình buộc đổi mật khẩu |
 
-`ChangePasswordController` là REST controller của service `api-gateway`, trỏ về base path `/api/v1/account`. Nó cung cấp endpoint cho người dùng đổi mật khẩu của mình (xác thực mật khẩu hiện tại rồi đặt mật khẩu mới) thông qua Keycloak Admin API — **không để frontend gọi trực tiếp Keycloak Admin API** (tránh rò rỉ admin secret vào browser bundle).
+Nếu `rate-limit.enabled` false hoặc không khai báo, controller không tồn tại trong application context nên route thường trả 404. Điều kiện bật này **không có nghĩa** controller đã tự rate-limit: code hiện tại không gọi limiter. Chỉ bật public endpoint sau khi hạ tầng chống brute force phù hợp được cấu hình.
 
-| Endpoint | Method | Mục đích | Quyền |
-|----------|--------|----------|-------|
-| `/api/v1/account/change-password` | POST | Đổi mật khẩu (xác thực mật khẩu hiện tại → tra cứu user → đặt mật khẩu mới) | Không cần Bearer token (forced password change chưa có token) |
+Thứ tự service được thiết kế chống user enumeration: xác thực password hiện tại trước khi lookup tài khoản; sai password và không tìm thấy username cùng trả `current_password_invalid`.
 
-**Đặc điểm quan trọng về bảo mật:**
-- Endpoint **có thể truy cập không cần Bearer token** (vì forced password change chưa có token session). Một `SecurityWebFilterChain` riêng covers `/api/v1/account/**` không dùng `oauth2ResourceServer`, nên token hết hạn/h»*
-- Tất cả thất bại đều trả về dạng `ApiEnvelope` (kể cả lỗi không mong muốn), để frontend nhận diện được envelope.
-- Đăng ký **chỉ khi** `rate-limit.enabled=true` trong `application.yaml` (mặc định `false`). Vốn chưa có gateway-side limiter, nên một déploi không cấu hình **không được hiển thị một oracle xác thực mật khẩu ẩn danh** — endpoint trả 404 cho đến khi déploi chọn vào (và xác nhận realm brute-force protection đã bật).
-- Thứ tự chạy負荷: xác thực mật khẩu hiện tại **trước** khi tra cứu user, và "mật khẩu sai" và "không có user" trả **cùng mã** `current_password_invalid` — người gọi chưa xác thực không bao giờ biết tên user có tồn tại trong realm hay không (tránh user enumeration).
+## 2. Cấu trúc dữ liệu
 
-Controller giao tiếp với `PasswordChangeService` để thực hiện logic nghiệp vụ 4 bước.
+### 2.1 Request `ChangePasswordRequest`
 
----
+| Field JSON | Kiểu | Bắt buộc | Mục đích |
+|---|---|---|---|
+| `username` | string | Có, `@NotBlank` | Username hoặc email mà Keycloak cho phép dùng để đăng nhập |
+| `currentPassword` | string | Có, `@NotBlank` | Mật khẩu hiện tại để xác minh |
+| `newPassword` | string | Có, `@NotBlank` | Mật khẩu thay thế, kiểm tra theo policy của realm |
 
-## 2. DTO liên quan
+Không có min/max length khai báo trong record. Policy mật khẩu mới do Keycloak quyết định. Service cũng tự kiểm tra blank để không phụ thuộc riêng vào Bean Validation.
 
-### 2.1 `ChangePasswordRequest` (dto/web, record)
-Thân yêu cầu đổi mật khẩu.
+```json
+{
+  "username": "b22dckh024",
+  "currentPassword": "<mat-khau-hien-tai>",
+  "newPassword": "<mat-khau-moi-theo-policy-realm>"
+}
+```
 
-| Trường | Kiểu | Bắt buộc | Mô tả |
-|--------|------|----------|-------|
-| `username` | String | `@NotBlank` | Tên đăng nhập (hoặc email — realm cho phép login bằng email) |
-| `currentPassword` | String | `@NotBlank` | Mật khẩu hiện tại |
-| `newPassword` | String | `@NotBlank` | Mật khẩu mới |
+Không ghi mật khẩu thật vào log, tài liệu chia sẻ hoặc shell history.
 
-Có named factory `of(...)` để tránh viết positional constructor >2 tham chiếu (theo quy ước dự án).
+### 2.2 Response `ApiEnvelope`
 
-### 2.2 `ApiEnvelope` (dto/web, record)
-Thân phản hồi duy nhất của endpoint này (ngoài `204 No Content`). Frontend nhận diện envelope qua `keys ⊆ {status,message,data,error}` với `status` là số.
+Record có đúng ba field; không có `error` field:
 
-| Trường | Kiểu | Mô tả |
-|--------|------|-------|
-| `status` | int | HTTP status (gần mirror vào body, frontend đọc từ hoặc) |
-| `message` | String | Mã máy (machine code) frontend map sang i18n, **không phải câu văn để hiển thị thô**. Các mã: `current_password_invalid`, `weak_password`, `validation_failed`, `identity_provider_unavailable` |
-| `data` | Object | Dữ liệu kèm (thường là null cho lỗi) |
+| Field | Kiểu | Ý nghĩa |
+|---|---|---|
+| `status` | integer | HTTP status được lặp lại trong body |
+| `message` | string | Mã máy để FE ánh xạ i18n, không phải câu hiển thị trực tiếp |
+| `data` | object/null | `null` trong các lỗi hiện có |
 
-Phương thức tĩnh `error(HttpStatus status, String message)` tạo envelope với `data = null`.
+Success 204 không có body/envelope. Ví dụ lỗi:
 
----
+```json
+{"status":400,"message":"current_password_invalid","data":null}
+```
 
-## 3. Chi tiết từng hàm
+## 3. `changePassword(request)` — chi tiết từng bước
 
-### 3.1 `changePassword` — Đổi mật khẩu
+1. Spring bind JSON thành `ChangePasswordRequest` và validate `@NotBlank` do tham số controller có `@Valid`. Controller trả kiểu reactive `Mono<ResponseEntity<Void>>`.
+2. Gọi `PasswordChangeService.changePassword(request)`.
+3. Service tự kiểm tra `username`, `currentPassword`, `newPassword` bằng `StringUtils.hasText`. Thiếu/blank → `validation_failed` (400).
+4. `verifyCurrentPassword(request)` gọi Keycloak `verifyPassword(username,currentPassword)` **trước mọi user lookup**.
+   - Error từ provider được đổi thành `identity_provider_unavailable` (502).
+   - Kết quả `false` → `current_password_invalid` (400).
+   - `true` → mới gọi `lookupAndReset`.
+5. `lookupAndReset` gọi `findUserId(username)`.
+   - Provider error → `identity_provider_unavailable` (502).
+   - `Mono.empty()` (không có username) → `current_password_invalid` (400), cùng mã với password sai.
+   - Có user ID → gọi `resetPassword(userId,newPassword)`.
+6. Nếu Keycloak trả `applied=false`, password mới vi phạm policy → `weak_password` (400). Nếu true, service trả `Mono.empty()`.
+7. Controller `.then(...)` chỉ phát `ResponseEntity.noContent()` sau khi Mono service hoàn thành; HTTP 204 không chứa nội dung nào.
 
-**Vị trí:** `ChangePasswordController.changePassword(...)` → `PasswordChangeService.changePassword(...)`
+### Ví dụ request thành công
 
-**Endpoint:** `POST /api/v1/account/change-password`
-
-**Request body:** `ChangePasswordRequest`
-
-**Luồng xử lý (Controller → Service):**
-
-1. **Controller:** Nhận `ChangePasswordRequest request` (đã `@Valid` — Spring Framework 7 validate handler argument). Gọi `passwordChangeService.changePassword(request)` (trả về `Mono<Void>`), sau đó `then(Mono.fromSupplier(() -> ResponseEntity.noContent().build()))` → trả về `204 No Content` khi thành công.
-2. **Service `PasswordChangeService.changePassword` (4 bước theo UC-14):**
-   - **Bước 0 — Kiểm tra trường bắt buộc:** Nếu `username`, `currentPassword`, hoặc `newPassword` thiếu/blank → ném `ChangePasswordException.validationFailed()` (mã `validation_failed`, status 400).
-   - **Bước 1 — Xác thực mật khẩu hiện tại:** `keycloak.verifyPassword(request.username(), request.currentPassword())`. Nếu Keycloak không khả dụng → `ChangePasswordException.identityProviderUnavailable(cause)` (mã `identity_provider_unavailable`, status 502). Nếu mật khẩu **sai** → ném `ChangePasswordException.currentPasswordInvalid()` (mã `current_password_invalid`, status 400).
-   - **Bước 2 — Tra cứu user:** `keycloak.findUserId(request.username())`. Nếu không tìm thấy (`switchIfEmpty`) → ném **cùng mã** `current_password_invalid` (để người gọi chưa xác thực không biết user có tồn tại hay không). Nếu Keycloak lỗi → `identity_provider_unavailable`.
-   - **Bước 3 — Đặt mật khẩu mới:** `keycloak.resetPassword(userId, request.newPassword())`. Nếu Keycloak lỗi → `identity_provider_unavailable`. Nếu Keycloak trả `applied = false` (mật khẩu mới không đạt password policy của realm) → ném `ChangePasswordException.weakPassword()` (mã `weak_password`, status 400). Nếu thành công (`applied = true`) → trả về `Mono.empty()`.
-
-**Thứ tự chạy負荷:** `verifyCurrentPassword` chạy **trước** `lookupAndReset` — người gọi chưa chứng thực không bao giờ tra cứu được realm.
-
-**Ví dụ request:**
 ```http
 POST /api/v1/account/change-password
 Content-Type: application/json
 
-{
-  "username": "b22dckh024",
-  "currentPassword": "oldPassword123",
-  "newPassword": "NewPassword456"
-}
+{"username":"b22dckh024","currentPassword":"<current>","newPassword":"<new-policy-compliant>"}
 ```
 
-**Ví dụ response (204):** Rỗng (không body) — thành công.
+Response: `204 No Content`.
 
-**Ví dụ response (400, mật khẩu sai/user không tồn tại):**
-```json
-{
-  "status": 400,
-  "message": "current_password_invalid",
-  "data": null
-}
+## 4. Exception handlers
+
+| Handler | Input/error | Output |
+|---|---|---|
+| `handleChangePassword(ChangePasswordException)` | Lỗi nghiệp vụ/service có code và status đã định nghĩa | HTTP `ex.status()`, body `{status,message:ex.code(),data:null}`; cause chỉ log |
+| `handleValidation(HandlerMethodValidationException)` | Validation handler arguments | 400 + `validation_failed` |
+| `handleUnreadableBody(ServerWebInputException)` | JSON không đọc được, body thiếu/sai shape | 400 + `validation_failed` |
+| `handleUnexpected(Exception)` | Lỗi không dự kiến | log stacktrace phía server; 500 + `internal_error` |
+| `validationFailed()` private static | Tạo response validation đồng nhất | 400 + `validation_failed` |
+
+## 5. Mã phản hồi
+
+| HTTP | `message` | Điều kiện |
+|---:|---|---|
+| 204 | Không có body | Đổi mật khẩu thành công |
+| 400 | `current_password_invalid` | Password hiện tại sai **hoặc** username không tồn tại |
+| 400 | `weak_password` | Keycloak từ chối password mới theo realm policy |
+| 400 | `validation_failed` | Field blank/thiếu, JSON malformed hoặc body không hợp lệ |
+| 502 | `identity_provider_unavailable` | Keycloak không truy cập được trong verify/lookup/reset |
+| 500 | `internal_error` | Lỗi ngoài các nhóm dự kiến |
+| 404 | Không có response DTO bảo đảm | Controller không được đăng ký khi `rate-limit.enabled` false; routing tùy gateway config |
+
+## 6. Mã nguồn hỗ trợ và data-flow
+
+- `ChangePasswordRequest.of(username,currentPassword,newPassword)`: factory đặt tên; Jackson vẫn bind canonical record constructor. Không có normalize/trim password trong DTO.
+- `ApiEnvelope.error(HttpStatus,message)`: chuyển `HttpStatus.value()` thành integer, luôn đặt `data=null`.
+- `PasswordChangeService.changePassword`: validate lần hai rồi gọi `verifyCurrentPassword`.
+- `verifyCurrentPassword`: xác thực hiện tại, map provider exception, chỉ password đúng mới đi tiếp.
+- `lookupAndReset`: lookup tài khoản rồi reset; `switchIfEmpty` được đặt sau `onErrorMap` để phân biệt provider error với username vắng mặt.
+- Controller không trả `userId`, password, Keycloak token hoặc admin response về trình duyệt.
+
+```text
+Browser
+  └─ POST JSON {username,currentPassword,newPassword}
+       └─ ChangePasswordController.changePassword
+            └─ PasswordChangeService.changePassword
+                 ├─ blank? → 400 validation_failed
+                 └─ verifyPassword(username,currentPassword)
+                      ├─ provider lỗi → 502 identity_provider_unavailable
+                      ├─ false → 400 current_password_invalid
+                      └─ true → findUserId(username)
+                           ├─ empty → 400 current_password_invalid
+                           └─ id → resetPassword(id,newPassword)
+                                ├─ provider lỗi → 502 identity_provider_unavailable
+                                ├─ applied=false → 400 weak_password
+                                └─ applied=true → 204 No Content
 ```
 
-**Ví dụ response (400, mật khẩu mới yếu):**
-```json
-{
-  "status": 400,
-  "message": "weak_password",
-  "data": null
-}
-```
+## 7. Walkthrough từng câu lệnh trong Controller và Service
 
-**Ví dụ response (400, thiếu trường):**
-```json
-{
-  "status": 400,
-  "message": "validation_failed",
-  "data": null
-}
-```
+### 7.1 Khai báo và handler `ChangePasswordController.changePassword`
 
-**Ví dụ response (502, Keycloak không khả dụng):**
-```json
-{
-  "status": 502,
-  "message": "identity_provider_unavailable",
-  "data": null
-}
-```
+| Source | Tác dụng |
+|---|---|
+| `@RestController`, `@RequestMapping("/api/v1/account")` | Đăng ký handler MVC và prefix route. |
+| `@ConditionalOnProperty(prefix="rate-limit", name="enabled", havingValue="true")` | Chỉ tạo bean khi property bằng chuỗi `true`; đây là điều kiện tồn tại của route, không triển khai rate limiter. |
+| `@RequiredArgsConstructor` + field `private final PasswordChangeService` | Lombok sinh constructor để Spring inject service. |
+| `@PostMapping("/change-password")` | Đăng ký POST endpoint dưới prefix. |
+| `@Valid @RequestBody ChangePasswordRequest request` | Spring đọc JSON thành record và chạy validation constraints trước thân hàm. |
+| `passwordChangeService.changePassword(request)` | Bắt đầu reactive service flow; lỗi từ Mono vẫn là lỗi, không bị catch trong handler. |
+| `.then(Mono.fromSupplier(() -> ResponseEntity.noContent().build()))` | Chờ upstream Mono hoàn tất rồi mới tạo ResponseEntity 204. `then` bỏ giá trị upstream; nếu upstream lỗi thì supplier không chạy và exception handlers nhận lỗi. |
 
-**Mã lỗi (qua `@ExceptionHandler`):**
+### 7.2 Các handler lỗi và `validationFailed()`
 
-| Mã | Nguyên nhân | Ném từ / Xử lý bởi |
-|----|-------------|---------------------|
-| 400 | `current_password_invalid` — mật khẩu hiện tại sai **hoặc** user không tồn tại (cùng mã) | `ChangePasswordException.currentPasswordInvalid()` → `handleChangePassword` |
-| 400 | `weak_password` — mật khẩu mới không đạt policy realm | `ChangePasswordException.weakPassword()` → `handleChangePassword` |
-| 400 | `validation_failed` — trường thiếu/blank | `ChangePasswordException.validationFailed()`, `HandlerMethodValidationException`, `ServerWebInputException` |
-| 502 | `identity_provider_unavailable` — Keycloak không khả dụng | `ChangePasswordException.identityProviderUnavailable(cause)` → `handleChangePassword` |
-| 500 | Lỗi không mong muốn (safety net) | `handleUnexpected` → `internal_error` |
+| Source statement | Tác dụng |
+|---|---|
+| `handleChangePassword`: `if (ex.getCause() != null)` | Chỉ log khi có provider cause; lỗi nghiệp vụ không có cause thì không ghi warning này. |
+| `log.warn(..., ex.code(), ex.getCause())` | Giữ cause trong log để chẩn đoán; response chỉ lộ machine code. |
+| `ResponseEntity.status(ex.status()).body(ApiEnvelope.error(...))` | Dùng status/code gắn trên exception; lỗi không chuyển thành success response. |
+| `handleValidation(...)` → `return validationFailed()` | Không tự dựng detail từ exception; chuẩn hóa Bean Validation handler error về cùng factory. |
+| `handleUnreadableBody(...)` → `return validationFailed()` | JSON thiếu/sai shape đi cùng mã 400 `validation_failed`. |
+| `handleUnexpected`: `log.error(..., ex)` | Ghi stack trace server-side cho lỗi ngoài dự kiến. |
+| `ResponseEntity.status(INTERNAL_SERVER_ERROR)...` | Trả 500 envelope với code cố định `internal_error`; không gửi exception message. |
+| `validationFailed()` tạo `ResponseEntity.status(BAD_REQUEST)` | Chọn HTTP 400. |
+| `.body(ApiEnvelope.error(BAD_REQUEST, "validation_failed"))` | Tạo body `{status:400,message:"validation_failed",data:null}`; factory chuyển enum status thành số nguyên. |
 
----
+### 7.3 `PasswordChangeService.changePassword`
 
-## 4. Các `@ExceptionHandler` trong controller
+| Câu lệnh | Tác dụng/nhánh |
+|---|---|
+| `StringUtils.hasText(request.username())` | Kiểm tra username khác null/rỗng/whitespace. |
+| Các điều kiện `currentPassword()` và `newPassword()` | Áp cùng phép kiểm tra cho hai mật khẩu; dùng `||` nên gặp field đầu tiên blank thì các biểu thức sau có thể short-circuit. |
+| Nhánh `return Mono.error(validationFailed())` | Trả lỗi reactive 400, không gọi Keycloak. Đây là kiểm tra phòng thủ bổ sung ngoài `@Valid`. |
+| `return verifyCurrentPassword(request)` | Chỉ khi ba field đều có text mới bắt đầu verify; method trả Mono rỗng khi hoàn tất thành công. |
 
-| Handler | Xử lý |
-|---------|-------|
-| `handleChangePassword(ChangePasswordException ex)` | Trả về envelope với `status = ex.status()`, `message = ex.code()`. Cause được log để chẩn đoán, không gửi tới client. |
-| `handleValidation(HandlerMethodValidationException ex)` | Trả về `validation_failed`, status 400. |
-| `handleUnreadableBody(ServerWebInputException ex)` | Trả về `validation_failed`, status 400 (JSON không đọc được / thiếu body). |
-| `handleUnexpected(Exception ex)` | Safety net: log error, trả về `internal_error`, status 500 — để envelope shape vẫn được bảo toàn (Spring default error body có keys frontend không nhận diện). |
+### 7.4 `verifyCurrentPassword(request)`
 
----
+| Operator/câu lệnh | Tác dụng/nhánh |
+|---|---|
+| `keycloak.verifyPassword(username,currentPassword)` | Xác thực credential hiện tại trước khi tra user ID; thứ tự này ngăn dò username. |
+| `.onErrorMap(error -> identityProviderUnavailable(error))` | Đổi provider failure thành exception nghiệp vụ 502; kết quả boolean không bị đổi. |
+| `.flatMap(correct -> ...)` | Chờ boolean rồi chọn nhánh bất đồng bộ. |
+| `correct ? lookupAndReset(request) : Mono.error(currentPasswordInvalid())` | `true` mới cho tra cứu/reset; `false` tạo cùng lỗi 400 cho mọi username. |
 
-## 5. Mã lỗi tóm tắt
+### 7.5 `lookupAndReset(request)`
 
-| Mã | Nguyên nhân | Ném từ |
-|----|-------------|--------|
-| 400 | `current_password_invalid`: mật khẩu sai hoặc user không tồn tại | `ChangePasswordException.currentPasswordInvalid()` |
-| 400 | `weak_password`: mật khẩu mới không đạt policy | `ChangePasswordException.weakPassword()` |
-| 400 | `validation_failed`: thiếu trường / JSON không hợp lệ | `ChangePasswordException.validationFailed()` / validation handler |
-| 502 | `identity_provider_unavailable`: Keycloak không khả dụng | `ChangePasswordException.identityProviderUnavailable()` |
-| 500 | Lỗi không mong muốn | `handleUnexpected` |
+| Operator/câu lệnh | Tác dụng/nhánh |
+|---|---|
+| `keycloak.findUserId(username)` | Tra user sau khi chứng minh được mật khẩu hiện tại; kết quả là Mono có thể rỗng. |
+| `.onErrorMap(...)` | Chuyển lỗi provider thành 502 trước khi xử lý empty. |
+| `.switchIfEmpty(Mono.defer(...currentPasswordInvalid()))` | Chỉ xử lý Mono rỗng (username không có) thành cùng lỗi sai password; `defer` tạo lỗi tại lúc subscription và vị trí sau `onErrorMap` giữ nguyên lỗi provider đã map. |
+| `.flatMap(userId -> keycloak.resetPassword(...))` | Chỉ khi tìm được ID mới gọi reset mật khẩu mới. |
+| `.onErrorMap(...)` trên reset | Chuyển lỗi gọi provider/reset thành 502. |
+| `.flatMap(applied -> applied ? Mono.empty() : Mono.error(weakPassword()))` | `true` hoàn tất rỗng để controller phát 204; `false` nghĩa policy Keycloak từ chối password và phát lỗi 400. |
 
----
+### 7.6 DTO factory và envelope helper
 
-## 6. Luồng dữ liệu từ đầu đến cuối (ví dụ người dùng đổi mật khẩu)
-
-```
-Người dùng (FE, chưa có token vì forced change)
-   │ POST /api/v1/account/change-password
-   │    body: { username, currentPassword, newPassword }
-   ▼
-Gateway: ChangePasswordController.changePassword()
-   │ 1. Nhận ChangePasswordRequest (đã @Valid)
-   │ 2. Gọi PasswordChangeService.changePassword(request)
-   ▼
-PasswordChangeService.changePassword()
-   │ 3. Kiểm tra 3 trường không blank (validation_failed nếu thiếu)
-   │ 4. verifyCurrentPassword(username, currentPassword) → Keycloak verifyPassword
-   │    - Sai → current_password_invalid (400)
-   │    - Keycloak lỗi → identity_provider_unavailable (502)
-   │ 5. lookupAndReset: findUserId(username)
-   │    - Không tìm thấy → current_password_invalid (400, cùng mã với sai mật khẩu)
-   │    - Tìm thấy → resetPassword(userId, newPassword)
-   │       - Mới yếu → weak_password (400)
-   │       - Thành công → Mono.empty()
-   │ 6. Trả về Mono<Void> thành công
-   ▼
-ChangePasswordController.changePassword()
-   │ 7. Trả về 204 No Content (không body)
-   ▼
-FE nhận 204 → cho phép người dùng đăng nhập lại bằng mật khẩu mới
-```
-
----
-
-*Tài liệu này là phần của bộ dokument chi tiết luồng API theo plan mode, nằm trong thư mục `docs/api/docs/api-gateway/`. Tiếp theo sẽ viết tài liệu cho `UserImportController`.*
+| Source | Tác dụng |
+|---|---|
+| `ChangePasswordRequest.of(username,currentPassword,newPassword)` | Factory đặt tên gọi canonical record constructor với đúng thứ tự ba field; không trim/hash/normalize password. Jackson không cần gọi factory mà bind record constructor. |
+| `new ApiEnvelope(status.value(), message, null)` trong `ApiEnvelope.error` | Chuyển `HttpStatus` thành integer cho field `status`, giữ machine code và đặt `data=null`; helper không tự tạo ResponseEntity hay đổi HTTP status line. |

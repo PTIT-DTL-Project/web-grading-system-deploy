@@ -439,3 +439,155 @@ FE (poll sau khi nộp)
       → getBySubmissionId
       ← [{ id, planId, scope, score, maxScore, status, summaryLog, latest, steps:[…] }]
 ```
+
+## 9. Walkthrough câu lệnh theo source
+
+### 9.1 Wiring và `weightedScoreByPlan`
+
+| Source statement | Ý nghĩa thực thi |
+|---|---|
+| Constructor 4 tham số có `@Autowired` | Spring inject repository, client, tracer và gán từng field; `tracer` có thể được inject khi tracing bật. |
+| Constructor 3 tham số | Ủy quyền constructor đầy đủ với `tracer=null`, phục vụ nơi khởi tạo/test không có tracing. |
+| `ConcurrentHashMap<UUID,CachedPlans>` và TTL 5 phút | Cache trọng số theo assignment, có thể truy cập an toàn đồng thời; bản thân cache không tự expire mà hàm đọc kiểm tra TTL. |
+| `findByAssignmentIdInAndStudentId(assignmentIds, studentId)` | Nạp result rows của sinh viên trong các assignment được yêu cầu. |
+| `if (rows.isEmpty()) return BigDecimal.ZERO` | Không có attempt nào được biểu diễn thành 0, khác với có attempt nhưng không chấm được. |
+| `stepsByResultIds(rows)` | Nạp step evidence theo lô, tránh query step cho từng result trong luồng này. |
+| `perPlanBests(rows, stepsByResult)` | Quy đổi từng result thành best score mỗi plan. |
+| `coursePlanWeights(new HashSet<>(assignmentIds))` | Loại assignment trùng trước khi gọi/cache plan weights. |
+| `maxPerPlanAverage(...)` | Tính công thức hai tầng; có thể trả null nếu không có attempt scorable. |
+
+### 9.2 `weightedScoreByPlanBatch`
+
+| Câu lệnh | Ý nghĩa/nhánh |
+|---|---|
+| Kiểm tra null/rỗng của hai list | Nếu thiếu assignment hoặc student thì trả `Map.of()` immutable và không chạm repository. |
+| `findByAssignmentIdInAndStudentIdIn(...)` | Lấy rows cho tất cả assignments/students trong một lần truy vấn. |
+| `stepsByResultIds(rows)` và `coursePlanWeights(...)` | Tính trước hai dữ liệu dùng chung cho từng sinh viên. |
+| `new LinkedHashMap<>()` cho `byStudent` | Giữ thứ tự row khi gom dữ liệu; `computeIfAbsent(...).add(row)` tạo bucket cho student đầu tiên rồi thêm mọi row. |
+| `new LinkedHashMap<>()` cho `out` | Kết quả giữ thứ tự của `studentIds` khi được put. |
+| `new HashSet<>(assignmentIds)` | Tạo tập dùng chung cho `maxPerPlanAverage`. |
+| `for (UUID sid : studentIds)` | Duyệt input students, bao gồm người không có result row. |
+| `byStudent.getOrDefault(sid, List.of())` | Sinh viên không có bucket được xem là không có attempts. |
+| `attempts.isEmpty()` → `out.put(sid, ZERO); continue` | Ghi 0 cho chưa nộp và bỏ phần tính best của student đó. |
+| Hai dòng `perPlanBests` + `out.put(...maxPerPlanAverage...)` | Với student có rows, tính riêng best rồi lưu score; null được phép làm value trong `LinkedHashMap`. |
+| `return out` | Trả map mutable nội bộ đã hoàn tất; method không bọc bằng immutable map. |
+
+### 9.3 `maxPerPlanAverage`
+
+| Câu lệnh/khối | Ý nghĩa |
+|---|---|
+| `perPlan.best()` và `perPlan.carried()` | Tách score/result tốt nhất khỏi weight fallback đọc từ result rows. |
+| `if (best.isEmpty()) return null` | Không có plan nào chấm được thì không thể tạo điểm; course weights một mình không biến attempt failed thành 0. |
+| Tạo `LinkedHashMap plansByAssignment` | Giữ nhóm assignment rồi mới tính weighted average nội bộ. |
+| Vòng `assignmentIds` | Lấy weights từ course-service cache/response; chỉ chép assignment khi weights tồn tại và không rỗng. |
+| `new LinkedHashMap<>(weights)` | Sao chép để có thể bổ sung plan lấy từ result mà không sửa map cache. |
+| Vòng `best.keySet()` | Bổ sung plan có result nhưng course-service không trả plan. |
+| `computeIfAbsent(...).putIfAbsent(planId, carried.getOrDefault(key, 1))` | Tạo nhóm assignment nếu thiếu; course weight có sẵn không bị ghi đè, nếu thiếu thì dùng carried weight hoặc 1. |
+| `plansByAssignment.isEmpty()` | Trả null nếu sau hai nguồn không có plan nào để tính. |
+| Khởi tạo `assignmentSum=ZERO`, `scoredAssignments=0` | Chuẩn bị tổng điểm assignment và mẫu số tầng 2. |
+| Vòng entry assignment | Mỗi assignment có weightedSum/weightTotal riêng; weight không so chéo giữa assignments. |
+| Vòng plan: `weight`, `BigDecimal.valueOf(weight)` | Chuyển trọng số nguyên sang decimal. |
+| `best.containsKey(PlanKey) ? best...score() : ZERO` | Plan không có result được tính điểm 0 nhưng vẫn được cộng weight vào mẫu số. |
+| Cập nhật `weightedSum` và `weightTotal` | Cộng score×weight và mọi weight của plan. |
+| `weightTotal.signum() == 0` → `continue` | Không tính assignment có tổng weight 0, không tăng số assignment tầng 2. |
+| `weightedSum.divide(weightTotal, 6, HALF_UP)` | Tính điểm nội bộ assignment với scale 6 để không làm tròn sớm về 2 chữ số. |
+| `scoredAssignments++` | Mỗi assignment có mẫu số khác 0 đóng góp đúng một phiếu ở tầng 2. |
+| `scoredAssignments == 0` → null | Không có assignment nào có thể tính. |
+| Chia `assignmentSum` cho số assignment ở scale 2 `HALF_UP` | Là lần làm tròn cuối của kết quả cross-assignment. |
+
+### 9.4 `perPlanBests`, `higher`, `gradedRows`, `normalized`
+
+| Method/câu lệnh | Ý nghĩa |
+|---|---|
+| `perPlanBests`: tạo hai `LinkedHashMap` | Lưu best attempt và carried weight theo thứ tự gặp. |
+| Vòng `for (Result r : rows)` | Phân loại từng attempt. |
+| Điều kiện `scope == PLAN && planId != null` | Chỉ row PLAN có plan ID dùng score tổng của row; các row khác đi qua decomposition FULL/legacy. |
+| `normalized(score,maxScore)` và `if (n != null)` | Row PLAN score null/max null/max zero bị bỏ qua, không tạo best hoặc carried weight. |
+| `best.merge(key, new PlanBest(...), ResultService::higher)` | Insert lần đầu hoặc gọi `higher` để giữ score lớn hơn; tie giữ row cũ. |
+| `carried.putIfAbsent(key, planWeight != null ? planWeight : 1)` | Chỉ ghi fallback weight đầu tiên cho key. |
+| Nhánh FULL/legacy `planSubtotals(stepsByResult.getOrDefault(...))` | Không có step rows thì dùng list rỗng, tạo map không có plan subtotal. |
+| Vòng subtotals và `best.merge(...)` | Mỗi plan subtotal của run được ghép với cùng Result row làm evidence. |
+| `higher`: so sánh null trước | Hai score null thì trả `a`; chỉ một null thì giữ bên không null. |
+| `bScore.compareTo(aScore) > 0 ? b : a` | Thay best chỉ khi b lớn hơn; bằng nhau giữ a, tức attempt gặp trước. |
+| `gradedRows`: lấy ID row từ `perPlanBests(...).best().values()` | Dựa cùng logic score để xác định row evidence. |
+| `.collect(toSet())` rồi lọc attempts | Tập hợp result ID của ít nhất một plan best; lọc giữ thứ tự nguồn `attempts`. |
+| `if (!rows.isEmpty()) return rows` | Ưu tiên row thực sự dùng tính điểm. |
+| Fallback lọc `Boolean.TRUE.equals(latest)` | Nếu không có evidence scorable, hiển thị các row latest để màn chi tiết không trống. |
+| `normalized`: null score/max hoặc `maxScore.signum()==0` | Trả null thay vì chia lỗi. |
+| `score.multiply(TEN).divide(maxScore,4,HALF_UP)` | Quy đổi về thang 10, scale 4; không thay entity gốc. |
+
+### 9.5 `planSubtotals` và `stepsByResultIds`
+
+| Câu lệnh | Ý nghĩa |
+|---|---|
+| Hai `LinkedHashMap` `ran`/`passed` | Tích lũy trọng số tổng và trọng số đạt theo plan. |
+| Vòng steps, `planId == null` → `continue` | Step không thể quy cho plan bị bỏ hoàn toàn. |
+| `w = weight != null ? weight : 1` | Thiếu weight dùng 1. |
+| `ran.merge(planId, w, Integer::sum)` | Mọi step được cộng vào mẫu số, kể cả skipped/failed. |
+| `!TRUE(skipped) && TRUE(passed)` | Chỉ step không skipped và passed đúng boolean mới được cộng vào tử số; short-circuit skipped trước. |
+| `passed.merge(...)` | Cộng weight đạt cho plan. |
+| Tạo `out` rồi vòng `ran.entrySet()` | Chỉ các plan có step được xét. |
+| `value != null && value != 0` | Bỏ tổng ran bằng 0; không chia cho zero. |
+| `TEN * passed.getOrDefault(plan,0) / ran` | Tính điểm thang 10 scale 4; không có weight đạt thì tử là 0. |
+| `stepsByResultIds`: `rows.isEmpty()` | Trả map immutable rỗng, không query repository. |
+| `findByResultIdIn(rows.stream().map(Result::getId).toList())` | Một truy vấn lấy steps cho toàn bộ result IDs. |
+| `.stream().collect(groupingBy(StepResult::getResultId))` | Gom step theo resultId để downstream tra cứu bằng map. |
+
+### 9.6 `coursePlanWeights`
+
+| Câu lệnh/nhánh | Ý nghĩa |
+|---|---|
+| Tạo `out`, chụp `now` một lần | Map kết quả và mốc thời gian chung cho lượt xử lý. |
+| Vòng assignment IDs | Mỗi assignment được tra cache riêng. |
+| `planWeightCache.get(assignmentId)` | Lấy cache entry nếu đã có. |
+| `cached != null && now - atMillis < TTL` | Hit chỉ khi entry còn hạn; ghi weight vào out rồi `continue`, không gọi Feign. |
+| `new LinkedHashMap weights` | Chuẩn bị map weight cho cache miss. |
+| `if (tracer == null)` | Gọi Feign trực tiếp ở môi trường không có tracer. |
+| Nhánh có tracer: `nextSpan().name(...).start()` | Tạo span riêng cho call downstream. |
+| `try (Tracer.SpanInScope scope = tracer.withSpan(span))` | Đặt span làm current trong lúc gọi Feign; resource scope tự đóng khi thoát try. |
+| `plansClient.plans(assignmentId)` | Lấy plan/weight từ course-service. |
+| `plans != null` và vòng PlanWeight | Null response không gây vòng lặp; row chỉ thêm khi `id != null`; weight null dùng 1. |
+| `catch (Throwable ex)` trong tracing branch | Đánh dấu span error nếu span tồn tại rồi rethrow; không biến Error thành response bình thường tại đây. |
+| `finally { span.end() }` | Kết thúc span trên cả success/failure. |
+| `planWeightCache.put(... new CachedPlans(weights, now))` | Chỉ cache sau khi call/parsing thành công; kể cả danh sách null cũng cache map rỗng trong 5 phút. |
+| `out.put(assignmentId, weights)` | Trả weights cho caller. |
+| Outer `catch (Exception e)` | Log warn và không cache exception; caller fallback sang carried weights. Error không thuộc `Exception` không bị outer catch này nuốt. |
+| `return out` | Map thiếu assignment chính là dấu hiệu Feign lỗi hoặc assignment chưa có weight trả về. |
+
+### 9.7 `getByAssignment`, `getBySubmissionId` và mapper
+
+| Câu lệnh | Ý nghĩa |
+|---|---|
+| `findByAssignmentId(assignmentId)` | Lấy result rows của assignment; quyền owner được course-service kiểm trước khi gọi theo source comment. |
+| Nếu `studentUserId != null`, stream filter theo ID | Giới hạn dữ liệu cho một student; null giữ toàn bộ class. |
+| Rows rỗng → `List.of()` | Trả collection immutable rỗng, không query steps/plan weights. |
+| `stepsByResultIds` + `coursePlanWeights(Set.of(assignmentId))` | Nạp evidence theo lô và weights trước khi grouping. |
+| `byStudent.computeIfAbsent(...).add(row)` | Gom attempts của từng student theo thứ tự xuất hiện. |
+| `byStudent.forEach` | Với mỗi student, tính per-plan best rồi tạo một group. |
+| `maxPerPlanAverage(...)` | Dùng cùng công thức với transcript; có thể null nếu không có score scorable. |
+| `gradedRows(...).stream().map(...)` | Chỉ map rows cấu thành score, hoặc latest fallback; step list được lấy từ batch map. |
+| `includeSteps ? steps : null` | False truyền null cho mapper để response thể hiện “không yêu cầu”; true truyền list, kể cả list rỗng. |
+| `getBySubmissionId`: repository stream | Lấy mọi result của submission, map từng row rồi `.toList()`. |
+| `findByResultId(result.getId())` | Với mỗi result, truy vấn riêng step rows; source hiện tại là N+1 theo số result. |
+| `toResponse` builder | Copy IDs, score/status/time/evidence; enum scope/status thành `.name()` nếu không null; steps null giữ null, còn list được map qua `toStepResponse`. |
+| `toStepResponse` builder | Copy từng field evidence; `stepType` enum thành name hoặc null; không redact hoặc lọc ở mapper này. |
+
+### 9.8 `createResult(request)`
+
+| Câu lệnh/khối | Ý nghĩa/nhánh |
+|---|---|
+| `@Transactional` | Bao các thay đổi latest, insert result và step rows trong cùng transaction. |
+| Điều kiện bốn field bắt buộc | Bất kỳ ID bắt buộc hoặc score null thì ném `IllegalArgumentException` trước query/write. |
+| Parse `status` | Null dùng `DONE`; ngược lại `ResultStatus.valueOf` yêu cầu enum spelling đúng. |
+| `catch (IllegalArgumentException)` của status | Đổi lỗi parse sang message `Unknown result status: ...`. |
+| `scope = planId == null ? FULL : PLAN` | Suy scope từ plan ID, không đọc scope từ request. |
+| Chọn query previous theo scope | FULL tìm tất cả latest của student+assignment; PLAN chỉ tìm đúng plan. |
+| Vòng previous `setLatest(false)` | Hạ cờ ở entity đang được transaction quản lý. |
+| `saveAllAndFlush(previous)` | Flush UPDATE hạ latest trước INSERT mới để tránh unique index collision; source gọi cả khi list rỗng. |
+| `Result.builder()` | Map request fields vào entity, gán scope, default maxScore `10.00`, status đã parse, latest true và completedAt hiện tại. |
+| `resultRepository.save(...)` | Persist parent trước để lấy `result.getId()` cho step rows. |
+| `if (request.getStepResults() != null)` | Null nghĩa không tạo step rows; empty list thì vào nhánh nhưng không iterate. |
+| Vòng item và parse stepType | Null default `HTTP_REQUEST`; value khác phải khớp `StepType.valueOf`, sai thì ném IllegalArgumentException và transaction rollback. |
+| Build `StepResult` | Gán resultId, thông tin plan/step/type; passed/skipped chỉ true khi `Boolean.TRUE`; weight default 1, score default ZERO; evidence fields copy nguyên văn. |
+| `stepResultRepository.save(...)` | Persist từng item trong vòng lặp (không dùng saveAll). |
+| `return result.getId()` | Trả ID parent mới; response HTTP do controller bọc phía ngoài. |

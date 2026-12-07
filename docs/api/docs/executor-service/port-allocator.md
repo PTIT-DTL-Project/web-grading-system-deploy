@@ -25,21 +25,22 @@ vì sao điểm bắt đầu ngẫu nhiên, và cách tránh trùng cổng app/D
 ## 3. `claim()`
 
 1. Chọn `startIdx = random.nextInt(range)`.
-2. `used.nextClearBit(startIdx)`; nếu vượt cuối dải thì quay về `nextClearBit(0)` — tìm
-   vòng tròn.
+2. `used.nextClearBit(startIdx)`; nếu kết quả ban đầu vượt cuối dải thì quay về `nextClearBit(0)`. Sau khi vòng probe bắt đầu, source không quay về đầu dải khi đi hết cuối dải.
 3. Với từng bit trống:
    - Đánh dấu đã dùng **trước** khi thử bind.
    - `isBindable(port)`: mở `ServerSocket` với `setReuseAddress(false)`, bind
-     `0.0.0.0:port`, đóng ngay. Bind được → trả cổng.
+     `0.0.0.0:port`, đóng ngay. Bind được → trả cổng; socket đóng sau probe nên không giữ chỗ
+     đến lúc Docker publish.
    - Bind lỗi → giữ bit đã bật (không bao giờ cấp lại trong vòng đời JVM) và thử cổng kế.
-4. Hết dải → `IllegalStateException` với `NO_FREE_PORTS_PREFIX + "20000-30000"`.
+4. Hết phần dải từ `startIdx` đến cuối → `IllegalStateException` với `NO_FREE_PORTS_PREFIX + "20000-30000"`. Do implementation chỉ wrap trước khi bắt đầu vòng probe, có thể báo hết dù còn cổng trống ở phần thấp hơn start index.
 
 ### Vì sao cần bind probe
 
 K8s netns cách ly pod, nên chỉ va chạm trong pod mới đáng lo. Nhưng một container sót lại
 từ lần boot compose thất bại vẫn giữ cổng host trong netns của pod; BitSet không biết điều
-đó. Probe phát hiện đúng trường hợp này, tránh lỗi `port is already allocated` khi boot
-(sự cố 2026-10-29: `Bind for 0.0.0.0:20000 failed`).
+đó. Probe có thể phát hiện trường hợp này và giảm lỗi `port is already allocated` khi boot
+(sự cố 2026-10-29: `Bind for 0.0.0.0:20000 failed`), nhưng do đóng socket ngay sau bind, nó
+không loại bỏ race nếu process khác chiếm cổng trước khi Docker publish.
 
 ### Vì sao điểm bắt đầu ngẫu nhiên
 
@@ -61,7 +62,7 @@ trong `finally` sau khi container dừng.
 
 | Tình huống | Hành vi |
 |---|---|
-| Hết cổng | `IllegalStateException` — job `FAILED` với thông điệp rõ |
+| Không tìm thấy cổng trong đoạn được quét | `IllegalStateException` — job `FAILED`; do thiếu wrap sau probe failure, có thể còn clear port phía dưới điểm bắt đầu chưa thử |
 | Cổng bị chiếm bởi process ngoài JVM | Bit giữ nguyên vĩnh viễn, thử cổng khác |
 | `release` cổng chưa cấp | Clear bit (vô hại) |
 | Container dừng nhưng chưa nhả cổng kịp | Bit đã clear; lần `claim` sau probe lại và có thể fail tạm thời |
@@ -85,19 +86,22 @@ trong `finally` sau khi container dừng.
 
 1. `startIdx = random.nextInt(1001)` — không luôn trả 20000 (tránh hot port, giảm đụng
    container sót).
-2. `idx = used.nextClearBit(startIdx)`; vượt cuối dải → quay về `nextClearBit(0)` (wrap).
+2. `idx = used.nextClearBit(startIdx)`; chỉ khi lần tìm đầu tiên vượt cuối dải mới quay về
+   `nextClearBit(0)`.
 3. Lặp khi `idx` còn trong dải:
    - `port = 20000 + idx`; `used.set(idx)` **trước** khi thử bind.
    - `isBindable(port)` → trả port.
-   - Không bind được (container sót giữ port) → giữ nguyên bit đã set (không bao giờ cấp lại
-     trong đời JVM) và sang `nextClearBit(idx + 1)`.
-4. Hết dải → ném; các bit đã thử vẫn set, lần gọi sau tiếp tục từ trạng thái đó.
+   - Không bind được (container sót giữ port) → giữ nguyên bit đã set và lấy clear bit kế tiếp
+     từ `idx + 1`; không quay vòng sau khi đã bắt đầu probe.
+4. Hết phần dải còn lại → ném; các bit đã thử vẫn set. Nếu điểm bắt đầu ở giữa dải, cổng trống
+   phía dưới điểm đó chưa chắc đã được thử ở lần gọi này.
 
 ### `private static boolean isBindable(int port)`
 
 `new ServerSocket()`, `setReuseAddress(false)`, `bind(0.0.0.0:port)`; bind được → `true`,
-`IOException` → `false`. Bind thử trong netns của pod phản ánh đúng việc Docker sẽ publish
-port đó.
+`IOException` → `false`. Socket được đóng ngay sau khi return; probe mô phỏng khả năng bind
+trong netns tại thời điểm đó nhưng không reserve port, nên vẫn có race trước khi Docker publish.
+Lỗi runtime như `SecurityException` không được helper này chuyển thành `false`.
 
 ### `synchronized int claimDbPort()`
 

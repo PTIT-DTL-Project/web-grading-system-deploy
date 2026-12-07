@@ -61,7 +61,7 @@ Chuỗi SQL nằm trong `Constant.DbSandbox`, có `.formatted(database)`.
 | `db_type` lạ | Rơi vào nhánh mặc định PG |
 | DB đang có connection mở (PG) | Đã terminate trước khi drop |
 | Timeout/reset lỗi | `RuntimeException` → job `FAILED` |
-| Tên database chứa ký tự lạ | Không kiểm tra ở đây — `DbDialect.requireSafeDatabase` chỉ áp cho JDBC URL; SQL drop dùng chuỗi cấu hình nên cần cấu hình tin cậy từ course-service |
+| Tên database chứa ký tự lạ | Executor không validate target name trước khi nội suy vào SQL DROP/CREATE; `requireSafeDatabase` chỉ kiểm tra tên system database dùng trong JDBC URL. Luồng course-service hiện validate `connection.database` bằng `[A-Za-z0-9_$]+`, nhưng executor dựa vào validation upstream. |
 
 ## 5. Liên kết
 
@@ -103,10 +103,50 @@ bằng DB hệ thống (`mysql` cho MySQL/MariaDB, `postgres` cho phần còn l�
 ### `String getDropSql(String dbType, String database)`
 
 `switch`: MySQL/MariaDB → `MYSQL_DROP_DB`, còn lại → `PG_DROP_DB`; `formatted(database)`.
-`database` đã qua `requireSafeDatabase` khi dựng URL, nhưng hàm này không tự kiểm tra — gọi
-trực tiếp với chuỗi lạ có thể tạo SQL sai.
+Target `database` không được `requireSafeDatabase` kiểm tra tại đây: JDBC URL của callback
+được dựng từ system database sau khi `buildSystemConfig` thay thế field này. Target được
+nội suy thẳng vào SQL, nên executor phụ thuộc vào validation `[A-Za-z0-9_$]+` upstream; gọi
+helper trực tiếp với chuỗi không hợp lệ có thể tạo SQL không an toàn.
 
 ### `String getCreateSql(String dbType, String database)`
 
 Tương tự với `MYSQL_CREATE_DB` / `PG_CREATE_DB`, giữ nguyên charset/collation mặc định của
 image. Luôn chạy ngay sau DROP trong cùng action.
+
+## Walkthrough từng câu lệnh theo source
+
+### Constructor và `resetDatabase(connectionConfig, hostPort)`
+
+| Câu lệnh/nhánh | Tác dụng |
+|---|---|
+| Constructor gán `db`, `mapper` | Giữ helper JDBC và Jackson mapper làm dependency; class không dùng Lombok-generated constructor. |
+| `connBlock = connectionConfig.path(CONNECTION)` | Lấy phần connection từ config; input null không có guard. |
+| `database = ...asString("")` | Đọc DB target, thiếu/null chuyển thành chuỗi rỗng. |
+| `database.isBlank()` | Blank trả về ngay, không mở kết nối hoặc ghi log. |
+| Đọc `dbType` với `DEFAULT_DB_TYPE` | Thiếu key dùng postgres; giá trị hiện có không được normalize ở executor. |
+| `buildSystemConfig(connectionConfig, dbType)` | Tạo copy độc lập và đổi DB đích sang database hệ thống để có thể drop target. |
+| `db.withConnection(...RESET_TIMEOUT_MS, callback)` | Mở kết nối vào system database bằng hostPort và timeout cố định. Target DB không phải database của JDBC session. |
+| `conn.createStatement()` | Tạo statement dùng cho các lệnh quản trị; try-with-resources sẽ đóng. |
+| Nếu `"postgres".equals(dbType)` | Chỉ literal postgres mới chạy `PG_TERMINATE_CONNECTIONS`; mariadb/mysql bỏ qua. |
+| `stmt.execute(PG_TERMINATE_CONNECTIONS.formatted(database))` | Nội suy target name vào câu kết thúc session PostgreSQL; không dùng bind parameter. |
+| `stmt.execute(getDropSql(...))` | Drop database nếu tồn tại theo template dialect. |
+| `stmt.execute(getCreateSql(...))` | Tạo database trắng ngay sau drop; không có transaction bao quanh hai lệnh. |
+| `catch (SQLException e)` | Bọc thành `RuntimeException` có tên target database và giữ cause; lỗi runtime khác không bị catch. |
+
+### `buildSystemConfig(connectionConfig, dbType)`
+
+| Câu lệnh | Tác dụng |
+|---|---|
+| `switch (dbType)` | `mysql`/`mariadb` chọn `MYSQL_SYSTEM_DB`; mọi giá trị khác chọn `PG_SYSTEM_DB`. |
+| `conn = connectionConfig.path(CONNECTION)` | Lấy node cần copy. |
+| `mapper.createObjectNode()` | Tạo object mới, không mutate input. |
+| `conn.properties().forEach(...)` | Deep-copy từng field, gồm cả credential và field không nhận diện. |
+| `copy.put(DATABASE, systemDb)` | Ghi đè database cũ để URL trỏ tới system DB. Đây là lý do target DB không đi qua validation URL của `DbDialect`. |
+| Tạo outer ObjectNode và set CONNECTION | Định dạng lại JSON thành root config mà `DbConnectionHelper` nhận. |
+
+### `getDropSql(...)` và `getCreateSql(...)`
+
+Cả hai dùng switch chính xác trên string `dbType`: `mysql`/`mariadb` chọn template MySQL;
+nhánh còn lại chọn PostgreSQL. `.formatted(database)` nội suy target trực tiếp, không kiểm
+tra tên ở hai helper. Do đó an toàn dựa trên `StepConfigValidator` của course-service khi
+config đi qua luồng CRUD/validate thông thường; executor không lặp lại kiểm tra này.

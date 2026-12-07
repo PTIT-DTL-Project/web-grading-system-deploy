@@ -107,3 +107,53 @@ assertion trong câu SQL (`WHERE ...`) hoặc bước `DB_MIGRATION` + `HTTP_REQ
 
 Factory builder cho `AssertionDetail`; giữ `expected`/`actual` dạng `Object` để chứa cả số
 lẫn list, message do caller soạn sẵn (không i18n).
+
+## Walkthrough từng câu lệnh theo source
+
+### `type()` và setup trong `execute(ctx)`
+
+| Câu lệnh | Ý nghĩa |
+|---|---|
+| `type()` trả `Constant.DbStep.TYPE_QUERY` | Trả discriminator để registry nhận diện executor là `DB_QUERY`. |
+| `JsonNode config = ctx.getConfig()` | Lấy config hiện tại của step. |
+| `config.path(QUERY).asText("")` | Đọc SQL string; node thiếu dùng chuỗi rỗng. Source hiện dùng `asText`, khác convention Jackson 3 của repo (`asString`). |
+| `variableContext.substitute(...)` | Thay token trong SQL trước khi mở DB connection; biến missing có thể thành chuỗi rỗng. |
+| Ép `vars.get(DB_PORT)` sang `(Integer)` | Đọc cổng host do orchestrator đặt; sai kiểu có thể gây `ClassCastException`. |
+| `config.path(TIMEOUT_MS).asInt(fallback)` | Lấy timeout step; fallback là `ctx.timeoutMs` nếu khác null, nếu không 30.000 ms. |
+| `Math.ceil(timeoutMs / 1000.0)` rồi cast int | Đổi millisecond sang giây và làm tròn lên để không cắt mất phần lẻ. |
+| `started = currentTimeMillis()` | Bắt đầu duration sau khi đọc/substitute config. |
+| `new ArrayList<AssertionDetail>()` | Tạo accumulator; khi SQL lỗi, những detail đã tạo trước lỗi (thường chưa có do assertions chạy sau query) được truyền sang result. |
+| `int[] rowCount = {0}` | Dùng holder mutable để lambda JDBC callback tăng bộ đếm. |
+| `new ArrayList<String>()` cho columns | Thu nhãn cột theo đúng thứ tự metadata. |
+
+### JDBC callback và assertion config
+
+| Câu lệnh/nhánh | Ý nghĩa thực thi |
+|---|---|
+| `db.withConnection(config, hostPort, timeoutMs, conn -> ...)` | Dùng helper chọn dialect, retry kết nối và đóng connection sau callback. |
+| `conn.createStatement()` trong try-with-resources | Tạo Statement và tự close khi callback rời block, kể cả khi query lỗi. |
+| `stmt.setQueryTimeout(timeoutSeconds)` | Yêu cầu JDBC driver giới hạn thời gian query; timeout kết nối do helper quản lý là budget khác. |
+| `stmt.executeQuery(query)` | Thực thi SQL như query trả ResultSet; SQL không phải query phù hợp ném SQLException. |
+| `rs.getMetaData()` | Lấy metadata result set. |
+| Vòng `i=1..getColumnCount()` | JDBC index bắt đầu từ 1; lấy `getColumnLabel(i)` nên giữ alias `AS`, rồi append theo thứ tự. |
+| `while (rs.next()) { rowCount[0]++; }` | Đếm toàn bộ rows, không đọc/lưu cell values. |
+| `expected = config.path(EXPECTED)` và `expected.isObject()` | Chỉ kiểm assertion khi expected là JSON object; thiếu/sai type thì bỏ qua kiểm tra expected. |
+| `expected.has(ROW_COUNT)` | Nếu field hiện diện, ép sang int và so bằng với row count. |
+| `assertion(...)` cho row_count | Ghi expected/actual số và message có giá trị cụ thể; không ném khi mismatch. |
+| `expected.has(COLUMNS)` | Nếu field hiện diện, đọc cấu hình cột. |
+| `expected.get(COLUMNS).forEach(...)` | Thu expected labels, lowercase bằng locale mặc định; source không kiểm tra field có phải array trước khi gọi `forEach`. |
+| Vòng columns actual | Lowercase từng actual label. |
+| `actCols.size() == expCols.size()` | Chỉ so từng vị trí nếu hai list bằng chiều dài. |
+| Vòng index so `actCols.get(i).equals(expCols.get(i))` | So không phân biệt case do đã lowercase, nhưng vẫn phân biệt thứ tự; mismatch đặt false rồi break. |
+| `assertion(..., expCols, columns, ok, message)` | Lưu expected đã lowercase và actual labels nguyên bản; mismatch không ném. |
+
+### Nhánh kết quả và helper `assertion`
+
+| Câu lệnh | Ý nghĩa |
+|---|---|
+| `catch (SQLException e)` | Bắt SQLException từ mở kết nối, timeout JDBC, hoặc chạy query; các lỗi runtime khác không được bắt ở method này. |
+| `DbStepResults.message(e)` | Giữ nguyên message cho `DbConnectionException`/`DbStepTimeoutException`; các SQLException khác thêm prefix `SQL_EXECUTION_ERROR`. |
+| `buildResult(ERROR, details, ..., started)` | Tạo result ERROR và return ngay; không tiếp tục assertion/pass aggregation. |
+| `details.stream().allMatch(AssertionDetail::isPassed)` | Không có assertion nào thì `allMatch` trả true; assertion false chỉ đổi status FAILED, không exception. |
+| Ternary PASSED/FAILED rồi `buildResult(..., err=null, ...)` | Query thành công + mọi detail đạt → PASSED; mismatch → FAILED; lỗi message null ở nhánh thường. |
+| `assertion(...)`: `AssertionDetail.builder()` | Gán kind, expected, actual, passed, message lần lượt và build DTO; factory không đánh giá điều kiện, caller truyền kết quả đã tính. |
