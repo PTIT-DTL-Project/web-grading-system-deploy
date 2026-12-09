@@ -49,6 +49,18 @@ Thông tin một bài nộp.
 | `latest` | Boolean | Là bài nộp mới nhất hay không |
 | `createdAt` | OffsetDateTime | Thời điểm nộp |
 | `planId` | UUID | Null = nộp toàn bộ assignment; có giá trị = chọn một plan cụ thể |
+| `studentEmail` | String | Email người nộp, chụp từ header `X-User-Email` lúc tạo presigned URL (cột `student_email`, migration V2). Null với các bản ghi tạo trước V2 hoặc khi token không có claim email |
+| `studentName` | String | Họ tên người nộp, ghép từ `X-User-FirstName` + `X-User-LastName` (cột `student_name`, migration V2). Null nếu cả hai header đều rỗng |
+
+### 2.3 `SubmitterIdentity` (dto/request)
+Giá trị do controller dựng từ header của gateway rồi truyền xuống service; không phải body của request nào.
+
+| Trường | Kiểu | Mô tả |
+|--------|------|-------|
+| `email` | String | `X-User-Email` đã trim; blank → `null` (không lưu chuỗi rỗng, vì chuỗi rỗng sẽ khớp nhầm khi course-service dò danh sách lớp) |
+| `fullName` | String | `X-User-FirstName` + `" "` + `X-User-LastName` đã trim; nếu rỗng → `null` |
+
+Hàm factory: `SubmitterIdentity.of(email, firstName, lastName)`; helper `hasEmail()` trả `true` khi `email` khác null và không blank.
 
 ---
 
@@ -69,6 +81,10 @@ Thông tin một bài nộp.
 
 **Header đầu vào:**
 - `X-User-Id` (String, **bắt buộc**, không có default): ID sinh viên. Không có → `400 MissingRequestHeaderException`. Blank/sai định dạng → `400 IllegalArgumentException`.
+- `X-User-Email` (String, không bắt buộc, default `""`): email người nộp, gateway đóng dấu từ JWT. Dùng để giảng viên vẫn thấy được email của bài nộp khi course-service chưa liên kết được `class_students.student_user_id` (sinh viên chưa tự đăng nhập lần nào sau khi import danh sách lớp).
+- `X-User-FirstName`, `X-User-LastName` (String, không bắt buộc, default `""`): ghép thành `student_name` cho những bài nộp không thuộc lớp nào.
+
+Ba header danh tính này **không** gây lỗi khi thiếu: thiếu thì bản ghi lưu `NULL` và phía đọc quay về hiển thị theo id.
 
 **Luồng xử lý (Controller → Service):**
 
@@ -76,14 +92,15 @@ Thông tin một bài nộp.
    - Lấy `studentIdHeader` từ header `X-User-Id`.
    - Chuyển sang `UUID studentId = UUID.fromString(studentIdHeader)`.
    - **Kiểm tra canonical UUID:** `studentId.toString().equalsIgnoreCase(studentIdHeader)`. Nếu sai (ví dụ shorthand `1-1-1-1-1` parse được UUID nhưng không phải canonical) → ném `IllegalArgumentException("X-User-Id must be a canonical UUID")`. Điều này tránh đóng dấu sinh viên ảo.
-   - Gọi `submissionService.requestUpload(assignmentId, studentId, zipFileName, planId)`.
+   - Dựng `SubmitterIdentity.of(emailHeader, firstNameHeader, lastNameHeader)`.
+   - Gọi `submissionService.requestUpload(assignmentId, studentId, zipFileName, planId, submitter)`.
    - Trả về `ResponseEntity.status(HttpStatus.CREATED).body(PresignedUrlResponse)`.
 
 2. **Service `SubmissionService.requestUpload` (@Transactional):**
    - **Demote các latest row cũ:** `submissionRepository.findAllLatestByAssignmentAndStudent(assignmentId, studentId)`, với mỗi row cũ đặt `latest = false`. Điều này tự healing nếu race condition để lại nhiều row `latest=true` (Review: 2026-09-28, Pullfrog PR #24).
    - Tạo `submissionId = UUID.randomUUID()`.
    - Tạo `objectName = rustfsService.buildObjectName(submissionId)` (ví dụ `submissions/<uuid>.zip`).
-   - Xây dựng entity `Submission` với `id`, `assignmentId`, `studentId`, `planId`, `rustfsPath = objectName`, `zipFileName`, `status = PENDING`, `latest = true`.
+   - Xây dựng entity `Submission` với `id`, `assignmentId`, `studentId`, `planId`, `rustfsPath = objectName`, `zipFileName`, `status = PENDING`, `latest = true`, `studentEmail = submitter.email()`, `studentName = submitter.fullName()`.
    - `entityManager.persist(submission)`.
    - `uploadUrl = rustfsService.generatePresignedUploadUrl(objectName)`.
    - Log `"Presigned URL generated: submissionId={}, objectName={}"`.
@@ -93,6 +110,9 @@ Thông tin một bài nộp.
 ```http
 POST /api/v1/submissions/presigned-url?assignmentId=16cebadb-2485-4494-be5b-7f6641887559&zipFileName=student-management-solution.zip&planId=7e31465c-2764-4848-abf3-854832c64361
 X-User-Id: e4ab4157-8970-4169-90fb-b88d788a124c
+X-User-Email: b22dccn001@stu.ptit.edu.vn
+X-User-FirstName: Van A
+X-User-LastName: Nguyen
 ```
 
 **Ví dụ response (201):**
@@ -297,11 +317,12 @@ Sinh viên (FE)
    ▼
 submission-service: SubmissionController.requestUpload()
    │ 2. Kiểm tra X-User-Id là UUID canonical
-   │ 3. Gọi SubmissionService.requestUpload(assignmentId, studentId, zipFileName, planId)
+   │ 3. Dựng SubmitterIdentity từ X-User-Email/FirstName/LastName, gọi
+   │    SubmissionService.requestUpload(assignmentId, studentId, zipFileName, planId, submitter)
    ▼
 SubmissionService.requestUpload()  (@Transactional)
    │ 4. Demote các submission latest=true cũ của cùng (assignmentId, studentId)
-   │ 5. Tạo Submission entity (status=PENDING, latest=true), persist
+   │ 5. Tạo Submission entity (status=PENDING, latest=true, studentEmail, studentName), persist
    │ 6. Tạo presigned upload URL từ RustFS
    │ 7. Trả về PresignedUrlResponse{submissionId, uploadUrl, objectName, expiresInMinutes}
    ▼

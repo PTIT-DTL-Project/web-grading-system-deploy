@@ -310,7 +310,7 @@ GET /api/v1/internal/results/submission/c49eb1e3-1234-5678-90ab-cdef12345678
 
 ---
 
-### 3.5 `create` — Tạo kết quả chấm mới (từ executor-service)
+### 3.5 `create` — Ghi kết quả chấm (upsert theo submission + scope + plan)
 
 **Vị trí:** `ResultInternalController.create(...)` → `ResultService.createResult(...)`
 
@@ -326,16 +326,20 @@ GET /api/v1/internal/results/submission/c49eb1e3-1234-5678-90ab-cdef12345678
    - **Kiểm tra bắt buộc:** `submissionId`, `assignmentId`, `studentId`, `score` phải non-null. Nếu thiếu → `IllegalArgumentException("submissionId, assignmentId, studentId and score are required")`.
    - **Xác định status:** Nếu `request.getStatus()` null → `DONE`. Ngược lại `ResultStatus.valueOf(status)`. Nếu status không xác định → `IllegalArgumentException("Unknown result status: ...")`.
    - **Xác định scope:** Nếu `planId == null` → `FULL` (toàn bộ assignment), ngược lại → `PLAN` (một plan).
-   - **Demote các latest row cũ:**
-     - Nếu `FULL`: tìm tất cả rows `latest=true` của cùng `(studentId, assignmentId)` → đặt `latest = false`. (Một run FULL aggregates tất cả plan, giữ row latest cũ sẽ làm double-count trong trung bình.)
-     - Nếu `PLAN`: tìm tất cả rows `latest=true` của cùng `(studentId, assignmentId, planId)` → đặt `latest = false`. (Chỉ demote scope của plan này, để nguyên các plan khác.)
-     - Gọi `resultRepository.saveAllAndFlush(previous)` — **flush trước khi insert** để tránh vi vieille unique index `idx_results_latest` (Hibernate flush INSERT trước UPDATE trong cùng transaction; nếu không flush, row mới `latest=true` sẽ va chạm với row cũ vẫn còn `true` → lỗi 409, executor sẽ bỏ qua report).
-   - **Tạo row mới:** `Result.builder().submissionId(...).assignmentId(...).studentId(...).planId(...).scope(...).planWeight(...).score(...).maxScore(...).status(...).summaryLog(...).latest(true).completedAt(now).build()`, lưu qua `resultRepository.save(result)`.
+   - **Tìm row của chính lượt chấm này (`replaceOrInsert`):** đọc `resultRepository.findBySubmissionIdOrderByCreatedAtAsc(submissionId)`, lọc theo `scope` và `planId` (với `FULL` thì `planId` phải null). Định danh của một báo cáo là `(submissionId, scope, planId)`.
+     - **Chưa có** → tạo row mới: `Result.builder().submissionId(...).assignmentId(...).studentId(...).planId(...).scope(...).planWeight(...).score(...).maxScore(...).status(...).summaryLog(...).latest(true).completedAt(now).build()`, lưu qua `resultRepository.save(result)`.
+     - **Đã có** → ghi đè row đó (giữ nguyên `id`) với `score`, `maxScore`, `status`, `summaryLog`, `planWeight`, `completedAt`, `latest = true`; các dòng trùng cũ hơn cùng khoá bị đánh dấu `deleted_at` và `latest = false`; sau đó `stepResultRepository.deleteByResultId(id)` để xoá evidence của lượt trước.
+     - **Lý do (Review: 2026-12-08):** một submission bị chấm lại nhiều lần (mỗi lượt có evidence riêng: port container mới, email faker mới) từng sinh ra một row cho mỗi lượt. Màn hình kết quả cộng dồn các row của submission như thể mỗi row là một plan, nên `9.00` sáu lần hiển thị thành `54.00/60.00`.
+   - **Demote latest của phạm vi tương ứng (`demoteLatestRivals`, cuối `replaceOrInsert`, trước khi row được promote):**
+     - Nếu `FULL`: tìm tất cả rows `latest=true` của cùng `(studentId, assignmentId)`, **trừ chính row đang promote** → đặt `latest = false`. (Một run FULL aggregates tất cả plan, giữ row latest cũ sẽ làm double-count trong trung bình.)
+     - Nếu `PLAN`: tìm tất cả rows `latest=true` của cùng `(studentId, assignmentId, planId)`, **trừ chính row đang promote** → đặt `latest = false`. (Chỉ demote scope của plan này, để nguyên các plan khác.)
+     - Gọi `resultRepository.saveAllAndFlush(rivals)` — **flush trước khi ghi row promote** để tránh unique index `idx_results_latest` (Hibernate flush INSERT trước UPDATE trong cùng transaction; nếu không flush, row mới `latest=true` sẽ va chạm với row cũ vẫn còn `true` → lỗi 409, executor sẽ bỏ qua report).
+     - **Hai unique index, hai chủ sở hữu (Review: 2026-12-09):** `uk_results_submission_scope_plan` (V9) do nhánh `sameRun` quản lý — tối đa 1 row sống cho mỗi `(submission, scope, plan)`; `idx_results_latest` (V2) do `demoteLatestRivals` quản lý — tối đa 1 row `latest=true` cho mỗi `(student, assignment, plan)`. Trước đây phần demote nằm ngoài `replaceOrInsert` như một lifecycle thứ hai nên cùng một row bị demote rồi promote lại; nay gộp về một chỗ và row đang promote được loại khỏi chính lượt demote của nó.
    - **Lưu các bước:** Với mỗi `StepResultItem` trong `request.getStepResults()`:
      - Xác định `stepType` (mặc định `HTTP_REQUEST`, `StepType.valueOf(...)` nếu có). Nếu không xác định → `IllegalArgumentException("Unknown step type: ...")`.
      - Lưu `StepResult` với `resultId`, `planId`, `stepId`, `stepOrder`, `stepName`, `stepType`, `passed`, `skipped`, `weight`, `score`, `actualValue`, `expectedValue`, `errorMessage`, `durationMs`, `assertionDetails`, `extractedVars`, `requestUrl`, `requestBody`, `responseStatus`, `dbQueryCount`, `dbQueryLogs`, `stackTrace`, `peakMemoryMb`.
      - **Lưu ý (Review: 2026-10-11, phase A2):** 5 trường evidence (assertionDetails, extractedVars, requestUrl, requestBody, stackTrace) đã được executor redact trước khi gửi (trust boundary, các Maven project riêng biệt nên không thể chia sẻ class redactor).
-   - Trả về `result.getId()`.
+   - Trả về `result.getId()` — với lượt chấm lại, đây là `id` của row đã có (không phải row mới).
 
 **Ví dụ request:**
 ```http

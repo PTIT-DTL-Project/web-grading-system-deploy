@@ -1,7 +1,7 @@
 \documentclass[../BTL.tex]{subfiles}
 \begin{document}
 
-Chương này trình bày cách hệ thống được đóng gói, triển khai trên cụm Kubernetes và vận hành với các dịch vụ hạ tầng dùng chung, sau đó trình bày các tiêu chí, kịch bản đánh giá và những hạn chế còn lại. Nội dung được tổ chức thành ba phần chính: triển khai hệ thống (mục~\ref{section:3.1}), đánh giá hệ thống (mục~\ref{section:3.2}) và hướng phát triển (mục~\ref{section:3.3}).
+Chương này trình bày cách hệ thống được đóng gói, triển khai trên cụm Kubernetes và vận hành với các dịch vụ hạ tầng dùng chung. Chương cũng đánh giá hệ thống bằng cách đánh giá thời gian chấm bài và kiểm tra kết quả chấm của một vài bài nộp thông thường, đồng thời nêu những hạn chế còn lại. Nội dung được tổ chức thành ba phần chính: triển khai hệ thống (mục~\ref{section:3.1}), đánh giá hệ thống (mục~\ref{section:3.2}) và hướng phát triển (mục~\ref{section:3.3}).
 
 \section{Triển khai hệ thống}
 \label{section:3.1}
@@ -507,62 +507,57 @@ thời gian chạy và yêu cầu đã gửi (Hình~\ref{fig:ui-sv-buoc}).
 \end{figure}
 
 \afterpage{\flushbottom}
+\clearpage
 
 \section{Đánh giá hệ thống}
 \label{section:3.2}
 
-Mục này tập trung vào đánh giá định tính kiến trúc triển khai và kết quả kiểm thử định lượng trên staging.
+Mục này đánh giá thời gian của các lượt chấm hoàn tất được ghi nhận trên môi trường thử nghiệm và kết quả chấm của một vài bài nộp thông thường được kiểm tra thủ công. Mục này cũng nêu ưu điểm, hạn chế và giới hạn khi diễn giải các kết quả. Số liệu thời gian là dữ liệu vận hành, không phải phép đo tải có kiểm soát.
 
-\subsection{Tiêu chí và phương pháp đánh giá}
+\subsection{Dữ liệu đo}
 \label{section:3.2.1}
 
-Phạm vi đánh giá định lượng gồm hiệu năng của một số API đọc và tính nhất quán dữ liệu sau một lượt chấm thử. Các chỉ số API gồm thời gian phản hồi trung bình, p50, p95, p99, số yêu cầu mỗi giây và tỷ lệ lỗi. Với lượt chấm thử, thời gian được đo từ lúc bắt đầu tải tệp lên đến khi bài nộp đạt trạng thái cuối và có thể đọc kết quả. Dữ liệu ở ba cơ sở dữ liệu được truy vấn chỉ đọc để đối chiếu số lượng bản ghi và trạng thái.
+Dữ liệu được truy vấn chỉ đọc từ bảng \texttt{grading\_saga\_steps}, ghép với \texttt{grading\_sagas} và lọc các saga ở trạng thái \texttt{DONE}, chưa xóa. Mỗi dòng phải có thời điểm kết thúc không trước thời điểm bắt đầu. Các bước con có tên bắt đầu bằng \texttt{STEP:} được loại khỏi phép tính. Truy vấn thu được 184 saga, mỗi saga có đủ năm giai đoạn hoàn tất: lấy cấu hình chấm (\texttt{FETCH\_CONFIG}), tải tệp bài nộp (\texttt{DOWNLOAD\_ARTIFACT}), dựng môi trường chấm (\texttt{BOOT\_COMPOSE}), chạy các bước chấm (\texttt{RUN\_STEPS}) và ghi kết quả (\texttt{SCORE\_REPORT}).
 
-\subsection{Kịch bản kiểm thử hiệu năng}
+Các lượt chấm phát sinh trong quá trình phát triển và kiểm thử, không được tạo ra theo một tải đầu vào có kiểm soát. Vì vậy, bảng chỉ mô tả thời gian của các lượt hoàn tất được ghi nhận, không dùng để khẳng định thông lượng, năng lực tối đa hay cam kết thời gian trả kết quả. Theo quan sát trong quá trình thử nghiệm, sau khi hệ thống khởi động lại hoàn toàn, các lượt chấm có thời gian dài  do môi trường chấm phải tải các image cần thiết về trước khi khởi chạy. Vì vậy, thời gian ở những lượt này bao gồm cả thời gian chuẩn bị image và không đại diện cho mọi lần chấm.
+
+\subsection{Thời gian từng giai đoạn của một lượt chấm}
 \label{section:3.2.2}
 
-\raggedbottom
-Ba kịch bản định lượng được thực hiện trên staging. Kịch bản thứ nhất đo tải ba API chỉ đọc gồm danh sách bài tập, chi tiết bài tập và kết quả cá nhân bằng k6~\cite{k6docs}, ở mức một người dùng ảo và ở mức tăng dần từ một lên ba người dùng ảo trong 151 giây. Kịch bản thứ hai thực hiện một lượt nộp và chấm thật đầu-cuối: tài khoản sinh viên test đã được ghi danh vào bài tập công bố nộp một tệp phù hợp với bài tập, sau đó hệ thống chấm và trả kết quả. Kịch bản thứ ba đối soát dữ liệu sau khi chấm bằng truy vấn chỉ đọc trên ba cơ sở dữ liệu của bài nộp, công việc chấm và kết quả.
+Bảng~\ref{tab:grading-phases} trình bày thời gian theo giai đoạn và tổng năm giai đoạn trên cùng 184 lượt chấm. Các giá trị p50, p95 và p99 mô tả phân phối của tập lượt này, không phải chỉ tiêu dịch vụ. Dòng tổng được tính theo từng saga trước khi lấy thống kê, nên các phân vị tổng không bằng tổng phân vị từng giai đoạn.
 
-Bảng~\ref{tab:performance-results} tổng hợp kết quả hiệu năng của ba kịch bản. Bảng~\ref{tab:grading-data} trình bày thời gian đầu-cuối và kết quả đối soát dữ liệu của lượt chấm.
-
-\begin{table}[!htb]
+\begin{table}[H]
 \centering
-\small
+\footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{1.75cm}|>{\raggedright\arraybackslash}p{1.7cm}|>{\raggedright\arraybackslash}p{1.7cm}|>{\raggedright\arraybackslash}p{1.75cm}|>{\raggedright\arraybackslash}p{1.6cm}|}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.0cm}|>{\raggedright\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}p{1.45cm}|>{\raggedright\arraybackslash}p{1.45cm}|>{\raggedright\arraybackslash}p{1.45cm}|>{\raggedright\arraybackslash}p{1.45cm}|>{\raggedright\arraybackslash}X|}
 \hline
-Kịch bản & Số yêu cầu & p50 (ms) & p95 (ms) & p99 (ms) & Tỷ lệ lỗi \\ \hline
-API đọc, 1 người dùng ảo, 1 lượt & 3 & 615,741 & 958,163 & 988,601 & 0\% \\ \hline
-API đọc, 1 đến 3 người dùng ảo, 151 giây & 276 & 475,838 & 652,607 & 1.720,390 & 0\% \\ \hline
-Chấm bài, 1 người dùng ảo, 1 bài nộp & 56 & 466,753 & 786,736 & 1.885,968 & 0\% \\ \hline
+Giai đoạn & Số lần & \shortstack{Trung\\bình} & p50 & p95 & p99 & \shortstack{Lớn\\nhất} \\ \hline
+Lấy cấu hình chấm\newline\texttt{FETCH\_CONFIG} & 184 & 1.430 & 1.077 & 2.309 & 5.186 & 28.713 \\ \hline
+Tải tệp bài nộp\newline\texttt{DOWNLOAD\_ARTIFACT} & 184 & 1.395 & 0.510 & 5.164 & 14.633 & 50.415 \\ \hline
+Dựng môi trường chấm\newline\texttt{BOOT\_COMPOSE} & 184 & 57.088 & 20.827 & 251.868 & 288.398 & 571.522 \\ \hline
+Chạy các bước chấm\newline\texttt{RUN\_STEPS} & 184 & 12.263 & 9.514 & 27.838 & 47.707 & 58.063 \\ \hline
+Ghi kết quả\newline\texttt{SCORE\_REPORT} & 184 & 2.804 & 2.224 & 8.547 & 11.138 & 12.399 \\ \hline
+Tổng thời gian năm giai đoạn của một lượt chấm & 184 & 74.980 & 37.052 & 267.141 & 303.628 & 623.925 \\ \hline
 \end{tabularx}
-\caption{Kết quả kiểm thử hiệu năng trên staging.}
-\label{tab:performance-results}
+\caption{Thời gian từng giai đoạn của một lượt chấm trên 184 lượt chấm hoàn tất ở môi trường thử nghiệm (đơn vị giây, dữ liệu từ bảng \texttt{grading\_saga\_steps}).}
+\label{tab:grading-phases}
 \end{table}
 
-\begin{table}[!htb]
-\centering
-\small
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{5.6cm}|>{\raggedright\arraybackslash}X|}
-\hline
-Chỉ số & Giá trị \\ \hline
-Thời gian từ lúc bắt đầu tải tệp đến trạng thái cuối & 174,684 giây \\ \hline
-Thời gian đến khi đọc được kết quả & 175,218 giây \\ \hline
-Số bản ghi bài nộp, công việc chấm, kết quả & 1, 1, 1 \\ \hline
-Trạng thái của ba bản ghi & DONE \\ \hline
-Số lần thử lại của công việc chấm & 0 \\ \hline
-Điểm và phạm vi kết quả & 5,00; toàn bài \\ \hline
-\end{tabularx}
-\caption{Thời gian và kết quả đối soát dữ liệu của lượt chấm.}
-\label{tab:grading-data}
-\end{table}
-\afterpage{\flushbottom}
+Trong mẫu 184 lượt, tổng thời gian năm giai đoạn có trung vị 37.052 giây, p95 là 267.141 giây, p99 là 303.628 giây và lớn nhất 623.925 giây. Đây là thống kê mô tả các lượt đã hoàn tất được chọn theo điều kiện truy vấn. Mẫu không đại diện cho phân phối mọi lượt chấm trong mọi mức tải.
 
-Cả ba kịch bản hoàn tất mà không có yêu cầu lỗi. Khi số người dùng ảo tăng từ một lên ba, p95 giảm từ 958,163 ms xuống 652,607 ms trong khi p99 tăng từ 988,601 ms lên 1.720,390 ms, cho thấy đuôi độ trễ dài ra khi có nhiều yêu cầu đồng thời hơn. Lượt chấm hoàn tất sau 174,684 giây và kết quả đọc được sau 175,218 giây. Đối soát ghi nhận đúng một bản ghi ở mỗi dịch vụ, cả ba ở trạng thái DONE và không có lần thử lại.
+Trong mẫu này, giai đoạn dựng môi trường có trung vị 20.827 giây, p95 là 251.868 giây và p99 là 288.398 giây. Quan sát khi thử nghiệm cho thấy các lượt chấm mất nhiều thời gian nhất xuất hiện sau khi hệ thống khởi động lại hoàn toàn. Khi đó, môi trường chấm phải tải các image cần thiết về trước khi khởi chạy. Đây là nguyên nhân làm tăng thời gian dựng môi trường ở những lượt này. Cần tiếp tục tách thời gian tải image, dựng container và chờ ứng dụng sẵn sàng để đánh giá riêng từng phần chi phí.
+
+Các giai đoạn còn lại có p95 từ 2.309 đến 27.838 giây trong tập dữ liệu này. Riêng bước tải tệp bài nộp có giá trị lớn nhất 50.415 giây. Vì vậy, không thể suy ra mọi lượt tải đều nhanh chỉ từ trung vị 0.510 giây. Các thống kê này giúp xác định bước cần đo chi tiết hơn, nhưng chưa đủ để kết luận hệ thống ổn định ở quy mô một lớp hoặc dự báo thời gian phục vụ một lớp.
+
+
+\subsection{Kiểm tra sơ bộ kết quả chấm}
+\label{section:3.2.3}
+
+Ngoài việc kiểm tra một lượt nộp và chấm đầu-cuối, nhóm đã kiểm tra thủ công kết quả chấm của một vài bài nộp thông thường và so sánh với điểm thủ công. Qua các ví dụ được chọn, kết quả tự động nhìn chung phù hợp với việc chấm thủ công. Đây chỉ là kiểm tra sơ bộ trên một số trường hợp thông thường. Mẫu chưa bao quát bài sai một phần, lỗi biên dịch, lỗi khởi động và các trường hợp biên. Vì vậy, nhận xét này không đại diện cho độ chính xác tổng quát của hệ thống.
 
 \subsection{Ưu điểm của kiến trúc triển khai}
-\label{section:3.2.3}
+\label{section:3.2.4}
 
 Việc tách mỗi dịch vụ thành một Deployment riêng, một cơ sở dữ liệu riêng và một chart Helm riêng cho phép build, kiểm thử, phát hành và quay lại phiên bản của từng dịch vụ mà không ảnh hưởng đến các dịch vụ khác. Khi dịch vụ kết quả gặp lỗi, luồng nộp bài và chấm bài vẫn có thể tiếp tục ở mức độ nhất định. Khi dịch vụ trợ lý AI gặp lỗi, các chức năng quản lý lớp học và chấm bài không bị dừng theo.
 
@@ -570,9 +565,9 @@ Mô hình GitOps tạo ra một chuỗi truy vết đầy đủ từ commit mã 
 
 
 \subsection{Hạn chế và rủi ro}
-\label{section:3.2.4}
+\label{section:3.2.5}
 
-Bên cạnh các ưu điểm, môi trường triển khai còn một số hạn chế cần được xử lý trước khi vận hành chính thức.
+Bên cạnh các ưu điểm, môi trường triển khai còn một số hạn chế cần được xử lý trước khi vận hành chính thức. Vì đồ án dừng ở mức chứng minh khả thi ở quy mô nhỏ, các hạn chế dưới đây chủ yếu là rào cản khi muốn nâng quy mô hoặc đưa hệ thống vào vận hành thật.
 
 Thứ nhất, một số dịch vụ nội bộ vẫn có Ingress riêng để phục vụ kiểm thử. Cấu hình này cho phép truy cập trực tiếp từ Internet thay vì đi qua API Gateway, làm tăng nguy cơ truy cập không được kiểm soát. Trước khi vận hành chính thức, cần gỡ các Ingress này hoặc giới hạn quyền truy cập.
 
@@ -586,41 +581,50 @@ Thứ năm, hệ thống chỉ dùng một topic Kafka cho toàn bộ sự kiệ
 
 Thứ sáu, RustFS chạy một bản sao trên một PVC chỉ cho phép một Pod ghi tại một thời điểm. Cặp khóa truy cập của RustFS được đọc từ Secret của Kubernetes, cùng Secret mà các dịch vụ khách dùng để ký yêu cầu, nên không còn nằm trong manifest. Một Pod RustFS gặp sự cố sẽ làm gián đoạn việc tải và đọc tệp bài nộp. Dữ liệu cũng chưa có phương án sao lưu tự động. Cần bật sao lưu và cân nhắc chạy nhiều bản sao hoặc dùng lưu trữ đối tượng bên ngoài.
 
-Thứ bảy, cụm k3s hiện tại chưa có cấu hình high availability và chưa có autoscaling. Số bản sao của dịch vụ thực thi cố định là hai, nên không tự tăng khi hàng đợi dài.
+Thứ bảy, cụm k3s hiện tại chưa có cấu hình high availability và chưa có autoscaling. Số bản sao của dịch vụ thực thi cố định là hai, nên hệ thống chỉ chấm được hai bài tại một thời điểm, mỗi Pod một bài. Mỗi Pod còn giữ thêm tối đa mười công việc trong hàng đợi bộ nhớ, nên hai bản sao nhận ngay được 22 bài nộp: hai bài đang chấm và hai mươi bài đang chờ. Số bài nộp vượt quá mức đó vẫn được ghi vào cơ sở dữ liệu ở trạng thái PENDING, nhưng chỉ được đưa lại vào hàng đợi bởi cơ chế quét công việc tồn đọng, sau khi công việc đã chờ quá 30 phút và theo chu kỳ quét 5 phút một lần. Hướng khắc phục là đưa hàng đợi chấm vào cơ sở dữ liệu để việc nhận việc không phụ thuộc vào bộ nhớ của Pod, kèm cơ chế tự tăng số bản sao theo độ dài hàng đợi. Do mục tiêu xây dựng một hệ thống có quy mô nhỏ, chứng minh được luồng đầy đủ từ làm đề bài, nộp bài đến chấm bài nên hệ thống cũng chưa đặt ra yêu cầu phi chức năng về thời gian trả kết quả, nên chưa có căn cứ để nói cấu hình hai bản sao là đủ hay thiếu khi cả lớp nộp bài sát hạn.
 
-Thứ tám, quy trình CI/CD chưa có bước quét lỗ hổng image, tạo danh mục thành phần phần mềm (SBOM) hoặc ký image. Kiểm thử chỉ chạy cho các dịch vụ thay đổi và loại trừ các lớp ApplicationTests. Những khoảng trống này không ảnh hưởng đến chức năng nhưng làm giảm mức độ bảo đảm chất lượng khi số lượng thay đổi tăng.
+Thứ tám, quy trình CI/CD chưa có bước quét lỗ hổng image, tạo danh mục thành phần phần mềm (SBOM) hoặc ký image. Workflow chỉ chọn dịch vụ có thay đổi để kiểm thử và loại trừ các lớp kiểm thử khởi động ứng dụng; cấu hình này chưa chứng minh rằng toàn bộ bộ kiểm thử của mọi dịch vụ đều chạy xanh ở mỗi lần CI. Đây là giới hạn về bằng chứng kiểm thử, không phải khẳng định rằng các thay đổi không ảnh hưởng chức năng.
+
+Thứ chín, việc đối chiếu điểm máy với điểm chấm tay mới dừng ở kiểm tra thủ công một vài ví dụ bài nộp thông thường. Chưa có bộ mẫu đủ rộng và đa dạng về mức độ đúng sai, lỗi và trường hợp biên. Cũng chưa tính các chỉ số trên một tập mẫu có phương pháp chọn rõ ràng, vì vậy chưa thể khẳng định điểm máy chấm khớp với đánh giá của giảng viên ở mức nào. Hướng khắc phục là thống nhất bộ bài nộp và điểm tham chiếu với giảng viên. Sau đó báo cáo tỉ lệ khớp, sai số tuyệt đối trung bình, độ lệch có dấu và ma trận nhầm lẫn giữa kết quả đạt và không đạt.
+
 
 \section{Hướng phát triển}
 \label{section:3.3}
 
-Từ các hạn chế trên, hướng phát triển của hệ thống được chia thành các nhóm sau.
+Kết quả đo ở mục~\ref{section:3.2.2} cho thấy chi phí và độ biến động của một lượt chấm nằm ở khâu dựng môi trường chấm, nên đây là việc nên làm trước. Từ các hạn chế đã nêu, hướng phát triển của hệ thống được chia thành các nhóm sau.
 
-Về khả năng quan sát, hệ thống chưa có cảnh báo tự động, lưu trữ nhật ký tập trung và profil hóa, cần bổ sung Alertmanager, Loki (nhật ký tập trung), Alloy (thu thập telemetry) và Pyroscope (profiling).
+Về hiệu năng chấm, cần đo riêng thời gian tải image, dựng container và chờ ứng dụng sẵn sàng để xác định tỷ trọng của từng bước trong các lượt khởi động lạnh. Từ đó có thể đánh giá biện pháp lưu image sẵn trên node hoặc dùng registry mirror. Chưa có cơ sở để dự báo mức p95 sẽ giảm bao nhiêu. Việc tăng số bài chạy đồng thời cần được xem xét cùng giới hạn tài nguyên của node và kết quả kiểm thử tải.
 
-Về độ tin cậy và khả năng mở rộng, cần chuyển cụm k3s lên cấu hình nhiều node hoặc dùng dịch vụ Kubernetes quản lý, bổ sung anti-affinity và PodDisruptionBudget cho các dịch vụ quan trọng, đồng thời dùng Horizontal Pod Autoscaler hoặc KEDA để tăng số bản sao dịch vụ thực thi theo độ dài hàng đợi. Với dịch vụ thực thi, cần thay cơ chế Docker-in-Docker privileged bằng một môi trường cách ly an toàn hơn, hoặc tách việc chạy bài nộp sang một cụm worker riêng.
+Về hàng đợi và khả năng mở rộng, việc đầu tiên là đưa hàng đợi chấm từ bộ nhớ của Pod vào cơ sở dữ liệu, để việc nhận việc không phụ thuộc vào vòng đời của Pod và không dừng ở 22 bài nộp như hiện tại. Khi độ dài hàng đợi đã nằm trong cơ sở dữ liệu thì mới dùng được Horizontal Pod Autoscaler hoặc KEDA để tăng số bản sao theo tải. Kèm theo đó, cần bổ sung anti-affinity và PodDisruptionBudget cho các dịch vụ quan trọng, rồi chuyển cụm k3s lên nhiều node hoặc dùng một dịch vụ Kubernetes quản lý.
 
-Về dữ liệu, cần tách topic Kafka theo từng miền nghiệp vụ, tăng số partition và đặt chính sách lưu trữ phù hợp. Bổ sung outbox hoặc cơ chế lease để bảo đảm kết quả chấm được ghi ít nhất một lần và để xử lý công việc ở trạng thái RUNNING bị treo. Với PostgreSQL và RustFS, cần có phương án sao lưu, phục hồi và kiểm thử phục hồi định kỳ.
+Về dữ liệu, cần bổ sung outbox hoặc cơ chế lease để bảo đảm kết quả chấm được ghi ít nhất một lần và để xử lý công việc ở trạng thái RUNNING bị treo khi Pod chết giữa lúc chấm. Topic Kafka dùng chung cần được tách theo từng miền nghiệp vụ, tăng số partition và đặt chính sách lưu trữ phù hợp. PostgreSQL và RustFS cần có phương án sao lưu, phục hồi và kiểm thử phục hồi định kỳ.
 
-Về bảo mật, cần chuyển Keycloak sang chế độ vận hành chính thức, giới hạn giao diện quản trị, xóa các Ingress không cần thiết, bổ sung NetworkPolicy giữa các namespace và dịch vụ, đưa Secret sang một hệ thống quản lý tập trung như External Secrets hoặc Vault, đồng thời thêm bước quét lỗ hổng, tạo danh mục thành phần phần mềm (SBOM) và ký image vào quy trình CI/CD.
+Về bảo mật, cần chuyển Keycloak sang chế độ vận hành chính thức, giới hạn giao diện quản trị, xóa các Ingress nội bộ không cần thiết và bổ sung NetworkPolicy giữa các namespace. Secret nên đưa sang một hệ thống quản lý tập trung như External Secrets hoặc Vault. Quy trình CI/CD cần thêm bước quét lỗ hổng image, tạo danh mục thành phần phần mềm (SBOM) và ký image.
 
-Về kiểm thử, phạm vi hiện tại mới gồm ba kịch bản ở mục~\ref{section:3.2.2}, nên còn những phần sau chưa thực hiện:
+Về khả năng quan sát, hệ thống đã có Prometheus, Grafana và Tempo (mục~\ref{section:3.1.6}) nhưng chưa có cảnh báo tự động, chưa gom nhật ký về một nơi và chưa có profiler, nên cần bổ sung Alertmanager, Loki và Pyroscope.
+
+Về kiểm thử, phạm vi hiện tại gồm các phép đo API đọc và một lượt chấm smoke đầu-cuối đã được thực hiện trong các lần chạy riêng, cùng thống kê thời gian các giai đoạn từ dữ liệu saga ở mục~\ref{section:3.2.2}. Tuy nhiên, chương này không dùng các lần chạy tải nhỏ làm kết quả phân vị API; chưa có phép đo tải chấm bài có kiểm soát. Các phần chưa thực hiện gồm:
 
 \begin{itemize}
     \item Kiểm thử chức năng đầu-cuối cho toàn bộ luồng nghiệp vụ: tạo lớp và ghi danh, tạo bài tập cùng tiêu chí chấm, nộp bài, chấm, xem kết quả và phúc khảo, kèm các trường hợp biên như tệp sai định dạng, tệp quá dung lượng, nộp muộn và nộp lại, đồng thời khôi phục các lớp kiểm thử tự động đang bị loại trừ trong quy trình CI.
-    \item Kiểm thử hiệu năng ở mức cao hơn: tăng số người dùng ảo vượt mức ba, chạy các mức tải đỉnh và tăng đột biến để tìm điểm bão hoà, đồng thời đo thêm mức dùng CPU, bộ nhớ, độ dài hàng đợi và thời gian chấm khi nhiều bài được chấm đồng thời.
+    \item Xây dựng và thực hiện kịch bản kiểm thử tải chấm bài cho lớp với số lượng sinh viên lớn. Cần thống nhất những yêu cầu phi chức năng - yêu cầu thời gian trả kết quả, sau đó kiểm thử trên môi trường cô lập và đo thời gian chờ, độ dài hàng đợi cùng mức sử dụng tài nguyên.
+    \item Mở rộng việc đối chiếu sơ bộ hiện có thành đánh giá có hệ thống: thống nhất một tập bài nộp đa dạng gồm bài làm thông thường, bài sai một phần, lỗi biên dịch hoặc khởi động và các trường hợp biên. Chấm tay theo cùng tiêu chí rồi tính tỉ lệ khớp, sai số tuyệt đối trung bình, độ lệch có dấu và ma trận nhầm lẫn.
+    \item Kiểm tra tính lặp lại bằng cách chấm lại một tập bài nộp theo số lần được thống nhất trước, so sánh điểm và trạng thái từng bước, rồi phân loại nguyên nhân chênh lệch nếu có.
     \item Kiểm thử khả năng phục hồi: dừng Pod hoặc dịch vụ giữa lúc chấm, quay lại image trước, phát lại sự kiện Kafka và tạo sự kiện trùng để xác nhận tính bất biến của quy trình chấm, xử lý công việc ở trạng thái RUNNING bị treo.
     \item Kiểm thử nhất quán dữ liệu ở quy mô lớn: tự động đối soát sau mỗi lượt chấm thay vì đối soát thủ công, và kiểm tra trường hợp ghi kết quả thất bại ở cả ba lần thử.
-    \item Kiểm thử bảo mật: quét lỗ hổng image và thư viện phụ thuộc, thử truy cập trái phép qua các Ingress nội bộ còn mở, kiểm tra phân quyền theo vai trò tại API Gateway.
+    \item Kiểm thử bảo mật: thử truy cập trái phép qua các Ingress nội bộ còn mở và kiểm tra phân quyền theo vai trò tại API Gateway.
     \item Kiểm thử sao lưu và phục hồi đối với PostgreSQL và RustFS, bao gồm đo thời gian phục hồi và xác nhận không mất dữ liệu bài nộp.
 \end{itemize}
 
-Các kịch bản trên cần một môi trường staging cô lập để không ảnh hưởng dữ liệu thật, và chưa được thực hiện trong phạm vi của báo cáo.
+Các đề xuất kiểm thử trên chưa được thực hiện đầy đủ trong đồ án. Riêng việc đối chiếu điểm mới chỉ dừng ở một vài ví dụ bài nộp thông thường. Kiểm thử tải cần môi trường cô lập và yêu cầu thời gian trả kết quả được thống nhất. Đánh giá độ chính xác có hệ thống cần bộ bài nộp đa dạng cùng điểm chấm tay do giảng viên xác nhận.
 
 \section{Kết luận chương}
 \label{section:3.4}
 
 Chương này đã trình bày cách hệ thống được đóng gói và triển khai: giao diện trên Vercel, backend trên cụm k3s, PostgreSQL và Kafka dưới dạng dịch vụ quản lý, RustFS và Keycloak trong cụm. Hệ thống dùng Docker để đóng gói, Helm để mô tả tài nguyên, GitHub Actions để build và phát hành, ArgoCD để đồng bộ theo GitOps, và các Secret của Kubernetes để tách cấu hình nhạy cảm khỏi mã nguồn.
 
-Phần đánh giá trình bày kết quả đo ba kịch bản trên staging: tải API đọc ở mức một và ba người dùng ảo, một lượt nộp và chấm thật đầu-cuối, cùng đối soát dữ liệu sau khi chấm. Chương cũng nêu các hạn chế trong môi trường triển khai, các phần kiểm thử chưa thực hiện và hướng cải thiện tương ứng trước khi đưa hệ thống vào vận hành chính thức.
+Phần đánh giá trình bày thống kê thời gian của 184 lượt chấm hoàn tất được ghi nhận ở môi trường thử nghiệm. Đây không phải kết quả của phép đo tải có kiểm soát và không đủ để khẳng định thông lượng, năng lực tối đa hay thời gian trả kết quả của một lớp. Theo quan sát khi thử nghiệm, các lượt kéo dài xuất hiện sau khi hệ thống khởi động lại hoàn toàn vì môi trường chấm phải tải các image cần thiết. Chương cũng nêu các rủi ro triển khai và những phép đo cần thực hiện.
+
+Đồ án đã xây dựng được hệ thống chấm bài tự động với luồng nghiệp vụ từ giảng viên cấu hình, công bố bài tập đến sinh viên nộp bài, hệ thống thực thi các bước chấm và trả kết quả, qua đó chứng minh tính khả thi của giải pháp. Qua kiểm tra thủ công một vài bài nộp thông thường và đối chiếu điểm chấm tay, nhóm bước đầu nhận thấy kết quả ở các ví dụ này phù hợp với bài làm. Tuy nhiên, số ví dụ ít và chưa đại diện cho các dạng bài khác nhau nên chưa đủ cơ sở khái quát độ chính xác. Hệ thống cũng chưa được kiểm thử đủ để khẳng định ổn định khi chạy lặp lại hoặc chịu tải của cả lớp. Các nội dung này cần được kiểm chứng trên phạm vi rộng hơn trước khi mở rộng vận hành.
 
 \end{document}

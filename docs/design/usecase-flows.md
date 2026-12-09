@@ -544,9 +544,12 @@ Testcontainers compose boot via DinD) → `RUNNING` (targeted plan's steps when
 `planId` is set, else all plans; HTTP steps only — other step types fail gracefully
 until their executors land) → `DONE`/`FAILED`. One job at a time (single-job gate).
 Score = weight-weighted passed/ran ratio (`ScoreCalculator`), reported via
-`POST /api/v1/internal/results` (result-service) which writes one `results` row
-(`plan_id` + `plan_weight`, `is_latest` flip) plus `step_results` rows; submission
-status is patched `GRADING` → `DONE`/`FAILED` along the way.
+`POST /api/v1/internal/results` (result-service) which **upserts one `results` row
+per (submission, scope, plan)** — a re-grade of the same submission rewrites that
+row and its `step_results` instead of appending another one (`uk_results_submission_scope_plan`,
+V9; without it six runs of one plan stacked into `54.00/60.00` on the result page)
+— and flips `is_latest`; submission status is patched `GRADING` → `DONE`/`FAILED`
+along the way.
 
 ### Step 4 — Poll score
 
@@ -731,7 +734,23 @@ X-User-Roles: LECTURER
 X-Gateway-Secret: <secret>
 ```
 
-**Expected:** `200` — all submissions of the owned assignment. Not owner → `404`.
+Query params: `?studentCode=` (pick-list from the roster), `?page=&size=`.
+
+**Expected:** `200` — `Page<SubmissionResponse>` of the owned assignment. The student
+narrowing is applied by submission-service (course-service translates the roster code
+into the Keycloak user id and forwards it as `studentId`), so `meta.total` spans every
+matching row — Review: 2026-12-07, user report: the total used to be the fetched page's
+row count (`meta.total=20/pages=1` while more pages existed), hiding pagination
+entirely. Not owner → `404`.
+
+Each row carries `studentCode`/`studentName` enriched by course-service, resolved in
+this order: (1) roster by `student_user_id`; (2) roster by the submitter's **email** —
+submission-service stamps `student_email`/`student_name` from the gateway JWT headers
+at presigned-url time, because `student_user_id` stays NULL for CSV-imported accounts
+that never browsed after the import (`StudentIdentityService.linkStudent` only runs on
+the student's own reads); (3) the submitter's declared name keeps the row readable when
+no roster row owns the email. Rows submitted before the `V2__2026-12-07__submission_identity`
+migration have no stored identity and fall back to the raw user id on the FE.
 
 ---
 

@@ -1297,3 +1297,71 @@ cell. Keep the FE in step: `TranscriptTab` renders a null `EXERCISE` as 0 with a
 `docs/api/docs/course-service/score-controller.md` and `docs/design/usecase-flows.md`
 (UC-01 step 5/6 + the EXERCISE chain), and cover both directions with tests: unlinked row →
 total computed, result-service throwing → total null.
+
+## 29. Untracked source files break CI — check `git status` in `src-services` before pushing (mandatory)
+
+`src-services/` is its own repo (`web-grading-system-backend-services`), separate from the
+deploy repo. `git status` in the deploy repo says nothing about it. A new DTO or Flyway
+migration left untracked there compiles locally (the ignore rule is irrelevant — the file
+simply exists) and then fails CI on the pushed branch:
+
+```
+[ERROR] SubmissionController.java:[11,69] cannot find symbol
+  symbol: class SubmitterIdentity
+```
+
+Before any `git push` touching `src-services`, run:
+
+```bash
+cd src-services && git status --short   # must show no ?? for src/main or src/test
+```
+
+Then verify the build from a clean tree, because an incremental `compile` may report
+"Nothing to compile - all classes are up to date" and hide the failure:
+
+```bash
+cd src-services/submission-service && ./mvnw -B -o -DskipTests clean compile
+```
+
+Symptom pattern: the referencing class is committed and pushed, the referenced class is
+not — so the error only ever appears in CI, never in the author's IDE.
+
+Related durable conventions from the same fix:
+- submission-service captures the submitter beyond the id: `X-User-Email`,
+  `X-User-FirstName`, `X-User-LastName` (gateway-stamped from the JWT) are folded into
+  `SubmitterIdentity` at presigned-url time and stored in `student_email`/`student_name`
+  (`V2__2026-12-07__submission_identity.sql`). Blank header parts become `null`, never `""`,
+  because course-service matches roster rows by email.
+- A column the entity maps under `ddl-auto: validate` needs its migration committed in the
+  same commit as the mapping; otherwise the app starts locally (stale DB) and dies on a
+  fresh database.
+
+## 30. A write API called by a retrying client must be idempotent on its natural key (mandatory)
+
+`POST /api/v1/internal/results` is called by executor-service, which retries up to
+three times on any exception and re-runs a job after a reset. A handler that always
+`save(new Entity())` therefore mints one row per call, and the row count stops
+meaning anything:
+
+- one submission graded six times left six `results` rows for the same plan, each
+  with its own step evidence (own container port, own faker data);
+- the result page totals the rows of a submission as if each row were a different
+  plan, so six `9.00` rows rendered `54.00/60.00` and six identical plan cards.
+
+Rules that follow:
+
+1. Pick the natural key of the write (`submission_id + scope + plan_id` here) and
+   make the handler an upsert: update the existing row in place, keep its `id`,
+   replace its child rows (here `step_results`, otherwise the detail table shows
+   both attempts).
+2. Enforce the key in the schema, not just in the handler. `plan_id` is nullable,
+   so a plain unique index does not constrain FULL rows (every NULL is distinct):
+   use an expression index over `COALESCE(plan_id, '000…'::uuid)` with
+   `WHERE deleted_at IS NULL`.
+3. Ship a cleanup migration with the fix, and promote a surviving row back to
+   `is_latest` only when no other live row holds that slot (`idx_results_latest`
+   is unique over it).
+4. Never let a read depend on the writer being correct: if a screen sums rows, it
+   must first collapse them by the same natural key (FE `collapseAttempts`).
+5. Read paths over such a table need an explicit `ORDER BY` — the by-submission
+   read used none and handed a stale attempt to the FE.

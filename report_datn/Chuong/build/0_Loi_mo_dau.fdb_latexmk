@@ -1,15 +1,15 @@
 # Fdb version 4
-["bibtex Chuong/build/0_Loi_mo_dau"] 1795864033.74741 "Chuong/build/0_Loi_mo_dau.aux" "Chuong/build/0_Loi_mo_dau.bbl" "Chuong/build/0_Loi_mo_dau" 1795864041.82489 0
+["bibtex Chuong/build/0_Loi_mo_dau"] 1796742957.2439 "Chuong/build/0_Loi_mo_dau.aux" "Chuong/build/0_Loi_mo_dau.bbl" "Chuong/build/0_Loi_mo_dau" 1796743130.39886 0
   "./Danh_sach_tai_lieu_tham_khao.bib" 1795841335.8567 8686 b2a8f11b27e888aaa116a57dd0abf06a ""
   "/usr/share/texmf-dist/bibtex/bst/biblatex/biblatex.bst" 1775415801 65510 9a2a51799b543ff279b8ea2dd91ec499 ""
-  "Chuong/build/0_Loi_mo_dau-blx.bib" 1795864040.21154 343 eecd58be191eac03682f8fda492bb690 "pdflatex"
-  "Chuong/build/0_Loi_mo_dau.aux" 1795864040.17354 1143 c676edfdab3902bf0d5ce5f14746cd27 "pdflatex"
+  "Chuong/build/0_Loi_mo_dau-blx.bib" 1796743129.43233 343 eecd58be191eac03682f8fda492bb690 "pdflatex"
+  "Chuong/build/0_Loi_mo_dau.aux" 1796743129.40653 1736 8d6b720509a4240fee8521edad0dbd73 "pdflatex"
   (generated)
   "Chuong/build/0_Loi_mo_dau.bbl"
   "Chuong/build/0_Loi_mo_dau.blg"
   (rewritten before read)
-["pdflatex"] 1795864033.96773 "/home/duongvct/Documents/workspace/PTIT/web-grading-system-deploy/report_datn/Chuong/0_Loi_mo_dau.tex" "Chuong/build/0_Loi_mo_dau.pdf" "0_Loi_mo_dau" 1795864041.82699 0
-  "/home/duongvct/Documents/workspace/PTIT/web-grading-system-deploy/report_datn/Chuong/0_Loi_mo_dau.tex" 1795864023.75226 2659 56829baf37c81c504e91a9ee54d09798 ""
+["pdflatex"] 1796743122.90755 "/home/duongvct/Documents/workspace/PTIT/web-grading-system-deploy/report_datn/Chuong/0_Loi_mo_dau.tex" "Chuong/build/0_Loi_mo_dau.pdf" "0_Loi_mo_dau" 1796743130.39923 0
+  "/home/duongvct/Documents/workspace/PTIT/web-grading-system-deploy/report_datn/Chuong/0_Loi_mo_dau.tex" 1796743122.39538 5946 d2a6a8af12519d624627e897029e56d2 ""
   "/usr/share/texmf-dist/fonts/enc/dvips/base/8r.enc" 1775415801 4850 80dc9bab7f31fb78a000ccfed0e27cab ""
   "/usr/share/texmf-dist/fonts/enc/dvips/vntex/t5.enc" 1775415801 7824 21ade6c3c7fd67cb4ace8dbc91c53118 ""
   "/usr/share/texmf-dist/fonts/map/fontname/texfonts.map" 1775415801 3524 cb3e574dea2d1052e39280babc910dc8 ""
@@ -173,12 +173,12 @@
   "/usr/share/texmf-dist/web2c/texmf.cnf" 1775415801 43569 fd570f2fa160877d211e859f687312ba ""
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1793029401 5418909 d48fb256e573d3b961fb0e6b9b49cec7 ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1793029325 2426823 c30a68a27286e8b4880a6f6a14e666ae ""
-  "Chuong/0_Loi_mo_dau.tex" 1795864023.75226 2659 56829baf37c81c504e91a9ee54d09798 ""
-  "Chuong/build/../../BTL.tex" 1795864026.0293 12232 47aac455abd8a94d8bb164468f36b4e7 ""
-  "Chuong/build/0_Loi_mo_dau.aux" 1795864040.17354 1143 c676edfdab3902bf0d5ce5f14746cd27 "pdflatex"
-  "Chuong/build/0_Loi_mo_dau.bbl" 1795864033.94844 520 47390d0fec917a8062f60a58a9b6d248 "bibtex Chuong/build/0_Loi_mo_dau"
-  "Chuong/build/0_Loi_mo_dau.out" 1795864040.18295 332 cffe00dc52cc0d2579fa84ec8328a8c6 "pdflatex"
-  "Chuong/build/0_Loi_mo_dau.run.xml" 1795864040.21954 2709 44cac267e9d4e3d70ba0e1530aea5697 "pdflatex"
+  "Chuong/0_Loi_mo_dau.tex" 1796743122.39538 5946 d2a6a8af12519d624627e897029e56d2 ""
+  "Chuong/build/../../BTL.tex" 1796733434.67045 12259 c1906eec1c6b0712bf264abd1e827555 ""
+  "Chuong/build/0_Loi_mo_dau.aux" 1796743129.40653 1736 8d6b720509a4240fee8521edad0dbd73 "pdflatex"
+  "Chuong/build/0_Loi_mo_dau.bbl" 1796742957.43418 520 47390d0fec917a8062f60a58a9b6d248 "bibtex Chuong/build/0_Loi_mo_dau"
+  "Chuong/build/0_Loi_mo_dau.out" 1796743129.41033 812 381324a9dcda5859e831b1927c1b8157 "pdflatex"
+  "Chuong/build/0_Loi_mo_dau.run.xml" 1796743129.43433 2709 44cac267e9d4e3d70ba0e1530aea5697 "pdflatex"
   "Chuong/build/lstlisting" 0 -1 0 ""
   "Tu_viet_tat.tex" 1794187350.83914 4034 5a79193b55b4e2db3168374b0a9dbd36 ""
   "lstlisting" 0 -1 0 ""

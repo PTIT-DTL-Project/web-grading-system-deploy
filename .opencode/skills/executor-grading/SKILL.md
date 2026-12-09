@@ -84,9 +84,12 @@ weight if passed else 0. Summary: `Passed X/Y steps (P%), Score: S/10.00` +
 Write `grading_jobs` `DONE`/`FAILED` (+ `completedAt`, `errorMessage`) BEFORE the
 result-service Feign call; Feign and submission-status PATCH are defensive
 (try/catch + warn) so a downstream outage never un-does a finished job.
-`POST /api/v1/internal/results` → `201 {id}`; `is_latest` flips per
+`POST /api/v1/internal/results` → `201 {id}`; the write upserts one row per
+`(submission, scope, plan)` (`uk_results_submission_scope_plan`, V9) so executor
+retries/re-runs of one submission never stack rows, while `is_latest` flips per
 `(student, assignment, plan)` (`V2__..._plan_weight_and_latest.sql` partial unique
-index). Read side: `GET /api/v1/results/{submissionId}` (public `ResultController`,
+index) and is owned by `ResultService.demoteLatestRivals` (flush before promote).
+Read side: `GET /api/v1/results/{submissionId}` (public `ResultController`,
 gateway-routed) returns one entry per graded plan with step rows; empty list while
 queued/grading — callers poll. New internal endpoints need a Postman request with a real response
 (or empty response + explicit note when the service can't boot).

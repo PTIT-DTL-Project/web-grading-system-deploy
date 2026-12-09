@@ -3,7 +3,7 @@
 \chapter{Tham khảo cấu hình bài kiểm thử và tệp nhập liệu}
 \label{phu-luc:chapter}
 
-Phụ lục này tóm tắt các loại bước kiểm thử, assertion và cách khai báo biến trích xuất, đồng thời mô tả cấu trúc hai loại tệp CSV dùng để nhập dữ liệu hàng loạt vào hệ thống. Mỗi phần có ví dụ ngắn để tra cứu khi sử dụng.
+Phụ lục này tóm tắt các loại bước kiểm thử, assertion và cách khai báo biến trích xuất, đồng thời mô tả cấu trúc hai loại tệp CSV dùng để nhập dữ liệu hàng loạt vào hệ thống. Phần cấu hình HTTP có một ví dụ tổng hợp để người dùng tham khảo khi xây dựng kế hoạch kiểm thử.
 
 \section{Cấu trúc câu và bước chấm}
 
@@ -72,6 +72,157 @@ Loại & Dùng để kiểm tra & Ví dụ \\ \hline
 \label{tab:assertion-kinds}
 \end{table}
 
+\subsection{Ví dụ cấu hình HTTP tổng hợp}
+
+Ví dụ dưới đây ghép cấu hình của nhiều bước HTTP trong cùng một kế hoạch kiểm thử để minh họa cách phối hợp các loại assertion, trích xuất biến và sử dụng lại biến. Đây là ví dụ tra cứu, không phải một JSON duy nhất để dán vào cấu hình của một bước. Mỗi object trong mảng \textnormal{steps} cần được lưu thành một bước riêng. Đường dẫn và tên trường là dữ liệu minh họa, cần điều chỉnh theo API của bài tập.
+
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize,breakatwhitespace=true,breakindent=2em,belowskip=0pt,captionpos=t,caption={Ví dụ tổng hợp cấu hình bước HTTP, assertion và trích xuất biến},label={lst:full-http-config}]
+{
+  "steps": [
+    {
+      "name": "Check service status",
+      "stepType": "HTTP_REQUEST",
+      "stepOrder": 1,
+      "weight": 1,
+      "required": true,
+      "config": {
+        "method": "GET",
+        "path": "/api/v1/health",
+        "expected_status": 200,
+        "assertions": [
+          {"kind": "status", "equals": 200},
+          {"kind": "body_equals", "json": {"status": "UP", "service": "book-api"}},
+          {"kind": "body_structure", "json": {"status": "", "service": ""}},
+          {"kind": "contains", "text": "UP"}
+        ]
+      }
+    },
+    {
+      "name": "Login",
+      "stepType": "HTTP_REQUEST",
+      "stepOrder": 2,
+      "weight": 1,
+      "required": true,
+      "config": {
+        "method": "POST",
+        "path": "/api/v1/auth/login",
+        "headers": {"Content-Type": "application/json"},
+        "body": {"username": "lecturer", "password": "example-password"},
+        "expected_status": 200,
+        "assertions": [
+          {"kind": "status", "equals": 200},
+          {"kind": "contains", "text": "accessToken"},
+          {"kind": "json_path", "path": "$.accessToken", "exists": true},
+          {"kind": "json_path", "path": "$.error", "exists": false},
+          {"kind": "body_structure", "json": {"accessToken": "", "tokenType": "", "expiresIn": 0, "role": ""}},
+          {"kind": "field_equals", "path": "$.tokenType", "equals": "Bearer"},
+          {"kind": "json_path_equals", "path": "$.tokenType", "equals": "Bearer"},
+          {"kind": "greater_than", "path": "$.expiresIn", "value": 0},
+          {"kind": "less_than", "path": "$.expiresIn", "value": 86400},
+          {"kind": "matches_regex", "path": "$.accessToken", "pattern": "^[A-Za-z0-9._-]+$"},
+          {"kind": "any_of", "assertions": [
+            {"kind": "json_path_equals", "path": "$.role", "equals": "LECTURER"},
+            {"kind": "json_path_equals", "path": "$.role", "equals": "ADMIN"}
+          ]}
+        ],
+        "extract": [
+          {"name": "accessToken", "from": "response_body", "expression": "$.accessToken"},
+          {"name": "tokenType", "from": "response_body", "expression": "$.tokenType", "as": "scalar"},
+          {"name": "loginResponse", "from": "response_body", "expression": "$", "as": "json"},
+          {"name": "optionalMessage", "from": "response_body", "expression": "$.message", "fallback": "No message"}
+        ],
+        "timeoutMs": 5000,
+        "auto_inject_headers": {"Authorization": "${tokenType} ${accessToken}"}
+      }
+    },
+    {
+      "name": "Create sample books",
+      "stepType": "HTTP_REQUEST",
+      "stepOrder": 3,
+      "weight": 2,
+      "required": true,
+      "config": {
+        "method": "POST",
+        "path": "/api/v1/books",
+        "headers": {"Content-Type": "application/json"},
+        "data": [
+          {"title": "Sample Book A"},
+          {"title": "Other Book B"}
+        ],
+        "body": {"title": "${title}", "year": 1941, "requestId": "${$UUID}"},
+        "expected_status": 201,
+        "assertions": [
+          {"kind": "status", "equals": 201},
+          {"kind": "json_path", "path": "$.id", "exists": true},
+          {"kind": "field_equals", "path": "$.title", "equals": "${title}"},
+          {"kind": "json_path_equals", "path": "$.year", "equals": "1941"},
+          {"kind": "contains", "text": "Sample"},
+          {"kind": "any_of", "assertions": [
+            {"kind": "matches_regex", "path": "$.createdAt", "pattern": "^\\d{4}-\\d{2}-\\d{2}.*$"},
+            {"kind": "json_path", "path": "$.createdAt", "exists": false}
+          ]}
+        ],
+        "extract": [
+          {"name": "bookId_${index}", "from": "response_body", "expression": "$.id"},
+          {"name": "createdBook", "from": "response_body", "expression": "$", "as": "json", "fallback": "{}"}
+        ],
+        "timeoutMs": 10000
+      }
+    },
+    {
+      "name": "Search books",
+      "stepType": "HTTP_REQUEST",
+      "stepOrder": 4,
+      "weight": 2,
+      "required": false,
+      "config": {
+        "method": "GET",
+        "path": "/api/v1/books",
+        "query_params": {"title": "Sample Book A"},
+        "expected_status": 200,
+        "assertions": [
+          {"kind": "status", "equals": 200},
+          {"kind": "array_length", "path": "$", "equals": 1},
+          {"kind": "contains_item", "path": "$[*].title", "equals": "Sample Book A"},
+          {"kind": "greater_than", "path": "$[0].year", "value": 1900},
+          {"kind": "less_than", "path": "$[0].year", "value": 2100},
+          {"kind": "matches_regex", "path": "$[0].id", "pattern": "^[A-Za-z0-9-]+$"},
+          {"kind": "body_structure", "json": [{"id": "", "title": "", "year": 0}]}
+        ],
+        "extract": [
+          {"name": "bookList", "from": "response_body", "expression": "$", "as": "json", "fallback": "[]"},
+          {"name": "firstBookId", "from": "response_body", "expression": "$[0].id", "fallback": "not-found"}
+        ],
+        "timeoutMs": 5000
+      }
+    },
+    {
+      "name": "Get created book",
+      "stepType": "HTTP_REQUEST",
+      "stepOrder": 5,
+      "weight": 1,
+      "required": false,
+      "config": {
+        "method": "GET",
+        "path": "/api/v1/books/${bookList[0].id}",
+        "expected_status": 200,
+        "assertions": [
+          {"kind": "status", "equals": 200},
+          {"kind": "json_path_equals", "path": "$.id", "equals": "${bookId_0}"},
+          {"kind": "field_equals", "path": "$.title", "equals": "Sample Book A"},
+          {"kind": "contains", "text": "Sample Book A"}
+        ],
+        "extract": [
+          {"name": "detailResponse", "from": "response_body", "expression": "$", "as": "json"}
+        ]
+      }
+    }
+  ]
+}
+\end{lstlisting}
+
+Trong cùng danh sách, các assertion dùng phép AND; riêng \textnormal{any\_of} dùng OR. Ví dụ minh họa \textnormal{data} để lặp yêu cầu tạo dữ liệu, \textnormal{extract} để lưu giá trị phản hồi, và \textnormal{auto\_inject\_headers} để chuyển header sang các bước HTTP tiếp theo. Endpoint và trường phản hồi chỉ là dữ liệu minh họa, cần điều chỉnh theo API thực tế.
+
 \section{Trích xuất và dùng biến}
 
 Khai báo \textnormal{extract} để lấy giá trị từ body phản hồi HTTP. \textnormal{expression} là JsonPath, còn \textnormal{fallback} là giá trị thay thế nếu không tìm thấy dữ liệu.
@@ -88,7 +239,7 @@ Khai báo \textnormal{extract} để lấy giá trị từ body phản hồi HTT
 "path": "/api/v1/books/${bookId}"
 \end{lstlisting}
 
-Các dạng JsonPath thường dùng: \textnormal{\$.id} lấy trường ở gốc, \textnormal{\$.author.name} lấy trường lồng nhau, \textnormal{\$.items[0]} lấy phần tử đầu mảng, và \textnormal{\$.items[*]} lấy các phần tử trong mảng. Dùng \textnormal{as: "json"} để lưu đối tượng hoặc mảng thay vì một giá trị đơn.
+Các dạng JsonPath thường dùng: \textnormal{\$.id} lấy trường ở gốc, \textnormal{\$.author.name} lấy trường lồng nhau, \textnormal{\$.items[0]} lấy phần tử đầu mảng, và \textnormal{\$.items[*]} lấy các phần tử trong mảng. Dùng \textnormal{as: "json"} để lưu đối tượng hoặc mảng dưới dạng chuỗi JSON thay vì một giá trị đơn.
 
 \section{Các bước cơ sở dữ liệu}
 
@@ -170,12 +321,12 @@ Cột & Bắt buộc & Ý nghĩa \\ \hline
 \label{tab:csv-users-import}
 \end{table}
 
-Quá trình nhập không dừng lại khi gặp dòng lỗi: mỗi dòng lỗi được ghi vào báo cáo kết quả để người nhập theo dõi và xử lý sau. Mỗi tệp chứa tối đa 2000 dòng và có dung lượng tối đa 2 MB. Việc nhập lại cùng một tệp là an toàn: những tài khoản đã được đặt mật khẩu sẽ được bỏ qua, còn những tài khoản tạo dở ở lần chạy trước được bổ sung mật khẩu và vai trò.
-
 \begin{lstlisting}[caption={Ví dụ tệp nhập tài khoản hàng loạt},label={lst:csv-users}]
 username,fullName,email,role
 b22dccn002,Nguyen Van An,b22dccn002@ptit.edu.vn,
 loc.ptit,Tran Ba Loc,loc@ptit.edu.vn,LECTURER
 \end{lstlisting}
+
+Quá trình nhập không dừng lại khi gặp dòng lỗi: mỗi dòng lỗi được ghi vào báo cáo kết quả để người nhập theo dõi và xử lý sau. Mỗi tệp chứa tối đa 2000 dòng và có dung lượng tối đa 2 MB. Việc nhập lại cùng một tệp là an toàn: những tài khoản đã được đặt mật khẩu sẽ được bỏ qua, còn những tài khoản tạo dở ở lần chạy trước được bổ sung mật khẩu và vai trò.
 
 \end{document}

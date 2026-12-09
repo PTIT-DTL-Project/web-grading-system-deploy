@@ -451,6 +451,10 @@ OUTPUT BTL.lof
 INPUT ./BTL.lot
 INPUT ./BTL.lot
 INPUT BTL.lot
+INPUT /usr/share/texmf-dist/tex/latex/vntex/t5pcr.fd
+INPUT /usr/share/texmf-dist/tex/latex/vntex/t5pcr.fd
+INPUT /usr/share/texmf-dist/tex/latex/vntex/t5pcr.fd
+INPUT /usr/share/texmf-dist/fonts/tfm/vntex/urwvn/ucrr8v.tfm
 OUTPUT BTL.lot
 INPUT ./Chuong/0_5_Danh_muc_viet_tat.tex
 INPUT Chuong/0_5_Danh_muc_viet_tat.tex
@@ -494,11 +498,11 @@ INPUT Chuong/2_Phan_tich_thiet_ke.tex
 INPUT ./Chuong/2_Phan_tich_thiet_ke.tex
 INPUT ./Chuong/2_Phan_tich_thiet_ke.tex
 INPUT Chuong/2_Phan_tich_thiet_ke.tex
-INPUT ./Hinhve/Hinh2_6_usecase_tong_quan.png
-INPUT ./Hinhve/Hinh2_6_usecase_tong_quan.png
-INPUT Hinhve/Hinh2_6_usecase_tong_quan.png
-INPUT ./Hinhve/Hinh2_6_usecase_tong_quan.png
-INPUT ./Hinhve/Hinh2_6_usecase_tong_quan.png
+INPUT ./Hinhve/Hinh2_6_usecase_tong_quan.jpg
+INPUT ./Hinhve/Hinh2_6_usecase_tong_quan.jpg
+INPUT Hinhve/Hinh2_6_usecase_tong_quan.jpg
+INPUT ./Hinhve/Hinh2_6_usecase_tong_quan.jpg
+INPUT ./Hinhve/Hinh2_6_usecase_tong_quan.jpg
 INPUT ./Hinhve/lecturer-class-management-uc.jpg
 INPUT ./Hinhve/lecturer-class-management-uc.jpg
 INPUT Hinhve/lecturer-class-management-uc.jpg
@@ -873,9 +877,7 @@ INPUT ./Hinhve/ui-photos/ui-24-sv-chi-tiet-buoc.png
 INPUT Hinhve/ui-photos/ui-24-sv-chi-tiet-buoc.png
 INPUT ./Hinhve/ui-photos/ui-24-sv-chi-tiet-buoc.png
 INPUT ./Hinhve/ui-photos/ui-24-sv-chi-tiet-buoc.png
-INPUT /usr/share/texmf-dist/tex/latex/vntex/t5pcr.fd
-INPUT /usr/share/texmf-dist/tex/latex/vntex/t5pcr.fd
-INPUT /usr/share/texmf-dist/tex/latex/vntex/t5pcr.fd
+INPUT /usr/share/texmf-dist/fonts/tfm/vntex/urwvn/ucrr8v.tfm
 INPUT /usr/share/texmf-dist/fonts/tfm/vntex/urwvn/ucrr8v.tfm
 INPUT /usr/share/texmf-dist/fonts/tfm/vntex/urwvn/utmr8v.tfm
 INPUT /usr/share/texmf-dist/fonts/tfm/vntex/urwvn/utmb8v.tfm
@@ -885,8 +887,6 @@ INPUT Chuong/Phu_luc_A.tex
 INPUT ./Chuong/Phu_luc_A.tex
 INPUT ./Chuong/Phu_luc_A.tex
 INPUT Chuong/Phu_luc_A.tex
-INPUT /usr/share/texmf-dist/fonts/tfm/vntex/urwvn/ucrr8v.tfm
-INPUT /usr/share/texmf-dist/fonts/tfm/vntex/urwvn/ucrr8v.tfm
 INPUT ./Chuong/Phu_luc_B.tex
 INPUT ./Chuong/Phu_luc_B.tex
 INPUT Chuong/Phu_luc_B.tex

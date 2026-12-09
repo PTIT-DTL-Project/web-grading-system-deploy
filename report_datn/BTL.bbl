@@ -843,23 +843,5 @@
     \endverb
     \field{year}{2026}
   \endentry
-
-  \entry{k6docs}{online}{}{}
-    \name{author}{1}{}{%
-      {{hash=G}{%
-         family={{Grafana Labs}},
-         familyi={G\bibinitperiod},
-      }}%
-    }
-    \strng{namehash}{G2}
-    \strng{fullhash}{G2}
-    \field{labelnamesource}{author}
-    \field{labeltitlesource}{title}
-    \field{title}{Grafana k6 Documentation}
-    \verb{url}
-    \verb https://grafana.com/docs/k6/
-    \endverb
-    \field{year}{2024}
-  \endentry
 \enddatalist
 \endinput

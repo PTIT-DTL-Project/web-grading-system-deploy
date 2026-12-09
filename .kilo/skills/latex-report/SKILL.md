@@ -1,6 +1,6 @@
 ---
 name: latex-report
-description: LaTeX thesis report formatting conventions for report_datn/ - no bold in body text, enumerate/itemize for all listings, underscore escaping in text, glossary longtable column widths, figure naming, table captions below tables, Vietnamese use-case names and business-level scenarios in chapter 2. Use when writing or reviewing any .tex chapter, glossary entries, or report figures.
+description: LaTeX thesis report formatting conventions for report_datn/ - no bold in body text, enumerate/itemize for all listings, underscore escaping in text, glossary longtable column widths, figure naming, table captions below tables, Vietnamese use-case names and business-level scenarios in chapter 2, performance evaluation rules (no percentiles on small samples, saga/phase data as source, throughput assumptions, accuracy measurement vs lecturer grading). Use when writing or reviewing any .tex chapter, glossary entries, or report figures.
 ---
 
 # LaTeX report conventions (`report_datn/`)
@@ -431,6 +431,29 @@ Phần kết quả chỉ gồm ba thành phần: kịch bản đã chạy, bản
 
 Bảng nhiều cột phải tính cả `\tabcolsep`: tổng bề rộng các cột cộng `2*\tabcolsep*số_cột` không vượt `\textwidth`, nếu không cột cuối tràn ra ngoài khung kẻ. Với bảng 6–8 cột, đặt `\setlength{\tabcolsep}{4pt}`, gộp mức tải vào cột kịch bản, bỏ cột "Kết quả" khi mọi dòng đều đạt (nêu trong câu nhận xét), và dùng `>{\raggedright\arraybackslash}p{...}` cho các cột hẹp để tiêu đề ngắn không bị kéo giãn chữ. Hai bảng liên tiếp trong cùng tiểu mục nên đặt cạnh nhau và tham chiếu chung một câu, tránh câu "Bảng X trình bày…" mồ côi ở cuối trang.
 
+## Chương 3: đánh giá hiệu năng và độ chính xác (mandatory)
+
+**Không công bố phân vị khi mẫu quá nhỏ.** Một kịch bản k6 chạy 1–3 người dùng ảo / 3 yêu cầu không đủ mẫu để công bố p50/p95/p99: các giá trị đó chỉ là số của vài lượt và người đọc dễ hiểu là cam kết dịch vụ. Ở mức tải đó chỉ nêu số yêu cầu và tỷ lệ lỗi; việc đo tải ở mức cao hơn chuyển sang Hướng phát triển. Tương tự, không kết luận kiểu "p95 giảm khi tải tăng" từ dữ liệu mẫu nhỏ: đó là nhiễu, không phải kết quả.
+
+**Nguồn số liệu hiệu năng: dữ liệu saga/phase trong DB, không phải k6 load test nhỏ.** Khi luồng chấm đã có dữ liệu lịch sử trên staging, lấy số liệu từ đó thay vì chạy k6 nhỏ. Bảng `grading_saga_steps` (cột `step_name`, `started_at`, `completed_at`) lưu thời gian từng giai đoạn của mỗi lượt chấm; `grading_sagas` lưu thời gian trọn lượt chấm. Ba lỗi thường gặp khi truy vấn:
+
+- Bộ lọc phải nhất quán với caption của bảng. Lọc theo `grading_sagas.status='DONE'` cho mọi giai đoạn cho số lượt bằng nhau (ví dụ 184/184), còn lọc riêng `grading_saga_steps.status='DONE'` sẽ lẫn giai đoạn của các saga thất bại và làm số lượt lệch nhau (214, 213...). Phải kiểm lại bằng truy vấn đối chiếu trước khi ghi báo cáo.
+- Loại các dòng `STEP:*` khi tính tổng thời gian các giai đoạn, vì chúng là bước con của `RUN_STEPS` và sẽ đếm trùm.
+- Số bài nộp, số công việc chấm và số kết quả là ba thứ khác nhau: `submissions` (bài nộp), `grading_jobs` (công việc chấm), `results` (kết quả). Đừng gộp: ví dụ 309 bài nộp sinh ra 294 công việc chấm. Nêu đúng tên đơn vị đang đếm.
+
+**Ước lượng thông lượng phải nêu giả định.** Khi ước lượng thời gian chờ cho một lớp, nêu rõ: số bản sao × số luồng chấm mỗi bản sao, giả định mọi bài nộp đến cùng lúc, và công thức (bài cuối cùng = N lần thời gian một lượt chấm; bình quân = N/2 lần). Nêu cả giới hạn hàng đợi: mỗi Pod chạy một luồng và xếp thêm tối đa mười việc vào hàng đợi trong bộ nhớ, nên với hai bản sao hệ thống chỉ nhận được 22 bài cùng lúc, phần còn lại phải chờ lượt quét định kỳ. Câu trả lời cho hàng đợi tràn là chuyển hàng đợi vào cơ sở dữ liệu, không phải chỉ tăng số bản sao.
+
+**Độ chính xác: kiểm tra bên trong trước, đối chiếu người sau.** Hai phép đo thay thế cho "độ chính xác" khi chưa có điểm chấm tay: (1) tái dựng điểm tổng từ kết quả từng bước và so với điểm đã lưu, (2) chấm lại cùng một bài nộp nhiều lần và so điểm. Khi quy tắc tính điểm đã thay đổi trong quá trình chạy, kết quả cũ dùng công thức cũ nên không khớp với công thức hiện hành: báo cáo phải tách theo mốc thời gian và nêu rõ số kết quả khớp với công thức nào, không nói chung chung kiểu "hai ngoại lệ duy nhất". Nêu rõ cơ chế làm phát sinh các lượt chấm lại (sự kiện nộp bài bị lặp) và số mẫu nhỏ. Nếu mới đối chiếu điểm chấm tay trên một vài ví dụ bài nộp thông thường, mô tả đó là kiểm tra sơ bộ, nêu rõ chưa đủ phạm vi để khái quát độ chính xác và chuyển kế hoạch đánh giá có hệ thống (mẫu đa dạng, tiêu chí thống nhất, chỉ số sai lệch) sang Hướng phát triển. Nếu chưa có đối chiếu nào, nói thẳng trong phần đánh giá và chỉ trình bày protocol ở Hướng phát triển.
+
+**Mục tiêu và phạm vi phải nêu ở Lời mở đầu.** Khi đồ án dừng ở mức chứng minh khả thi ở quy mô nhỏ (một môn, một lớp), Lời mở đầu phải nói rõ: mục tiêu là chứng minh tính khả thi ở quy mô một lớp học, không phải cam kết vận hành toàn trường; quy mô tham chiếu là bao nhiêu sinh viên với mấy bản sao; các yêu cầu về chịu tải, sẵn có, tự mở rộng quy mô và dự phòng được trình bày dưới dạng đặc tính đo được kèm giới hạn, không phải cam kết dịch vụ. Mục hạn chế trong Chương 3 mở đầu bằng câu nối mục tiêu này, và Kết luận chương chốt lại rằng hệ thống đã đạt mục tiêu ở mức chứng minh khả thi, phần còn thiếu là điều kiện để chuyển sang vận hành ở quy mô lớn hơn.
+
+**Nêu riêng kết quả về luồng nghiệp vụ đầu-cuối.** Nếu có bằng chứng hệ thống đã hiện thực luồng từ giảng viên giao/công bố bài tập qua sinh viên nộp bài, hệ thống chấm tự động đến khi trả kết quả, hãy tóm tắt luồng đó như một kết quả đạt được trong Chương 3, không để nó chìm trong mô tả ảnh giao diện hoặc phần hạn chế. Phân biệt rõ phạm vi đã xây dựng với phạm vi đã kiểm thử: một lượt smoke đầu-cuối có đối soát dữ liệu chỉ chứng minh tính khả thi trong điều kiện đã thử, không chứng minh độ ổn định khi chạy lặp lại, năng lực chịu tải hay độ chính xác so với điểm chấm tay. Kết luận chương cần nêu cả kết quả tích hợp khả thi và các giới hạn bằng chứng này.
+
+## Bảng nhiều cột: `\shortstack` không được đặt trong cột `X` (gotcha)
+
+Cột `X` của `tabularx` bị bóp theo nội dung còn lại; một `\shortstack{Trung bình\\(mili giây)}` đặt trong cột `X` sẽ tràn ra ngoài khung kẻ (đo được 23.8pt). Đặt cột có tiêu đề dài bằng `p{<cm>}` cố định và để cột văn xuôi dài làm `X`. Ngược lại, một literal dài trong `\texttt{}` (ví dụ `DOWNLOAD\_ARTIFACT`) tràn khỏi cột `p{3.4cm}` ở cỡ `\footnotesize` (12.3pt); cột chứa literal phải rộng hơn chiều dài literal (4.0cm thì vừa). Mọi bảng mới phải kiểm tra bằng cách dựng file `.tex` riêng với đúng lớp tài liệu và cỡ chữ của `BTL.tex`, đo `Overfull \hbox`, rồi mới build toàn bộ báo cáo.
+
+
 Mục 3.1 trình bày môi trường và kiến trúc triển khai, đóng gói Docker/Helm,
 GitHub Actions, ArgoCD GitOps, hạ tầng PostgreSQL/Kafka, RustFS, Keycloak
 và các thành phần observability đã triển khai thực tế. Với observability,
@@ -648,7 +671,11 @@ Appendices that document test/grading configuration are quick references for
 instructors: list supported assertion and step kinds, show short examples,
 and briefly describe the fields needed to use them. Avoid reproducing long
 implementation flows, executor internals, deployment settings, or operational
-configuration unless explicitly requested.
+configuration unless explicitly requested. When the user explicitly requests a
+comprehensive example, one compact multi-step JSON example may combine the
+supported assertions, HTTP extracts, variable reuse, and data-driven requests.
+Keep each step structurally valid and distinct, and explain that illustrative
+API paths and response fields must be adapted to the assignment.
 
 ## Member contribution appendix (Phụ lục C)
 
