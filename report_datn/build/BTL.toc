@@ -1,0 +1,158 @@
+\setcounter {tocdepth}{0}
+\ttl@change@i {\@ne }{chapter}{0.0cm}{\bfseries \vspace {0.3cm}}{\bfseries CHƯƠNG \thecontentslabel : }{}{\titlerule *[0.3pc]{.}\contentspage }\relax 
+\ttl@change@v {chapter}{}{}{}\relax 
+\ttl@change@i {\@ne }{section}{0.0cm}{\vspace {0.3cm}}{\thecontentslabel \ }{}{\titlerule *[0.3pc]{.}\contentspage }\relax 
+\ttl@change@v {section}{}{}{}\relax 
+\ttl@change@i {\@ne }{subsection}{1.0cm}{\vspace {0.3cm}}{\thecontentslabel \ }{}{\titlerule *[0.3pc]{.}\contentspage }\relax 
+\ttl@change@v {subsection}{}{}{}\relax 
+\ttl@change@i {\@ne }{subsubsection}{2.0cm}{\vspace {0.1cm}}{\thecontentslabel \ }{}{\titlerule *[0.3pc]{.}\contentspage }\relax 
+\ttl@change@v {subsubsection}{}{}{}\relax 
+\thispagestyle {empty}
+\contentsline {chapter}{DANH MỤC HÌNH VẼ}{ix}{section*.3}%
+\contentsline {chapter}{DANH MỤC BẢNG BIỂU}{xi}{section*.5}%
+\contentsline {section}{\hbox to\@tempdima {\hfil } DANH MỤC THUẬT NGỮ VÀ TỪ VIẾT TẮT}{xii}{section*.6}%
+\setcounter {tocdepth}{0}
+\contentsline {chapter}{LỜI MỞ ĐẦU}{1}{section*.8}%
+\contentsline {section}{\numberline {1}Vấn đề}{1}{section.0.1}%
+\contentsline {section}{\numberline {2}Mục tiêu của đề tài}{1}{section.0.2}%
+\contentsline {section}{\numberline {3}Phạm vi}{1}{section.0.3}%
+\contentsline {section}{\numberline {4}Phương pháp thực hiện}{2}{section.0.4}%
+\contentsline {section}{\numberline {5}Đóng góp dự kiến}{2}{section.0.5}%
+\contentsline {section}{\numberline {6}Cấu trúc báo cáo}{2}{section.0.6}%
+\setcounter {tocdepth}{3}
+\contentsline {chapter}{\numberline {1}CƠ SỞ LÝ THUYẾT VÀ CÔNG NGHỆ SỬ DỤNG}{3}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Mở đầu}{3}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Kiến trúc vi dịch vụ}{3}{section.1.2}%
+\contentsline {subsection}{\numberline {1.2.1}Khái niệm kiến trúc vi dịch vụ}{3}{subsection.1.2.1}%
+\contentsline {subsection}{\numberline {1.2.2}So sánh với kiến trúc đơn khối}{3}{subsection.1.2.2}%
+\contentsline {section}{\numberline {1.3}Ngôn ngữ lập trình và nền tảng ứng dụng}{4}{section.1.3}%
+\contentsline {subsection}{\numberline {1.3.1}Ngôn ngữ Java}{4}{subsection.1.3.1}%
+\contentsline {subsection}{\numberline {1.3.2}Framework Spring Boot}{5}{subsection.1.3.2}%
+\contentsline {subsection}{\numberline {1.3.3}Spring AI và mô hình ngôn ngữ lớn}{5}{subsection.1.3.3}%
+\contentsline {subsection}{\numberline {1.3.4}Spring Cloud OpenFeign}{6}{subsection.1.3.4}%
+\contentsline {subsection}{\numberline {1.3.5}Xác thực với Spring Security và OAuth2}{6}{subsection.1.3.5}%
+\contentsline {subsection}{\numberline {1.3.6}RESTful API}{6}{subsection.1.3.6}%
+\contentsline {section}{\numberline {1.4}Cơ sở dữ liệu và công nghệ ORM}{6}{section.1.4}%
+\contentsline {subsection}{\numberline {1.4.1}Hệ quản trị cơ sở dữ liệu quan hệ}{6}{subsection.1.4.1}%
+\contentsline {subsection}{\numberline {1.4.2}ORM và JPA}{6}{subsection.1.4.2}%
+\contentsline {subsection}{\numberline {1.4.3}Quản lý di chuyển schema}{7}{subsection.1.4.3}%
+\contentsline {section}{\numberline {1.5}Giao tiếp bất đồng bộ qua hệ thống trao đổi tin nhắn}{7}{section.1.5}%
+\contentsline {subsection}{\numberline {1.5.1}Khái niệm hệ thống trao đổi tin nhắn}{7}{subsection.1.5.1}%
+\contentsline {subsection}{\numberline {1.5.2}Apache Kafka}{7}{subsection.1.5.2}%
+\contentsline {section}{\numberline {1.6}Lưu trữ đối tượng}{7}{section.1.6}%
+\contentsline {subsection}{\numberline {1.6.1}Khái niệm lưu trữ đối tượng}{7}{subsection.1.6.1}%
+\contentsline {subsection}{\numberline {1.6.2}RustFS và presigned URL}{9}{subsection.1.6.2}%
+\contentsline {section}{\numberline {1.7}Đóng gói và điều phối ứng dụng}{10}{section.1.7}%
+\contentsline {subsection}{\numberline {1.7.1}Container và Docker}{10}{subsection.1.7.1}%
+\contentsline {subsection}{\numberline {1.7.2}Kubernetes (k3s)}{10}{subsection.1.7.2}%
+\contentsline {subsection}{\numberline {1.7.3}Helm và ArgoCD}{12}{subsection.1.7.3}%
+\contentsline {section}{\numberline {1.8}Quản lý danh tính và truy cập}{12}{section.1.8}%
+\contentsline {subsection}{\numberline {1.8.1}Khái niệm IAM}{12}{subsection.1.8.1}%
+\contentsline {subsection}{\numberline {1.8.2}OAuth 2.0 - Khái niệm chung về ủy quyền}{12}{subsection.1.8.2}%
+\contentsline {subsection}{\numberline {1.8.3}OpenID Connect và JWT}{13}{subsection.1.8.3}%
+\contentsline {subsection}{\numberline {1.8.4}Xác thực trên trình duyệt - Authorization Code Flow và PKCE}{13}{subsection.1.8.4}%
+\contentsline {section}{\numberline {1.9}Giao diện người dùng phía trước}{15}{section.1.9}%
+\contentsline {subsection}{\numberline {1.9.1}React và TypeScript}{15}{subsection.1.9.1}%
+\contentsline {subsection}{\numberline {1.9.2}Các thư viện hỗ trợ}{15}{subsection.1.9.2}%
+\contentsline {subsection}{\numberline {1.9.3}Hệ thống quan sát và giám sát (Observability)}{16}{subsection.1.9.3}%
+\contentsline {subsubsection}{\numberline {a}Prometheus}{16}{subsubsection.1.9.3.1}%
+\contentsline {subsubsection}{\numberline {b}Grafana}{16}{subsubsection.1.9.3.2}%
+\contentsline {subsubsection}{\numberline {c}Tempo}{16}{subsubsection.1.9.3.3}%
+\contentsline {section}{\numberline {1.10}Kết luận chương}{16}{section.1.10}%
+\contentsline {chapter}{\numberline {2}PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG}{17}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Phân tích hệ thống}{17}{section.2.1}%
+\contentsline {subsection}{\numberline {2.1.1}Xác định các tác nhân trong hệ thống}{17}{subsection.2.1.1}%
+\contentsline {subsection}{\numberline {2.1.2}Biểu đồ ca chức năng (usecase) tổng quan của hệ thống}{17}{subsection.2.1.2}%
+\contentsline {subsection}{\numberline {2.1.3}Kịch bản các chức năng}{19}{subsection.2.1.3}%
+\contentsline {subsubsection}{\numberline {a}Kịch bản các chức năng chung}{19}{subsubsection.2.1.3.1}%
+\contentsline {subsubsection}{\numberline {b}Kịch bản các chức năng của quản trị viên}{21}{subsubsection.2.1.3.2}%
+\contentsline {subsubsection}{\numberline {c}Kịch bản các chức năng của giảng viên}{22}{subsubsection.2.1.3.3}%
+\contentsline {subsubsection}{\numberline {d}Kịch bản các chức năng của sinh viên}{30}{subsubsection.2.1.3.4}%
+\contentsline {subsection}{\numberline {2.1.4}Biểu đồ lớp toàn hệ thống}{35}{subsection.2.1.4}%
+\contentsline {subsubsection}{\numberline {a}Xác định các lớp của hệ thống}{35}{subsubsection.2.1.4.1}%
+\contentsline {subsubsection}{\numberline {b}Xét quan hệ số lượng giữa các lớp}{36}{subsubsection.2.1.4.2}%
+\contentsline {subsubsection}{\numberline {c}Bổ sung quan hệ đối tượng giữa các lớp}{38}{subsubsection.2.1.4.3}%
+\contentsline {subsubsection}{\numberline {d}Biểu đồ lớp thực thể pha phân tích toàn hệ thống }{41}{subsubsection.2.1.4.4}%
+\contentsline {subsection}{\numberline {2.1.5}Phân rã hệ thống theo miền chức năng}{42}{subsection.2.1.5}%
+\contentsline {subsection}{\numberline {2.1.6}Biểu đồ lớp pha phân tích chi tiết từng dịch vụ}{42}{subsection.2.1.6}%
+\contentsline {subsubsection}{\numberline {a}Biểu đồ lớp pha phân tích miền Xác thực và phân quyền}{43}{subsubsection.2.1.6.1}%
+\contentsline {subsubsection}{\numberline {b}Biểu đồ lớp pha phân tích dịch vụ quản lý lớp học và điểm}{43}{subsubsection.2.1.6.2}%
+\contentsline {subsubsection}{\numberline {c}Biểu đồ lớp pha phân tích dịch vụ nộp bài}{44}{subsubsection.2.1.6.3}%
+\contentsline {subsubsection}{\numberline {d}Biểu đồ lớp pha phân tích dịch vụ thực thi chấm}{45}{subsubsection.2.1.6.4}%
+\contentsline {subsubsection}{\numberline {e}Biểu đồ lớp pha phân tích dịch vụ kết quả chấm}{45}{subsubsection.2.1.6.5}%
+\contentsline {subsubsection}{\numberline {f}Biểu đồ lớp pha phân tích dịch vụ trợ lý AI}{46}{subsubsection.2.1.6.6}%
+\contentsline {section}{\numberline {2.2}Thiết kế hệ thống}{47}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}Biểu đồ lớp thiết kế toàn hệ thống}{47}{subsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.2.2}Biểu đồ lớp thiết kế chi tiết từng dịch vụ}{47}{subsection.2.2.2}%
+\contentsline {subsubsection}{\numberline {a}Dịch vụ Xác thực và phân quyền}{48}{subsubsection.2.2.2.1}%
+\contentsline {subsubsection}{\numberline {b}Dịch vụ Quản lý lớp học và điểm}{48}{subsubsection.2.2.2.2}%
+\contentsline {subsubsection}{\numberline {c}Dịch vụ Nộp bài}{48}{subsubsection.2.2.2.3}%
+\contentsline {subsubsection}{\numberline {d}Dịch vụ Thực thi chấm}{49}{subsubsection.2.2.2.4}%
+\contentsline {subsubsection}{\numberline {e}Dịch vụ Kết quả chấm}{50}{subsubsection.2.2.2.5}%
+\contentsline {subsubsection}{\numberline {f}Dịch vụ Trợ lý AI}{51}{subsubsection.2.2.2.6}%
+\contentsline {subsection}{\numberline {2.2.3}Thiết kế cơ sở dữ liệu theo dịch vụ}{52}{subsection.2.2.3}%
+\contentsline {subsection}{\numberline {2.2.4}Biểu đồ tuần tự các chức năng}{53}{subsection.2.2.4}%
+\contentsline {subsubsection}{\numberline {a}Đăng nhập}{53}{subsubsection.2.2.4.1}%
+\contentsline {subsubsection}{\numberline {b}Quản lý lớp học}{54}{subsubsection.2.2.4.2}%
+\contentsline {subsubsection}{\numberline {c}Quản lý bài tập}{55}{subsubsection.2.2.4.3}%
+\contentsline {subsubsection}{\numberline {d}Xem kết quả chấm của cả lớp}{56}{subsubsection.2.2.4.4}%
+\contentsline {subsubsection}{\numberline {e}Nộp bài tập}{57}{subsubsection.2.2.4.5}%
+\contentsline {subsubsection}{\numberline {f}Xem kết quả chấm bài tập của bản thân}{59}{subsubsection.2.2.4.6}%
+\contentsline {subsubsection}{\numberline {g}Xem điểm và kết quả cá nhân}{60}{subsubsection.2.2.4.7}%
+\contentsline {subsubsection}{\numberline {h}Trò chuyện với trợ lý AI}{62}{subsubsection.2.2.4.8}%
+\contentsline {subsection}{\numberline {2.2.5}Kiến trúc hệ thống}{62}{subsection.2.2.5}%
+\contentsline {subsection}{\numberline {2.2.6}Thiết kế quy trình chấm bài tự động}{64}{subsection.2.2.6}%
+\contentsline {subsubsection}{\numberline {a}Kiến trúc dịch vụ thực thi chấm bài}{64}{subsubsection.2.2.6.1}%
+\contentsline {subsubsection}{\numberline {b}Tổng quan luồng chấm bài tự động}{65}{subsubsection.2.2.6.2}%
+\contentsline {subsubsection}{\numberline {c}Nhất quán dữ liệu trong quy trình chấm bài với Grading Saga}{66}{subsubsection.2.2.6.3}%
+\contentsline {subsubsection}{\numberline {d}Cấu hình chấm bài qua JSON}{68}{subsubsection.2.2.6.4}%
+\contentsline {subsubsection}{\numberline {e}Thiết kế môi trường thực thi bằng Testcontainers}{68}{subsubsection.2.2.6.5}%
+\contentsline {subsection}{\numberline {2.2.7}Thiết kế dịch vụ trợ lý AI}{69}{subsection.2.2.7}%
+\contentsline {subsubsection}{\numberline {a}Kiến trúc dịch vụ Trợ lý AI}{69}{subsubsection.2.2.7.1}%
+\contentsline {subsubsection}{\numberline {b}Tổng quan luồng}{70}{subsubsection.2.2.7.2}%
+\contentsline {subsubsection}{\numberline {c}Quản lý trạng thái và lưu vết xử lý}{71}{subsubsection.2.2.7.3}%
+\contentsline {chapter}{\numberline {3}TRIỂN KHAI VÀ ĐÁNH GIÁ HỆ THỐNG}{72}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Triển khai hệ thống}{72}{section.3.1}%
+\contentsline {subsection}{\numberline {3.1.1}Môi trường và kiến trúc triển khai}{72}{subsection.3.1.1}%
+\contentsline {subsection}{\numberline {3.1.2}Đóng gói và cấu hình triển khai}{74}{subsection.3.1.2}%
+\contentsline {subsection}{\numberline {3.1.3}Tích hợp liên tục với GitHub Actions}{74}{subsection.3.1.3}%
+\contentsline {subsection}{\numberline {3.1.4}Triển khai liên tục với ArgoCD}{76}{subsection.3.1.4}%
+\contentsline {subsection}{\numberline {3.1.5}Hạ tầng dùng chung}{76}{subsection.3.1.5}%
+\contentsline {subsection}{\numberline {3.1.6}Hệ thống quan sát và giám sát (Observability)}{79}{subsection.3.1.6}%
+\contentsline {subsection}{\numberline {3.1.7}Giao diện và chức năng}{80}{subsection.3.1.7}%
+\contentsline {subsubsection}{\numberline {a}Đăng nhập và trang chủ}{81}{subsubsection.3.1.7.1}%
+\contentsline {subsubsection}{\numberline {b}Quản lý lớp học và điểm}{82}{subsubsection.3.1.7.2}%
+\contentsline {subsubsection}{\numberline {c}Cấu hình câu kiểm tra và bước chấm}{84}{subsubsection.3.1.7.3}%
+\contentsline {subsubsection}{\numberline {d}Kết quả chấm và trợ lý AI}{86}{subsubsection.3.1.7.4}%
+\contentsline {subsubsection}{\numberline {e}Giao diện sinh viên}{87}{subsubsection.3.1.7.5}%
+\contentsline {section}{\numberline {3.2}Đánh giá hệ thống}{94}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}Dữ liệu đo}{94}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}Thời gian từng giai đoạn của một lượt chấm}{94}{subsection.3.2.2}%
+\contentsline {subsection}{\numberline {3.2.3}Kiểm tra sơ bộ kết quả chấm}{95}{subsection.3.2.3}%
+\contentsline {subsection}{\numberline {3.2.4}Ưu điểm của kiến trúc triển khai}{96}{subsection.3.2.4}%
+\contentsline {subsection}{\numberline {3.2.5}Hạn chế và rủi ro}{96}{subsection.3.2.5}%
+\contentsline {section}{\numberline {3.3}Hướng phát triển}{98}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Kết luận chương}{99}{section.3.4}%
+\contentsline {chapter}{TÀI LIỆU THAM KHẢO}{103}{section*.104}%
+\ttl@change@i {\@ne }{chapter}{0.0cm}{\bfseries \vspace {0.3cm}}{\bfseries PHỤ LỤC \thecontentslabel : }{}{\titlerule *[0.3pc]{.}\contentspage }\relax 
+\ttl@change@v {chapter}{}{}{}\relax 
+\contentsline {chapter}{\numberline {A}Tham khảo cấu hình bài kiểm thử và tệp nhập liệu}{105}{appendix.1.A}%
+\contentsline {section}{\numberline {A.1}Cấu trúc câu và bước chấm}{105}{section.1.A.1}%
+\contentsline {section}{\numberline {A.2}Bước HTTP\_REQUEST}{105}{section.1.A.2}%
+\contentsline {subsection}{\numberline {A.2.1}Các loại assertion}{105}{subsection.1.A.2.1}%
+\contentsline {subsection}{\numberline {A.2.2}Ví dụ cấu hình HTTP tổng hợp}{106}{subsection.1.A.2.2}%
+\contentsline {section}{\numberline {A.3}Trích xuất và dùng biến}{109}{section.1.A.3}%
+\contentsline {section}{\numberline {A.4}Các bước cơ sở dữ liệu}{110}{section.1.A.4}%
+\contentsline {section}{\numberline {A.5}Quy tắc chung của tệp CSV nhập liệu}{110}{section.1.A.5}%
+\contentsline {section}{\numberline {A.6}Tệp nhập danh sách sinh viên vào lớp}{111}{section.1.A.6}%
+\contentsline {section}{\numberline {A.7}Tệp nhập tài khoản hàng loạt}{111}{section.1.A.7}%
+\contentsline {chapter}{\numberline {B}Phiên bản công nghệ sử dụng}{113}{appendix.1.B}%
+\contentsline {section}{\numberline {B.1}Ngôn ngữ và công nghệ backend}{113}{section.1.B.1}%
+\contentsline {section}{\numberline {B.2}Giao diện web}{114}{section.1.B.2}%
+\contentsline {section}{\numberline {B.3}Hạ tầng chạy trên cụm}{114}{section.1.B.3}%
+\contentsline {section}{\numberline {B.4}Công cụ cài ngoài kho mã nguồn}{115}{section.1.B.4}%
+\contentsline {section}{\numberline {B.5}Kho mã nguồn}{115}{section.1.B.5}%
+\contentsline {chapter}{\numberline {C}Đóng góp của các thành viên}{117}{appendix.1.C}%
+\ttl@change@i {\@ne }{chapter}{0.0cm}{\bfseries \vspace {0.3cm}}{{\bfseries {\scshape } \thecontentslabel .\ }}{}{\titlerule *[0.3pc]{.}\contentspage }\relax 
+\ttl@change@v {chapter}{}{}{}\relax 
+\contentsfinish 
