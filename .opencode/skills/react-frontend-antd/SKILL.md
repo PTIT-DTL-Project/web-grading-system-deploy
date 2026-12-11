@@ -1389,3 +1389,22 @@ keys + primitive values, and keep the ref pointing at the applied object.
 Symptom to recognise: a deep link works on first paint, then the list reloads unfiltered
 and the URL loses its query string — dev only, because production builds drop StrictMode's
 double-invoke.
+
+## 28. FULL-scope result rows concatenate test plans — sort by plan, column only when mixed
+
+A `FULL` result's `steps` array holds every test plan's steps in one list, with
+`stepOrder` restarting at 1 for each plan (23 rows for a 4-plan assignment). A flat table
+ordered by `stepOrder` interleaves the plans — "nó cứ nối hết test plan vào" (2026-12-11).
+
+- Sort steps by the plan's `sequenceOrder`, then `stepOrder` (`shared/ui/stepsByPlan.ts`).
+  Never trust `stepOrder` alone across plans.
+- Show the plan ("Câu") column **only when a result actually mixes plans**
+  (`hasMultiplePlans`): a `PLAN`-scope row with its own plan column is pure noise, and
+  `FULL` rows with a single plan don't need it either.
+- Consume this in every view that renders a result's step table (student result page,
+  lecturer submission card, class-wide results) — they drift otherwise.
+- Wiring pitfall: `SubmissionDetailCard` disables its own plans query when the caller
+  injects `planName` (lecturer context) — so its sort received `undefined` and fell back
+  to stepOrder-major, re-interleaving the plans. Pass the caller's `plans` array down as a
+  prop and prefer it for the sort; test the exact view that renders the table, not just
+  the helper.

@@ -291,7 +291,7 @@ Mode chấm thử (Phase 6), đồng bộ, không side effect:
 | `runStep(...)` | Lấy executor từ registry, chạy bước qua `StepContext`, lưu kết quả. |
 | `skipStep(...)` | Đánh dấu bước `SKIPPED` khi plan đã dừng do bước required trước thất bại. |
 | `truncateForStudent(body)` | Redact thông tin nhạy cảm (`EvidenceRedactor.redact`), sau đó cắt tối đa 20.000 ký tự, đánh dấu `...(truncated 20000/N)`. |
-| `joinFailedVerdicts(assertionJson)` | Ghép các assertion thất bại thành một dòng đọc được, ví dụ `"status: expected 201, got 404; contains: expected ok, got err"`, tối đa 5 verdict, mỗi bên cắt 500 ký tự. |
+| `joinFailedVerdicts(assertionJson)` | Ghép các assertion thất bại thành khối đọc được, **mỗi verdict một dòng** (`\n`, không phải `"; "` — FE render `pre-wrap` nên mỗi check là một câu riêng; Review: 2026-12-11, user report «nó cứ gộp hết vào»), whitespace trong mỗi verdict được thu về một dòng, tối đa 5 verdict rồi dòng `…(N more)`, mỗi bên cắt 500 ký tự. |
 | `cleanupWorkDir(workDir)` | Xóa đệ quy thư mục làm việc tạm. |
 | `nz(value, fallback)` | Trả về giá trị nếu non-null, ngược lại fallback. |
 | `safeMessage(e)` | Lấy message exception, null → `toString()`. |
@@ -389,7 +389,7 @@ tương ứng thay vì lặp lại.
 | `writeLog(jobId, submissionId, level, message)` | Ghi `grading_logs` với `step = grading`; lỗi chỉ warn | §3.1 |
 | `stepItem(plan, step, result, passed, skipped, errorMessage)` | Map một bước sang `StepResultItem` gửi result-service: weight mặc định 1, `score = weight` nếu pass; mọi chuỗi bằng chứng đi qua `truncateForStudent` (redact **trước** rồi cắt 20.000) hoặc `EvidenceRedactor.redact` cho URL | §4.5 |
 | `truncateForStudent(String)` | null → null; `EvidenceRedactor.redact` trên body **nguyên vẹn** rồi cắt 20.000 + marker `...(truncated 20000/N)`; cắt trước sẽ làm hỏng JSON và vô hiệu hoá che key | §4.5 |
-| `joinFailedVerdicts(assertionJson)` | Parse mảng assertion, chỉ lấy mục `passed = false`, ghép `"kind: expected X, got Y"` (hoặc message), tối đa 5 mục rồi `; …(N more)`; mỗi vế redact + cắt 500 ký tự; lỗi/không có → null | §4.5 |
+| `joinFailedVerdicts(assertionJson)` | Parse mảng assertion, chỉ lấy mục `passed = false`, ghép `"kind: expected X, got Y"` (hoặc message), **dedupe verdict giống hệt nhau** (2 check khác nhau cùng fail giống nhau chỉ hiện 1 lần — Review: 2026-12-11), nối bằng xuống dòng (mỗi check một dòng — Review: 2026-12-11 «nó cứ gộp hết vào»), tối đa 5 mục rồi dòng `…(N more)`; mỗi vế redact + cắt 500 ký tự + thu whitespace về một dòng; lỗi/không có → null | §4.5 |
 | `capVerdictText(String)` | Cắt một vế verdict đã redact ở 500 ký tự + marker | §4.5 |
 | `buildSummary(outcomes, items, score)` | `"Passed p/r steps (x%), Score: s/10"` + `. Failed: ...` cho các bước `passed = false` (message lỗi hoặc "assertion failed") | §4.5 |
 | `weightOf(plans, planId)` | Trọng số plan theo id; planId null/không thấy → 1 | §4.5 |

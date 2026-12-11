@@ -1365,3 +1365,39 @@ Rules that follow:
    must first collapse them by the same natural key (FE `collapseAttempts`).
 5. Read paths over such a table need an explicit `ORDER BY` — the by-submission
    read used none and handed a stale attempt to the FE.
+
+## 28. PG internal type aliases in `sameType` + dedupe joined failure verdicts
+
+Two defects surfaced together as one UI symptom (2026-12-11): a step failed with
+`COLUMN_EXISTS: expected int4, got integer; COLUMN_EXISTS: expected int4, got integer`.
+
+### 28.1 Normalize BOTH naming families in `sameType`
+
+Lecturers write the type PG's `\d` and `pg_type` show (`int4`, `int8`, `int2`, `float4`);
+`information_schema` reports the long forms (`integer`, `bigint`, `smallint`, `real`).
+A `sameType` that only maps long→short failed every integer column — a false negative on
+a perfectly matching schema. When adding a type-comparison normalizer, seed the alias
+table from **both** sources: information_schema display names AND the catalog's internal
+aliases. Test each alias explicitly (`sameType("int4", "integer")`).
+
+### 28.2 Dedupe byte-identical verdicts when joining the error line
+
+`joinFailedVerdicts` joins one **line per failed assertion** — with `\n`, not `"; "`:
+the FE renders `errorMessage` with `pre-wrap`, so newline-joined verdicts read as
+separate sentences instead of one merged blob (2026-12-11, "nó cứ gộp hết vào"). Collapse
+each verdict's internal whitespace (`replaceAll("\\s+", " ")`) so a verdict carrying a
+body with newlines stays one line. Two distinct checks can also fail with a byte-identical
+verdict (two integer columns, same wrong type) — collect into a `LinkedHashSet` (first
+occurrence wins) before the ≤5-then-`…(N more)` truncation. Do not dedupe the assertion
+*details* table — each check stays a row; only the human summary line collapses.
+
+### 28.3 Dedupe at the verdict source when a step exposes two inputs for one check
+
+When a step config exposes two ways to declare the same check (`expected_status` field AND
+a `status` row in `assertions[]`), authored data can carry both — the executor then emits
+the same verdict twice and the result UI looks like a retry glitch (repeated rows in the
+details table, repeated text in the joined error line). Fix at the engine, not the data:
+after evaluating, drop later verdicts identical on (kind, expected, actual, passed,
+message); verdicts that differ on ANY field stay, so genuinely distinct checks survive.
+Do not try to "fix" it only in the editor — existing rows keep both fields forever.
+(2026-12-11, CRUD assignment: every HTTP step failed twice.)

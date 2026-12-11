@@ -128,6 +128,19 @@ tham chiếu biến đã extract (ví dụ `${submission_id}`). Các kind khác 
 3. Với từng phần tử `assertions[]`: đọc `kind`, `switch` sang hàm kiểm tương ứng; `kind` lạ →
    detail `passed = false` với `UNKNOWN_ASSERTION_KIND_PREFIX + kind` (không ném).
 
+### Dedupe verdict trùng lặp (2026-12-11)
+
+Config bước HTTP có thể chứa **cả** `expected_status` **lẫn** một mục `{"kind":"status","equals":N}`
+trong `assertions[]` (hai ô nhập liệu độc lập ở editor — các step của assignment CRUD đã bị
+author kiểu này). Trước fix, mỗi bước sinh verdict status **2 lần**: bảng «Chi tiết kiểm tra»
+lặp dòng, dòng Lỗi/summaryLog lặp chữ («status: expected 401, got 200» ×2) — dễ bị tưởng
+như lỗi retry/re-grade.
+
+`evaluateHttp` kết thúc bằng `dropDuplicateVerdicts`: bỏ verdict sau đó trùng hoàn toàn
+(kind, expected, actual, passed, message). Verdict **khác nhau** (ví dụ `expected_status: 200`
++ array `status = 201`) đều được giữ. Chỉ áp dụng cho HTTP path; bảng chi tiết vẫn giữ đủ
+mỗi check một dòng sau khi dedupe (dedupe xảy ra trước khi lưu, nên cả hai nguồn hiển thị đều sạch).
+
 `evaluateHttp` **không** tự quyết định bước pass/fail — `HttpStepExecutor` kiểm
 `allMatch(passed)`; nhờ vậy bước có 0 assertion vẫn `PASSED` khi request chạy được.
 

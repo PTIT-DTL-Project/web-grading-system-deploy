@@ -58,6 +58,12 @@ Xuất xứ: review 2026-09-26, Pullfrog PR #17 (F4).
 Dialect đặt tên kiểu khác nhau (`character varying` vs `varchar`), nên so sánh là sau chuẩn
 hoá và không phân biệt hoa thường. Implementation quyết định bảng alias cụ thể.
 
+`PostgresDialect` chuẩn hoá về tên `information_schema` báo cáo (varchar, timestamptz,
+integer, boolean, …) và **bao gồm cả alias nội bộ của PG** mà giảng viên hay ghi theo `\d`
+hoặc `pg_type`: `int2→smallint`, `int4→integer`, `int8→bigint`, `float4→real`. Review:
+2026-12-11, user report — ghi `int4` nhưng `information_schema` trả `integer` khiến mọi cột
+số nguyên FAIL `COLUMN_EXISTS` («expected int4, got integer») dù schema đúng.
+
 ## 3. Vì sao tách interface
 
 - Thêm engine = thêm một `@Component` implements `DbDialect`, `DbDialectRegistry` tự gom

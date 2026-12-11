@@ -562,6 +562,13 @@ GET /api/v1/student/assignments/{id}   (re-read, shows score after result lands)
 One `results` row per graded plan (each with its `step_results`), enveloped as
 `{status, message, data, error}`. Empty list while the submission is queued or
 grading — poll until rows appear.
+A `FULL` row's `steps` array concatenates every plan's steps in sequence order — with
+`stepOrder` restarting at 1 per plan, so the raw array interleaves plans. The FE result
+views (`SubmissionResultPage`, `SubmissionDetailCard`, `AssignmentResultsPage`) sort the
+rows by the plan's `sequenceOrder` then `stepOrder` (`shared/ui/stepsByPlan.ts`) and show a
+"Câu" column naming each plan **only when a result mixes plans** — `PLAN`-scope rows keep
+the flat layout. Review: 2026-12-11, user report («nó cứ nối hết test plan vào»).
+
 `results.is_latest` is unique per `(student_id, assignment_id, plan_id)`, so each plan
 keeps its own latest result. Every row carries explicit `scope`: `FULL` =
 whole-assignment run (`plan_id` null, supersedes all per-plan latests on write),
