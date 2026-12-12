@@ -244,6 +244,12 @@ Nhóm LLM (từ Secret `ai-credentials`, `optional: true`):
 | `AI_PROVIDER` / `AI_API_KEY` / `AI_MODEL_NAME` / `AI_BASE_URL` | Model mặc định (chat) | `AI_API_KEY` rỗng ⇒ **fallback template sư phạm cục bộ**, không gọi provider |
 | `AI_AGENT_*` (4 biến) | Model riêng cho agent/tool-calling | Rỗng ⇒ dùng cấu hình chung |
 | `AI_EXPLAIN_*` (4 biến) | Model riêng cho phần giải thích kết quả chấm | Rỗng ⇒ dùng cấu hình chung |
+
+> Lưu ý (2026-12-12): trước đây `AI_EXPLAIN_*` chỉ để log — request thật luôn đi
+> qua model agent (`spring.ai.openai.*`). Giờ `SpringAiConfig.explanationChatModel`
+> dựng client riêng từ đúng các biến này; giải thích thất bại vì sai endpoint
+> mạng (`OpenAIIoException` = lỗi DNS/TLS/timeout từ pod, không phải HTTP 4xx)
+> sẽ có cause chain trong WARN.
 | `AI_MAX_COMPLETION_TOKENS` | `4096` | Giới hạn token đầu ra (chat) |
 | `AI_EXPLAIN_MAX_COMPLETION_TOKENS` | `4096` | Giới hạn token đầu ra (giải thích) |
 

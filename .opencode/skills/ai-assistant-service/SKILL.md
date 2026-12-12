@@ -70,3 +70,29 @@ result-service RestClient (`feign.result-service.url` / `RESULT_SERVICE_URI`, al
 - DB steps require `connection` with `database`, `username`, `password`. `auto_inject_headers` applies to subsequent steps only; negative auth steps must shield headers.
 
 
+
+## 6. Explanation LLM: per-feature config must drive its own client
+
+- Spring AI 2.0.2 autoconfigures `openAiChatModel` from `spring.ai.openai.*`
+  (`AI_AGENT_BASE_URL`/`AI_AGENT_API_KEY`). A bean that just aliases it means
+  `ai.explanation.{base-url,api-key,model-name}` never reach the wire — the log
+  advertised the explanation provider while the call went to the agent's endpoint.
+  Fix (2026-12-12): `SpringAiConfig.explanationChatModel` builds a dedicated
+  `OpenAIClient` via `OpenAiSetup.setupSyncClient(baseUrl, apiKey, ...)` and
+  `OpenAiChatModel.builder().openAiClient(client).options(...)`.
+- GOTCHA: `OpenAiChatModel.builder().build()` lazily creates an **async** client
+  from the options' `baseUrl`/`apiKey` — those two must be set on
+  `OpenAiChatOptions` or it probes env vars and throws
+  "At least one credential source must be specified" when none is set.
+- GOTCHA: the OpenAI SDK (`openai-java-core`) rejects blank keys at client
+  construction; use a placeholder key so the bean exists in offline mode
+  (`ExplanationLlmClient.isOfflineMode()` gates real calls).
+- GOTCHA: `setupSyncClient` timeout parameter is non-null — pass a concrete
+  `Duration` (60s used).
+- `ExplanationLlmClient.generateEntity` parses the model's JSON **locally** with
+  Jackson (`objectMapper.readValue(cleaned, entityClass)`). Never re-send already-
+  produced JSON for a second `.entity()` round-trip — the second call can come
+  back empty ("No content to map due to end-of-input") and fails the explanation.
+- Failure WARNs must include the cause chain (`describeFailure`): Spring AI 2.0.2
+  wraps network errors as `OpenAIIoException("Request failed")` — a network-level
+  failure (DNS/TLS/timeout/reset), not an HTTP status error. Never print the key.
