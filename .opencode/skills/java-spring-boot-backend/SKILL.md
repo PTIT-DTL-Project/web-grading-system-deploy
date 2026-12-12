@@ -1401,3 +1401,48 @@ after evaluating, drop later verdicts identical on (kind, expected, actual, pass
 message); verdicts that differ on ANY field stay, so genuinely distinct checks survive.
 Do not try to "fix" it only in the editor — existing rows keep both fields forever.
 (2026-12-11, CRUD assignment: every HTTP step failed twice.)
+
+## 31. Duplicate-title validation: scope = the resource's own container (2026-12-12)
+
+Uniqueness checks must validate against the scope the user actually perceives, not the
+owner. Assignment titles first rejected duplicates per LECTURER across ALL classes —
+one title reused in a different class was blocked ("Assignment 'Lab 01' already exists")
+and confused demo users. Rule now: GRADED assignments → `existsByClassIdAndTitleIgnoreCase
+AndPurpose(classId, title, GRADED)` (per class); PRACTICE (classId null) → per owner
+library. Apply the same principle to classes (per owner+semester), plans (per
+assignment), steps (per plan): find the entity's natural parent and scope the check
+there. Error messages should name the scope ("already exists in this class").
+
+## 32. Student result sanitization: hide the ANSWER KEY, not one field (2026-12-12)
+
+`ResultController.stripSensitiveStepDetails` went through four policies in one day —
+strip-all → keep-expectations → status-only `expectedValue` → dedicated
+`expected_status` column — each revert driven by new information, landing on the
+user's product line: the grader's expected values are LECTURER-ONLY, because a
+student who sees them tailors output to match instead of implementing correctly.
+Hiding only `assertionDetails` was NOT enough; a re-audit against the live DB showed
+the same answer key in two other fields:
+- `expectedValue` is the raw `test_steps.expected_result` JSON — the answer key
+  itself. `StudentStepResponse` (plans outline) already omits that field for the
+  same reason; the result row must too.
+- `errorMessage` is not free text: `GradingOrchestrator#joinFailedVerdicts` builds
+  `"<kind>: expected <expected>, got <actual>"` per failed check, so it quotes the
+  answers in prose (`"field_equals: expected Nam Cao, got"`). 426/5462 live
+  `step_results` rows carried this. Drop the whole message when
+  `mentionsExpectedValue()` matches `\bexpected\b` (case-insensitive); a partial
+  line still tells the student what to change. Technical failures ("request timed
+  out", "DB step SQL error: ...") carry no expectation and stay visible.
+- Still stripped: `assertionDetails`, `extractedVars`, `dbQueryLogs`, `stackTrace`,
+  row-level `summaryLog` (it embeds the same failed-verdict text).
+- Kept for students: `actualValue` (their own output), `requestUrl`/`requestBody`,
+  `passed`/`skipped`/`score`/`weight`, `responseStatus`, `durationMs`. Expected
+  status additionally visible via the plans outline (`sanitizeConfig` keeps
+  `expected_status`, drops `connection`/`extract`/`expected`/`assertions`).
+Lessons: (1) trace each field to its origin before judging it safe — one answer can
+live in three fields; (2) a message built from verdicts leaks like the verdict
+array, so sanitize the message too; (3) audit against real rows (`psql` on the
+deployed DB) instead of only reading code — `expected_value` was 0/5462 but
+`error_message` was the actual leak; (4) do not build schema/infrastructure
+(columns + migrations) for a display slice the user may reverse — confirm the
+product line first; (5) when a policy flips, revert to the confirmed state in git
+rather than stacking another layer on top.

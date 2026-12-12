@@ -79,7 +79,9 @@ Kết quả nhóm theo sinh viên trên một bài tập.
    - Đọc `SecurityContextHolder.getContext().getAuthentication().getAuthorities()`.
    - Nếu có quyền `ROLE_LECTURER` (khớp chính xác, không dùng substring match để tránh nhận nhầm `LECTURER_ASSISTANT`) → `isLecturer = true`.
 5. Kiểm tra chủ sở hữu: nếu **không phải lecturer** và **không phải mọi dòng kết quả đều có `studentId == callerId`** → ném `ResponseStatusException(HttpStatus.FORBIDDEN, "Not owner of submission")`.
-6. Trả về `ResponseEntity.ok(results)`.
+6. Lọc cho sinh viên (Review: 2026-12-12, quyết định cuối): gọi `stripSensitiveStepDetails(results)` — **đáp án chỉ giảng viên xem được**. Ẩn `assertionDetails` (bảng Kiểm tra/Kỳ vọng/Thực tế), `expectedValue` (chính là JSON `expected_result` lưu trong `test_steps`), và mọi `errorMessage` có chứa đáp án (`mentionsExpectedValue`: text do `joinFailedVerdicts` sinh ra dạng `"status: expected 201, got 400"`, `"field_equals: expected Nam Cao, got"` — ẩn cả message chứ không cắt từng dòng, vì đọc được một nửa là đủ để SV sửa cho khớp), kèm `extractedVars`, `dbQueryLogs`, `stackTrace`. Lỗi kỹ thuật không chứa kỳ vọng (`"request timed out"`, `"DB step SQL error: ..."`) vẫn hiện. SV giữ: `passed`/`skipped`/`score`/`weight`, `responseStatus`, `durationMs`, `actualValue` (output của chính họ), request evidence. Giảng viên nhận đầy đủ.
+   Dữ liệu thật khi rà (2026-12-12): 2590/5462 dòng `step_results` fail, 546 có `assertion_details` và **426 dòng có `error_message` chứa "expected ... got ..."** — tức trước bản vá này bảng check đã ẩn nhưng cùng đáp án vẫn đọc được qua `errorMessage`.
+7. Trả về `ResponseEntity.ok(results)`.
 
 **Ghi chú:** Danh sách rỗng khi submission đang trong hàng chờ hoặc đang chấm — caller phải poll (lặp lại gọi) cho đến khi có dòng kết quả.
 

@@ -299,17 +299,31 @@ Trả về `id` của `Result` vừa tạo.
 | | không có kết quả | trả group rỗng với `exerciseScore = 0`, `results = []` |
 | | có kết quả | group của chính caller, đã lọc |
 
-Bộ lọc cho sinh viên (`stripSensitiveStepDetails`) — giữ lại để sinh viên biết phải gọi gì:
+Bộ lọc cho sinh viên (`stripSensitiveStepDetails`) — Review: 2026-12-12, quyết định
+cuối của người dùng: bảng **"Chi tiết kiểm tra" là dành riêng cho giảng viên** — nếu SV
+thấy kỳ vọng từng check (json_path, contains, body_equals...) thì sẽ chủ động sửa output
+cho khớp thay vì làm đúng. SV chỉ thấy mức kết quả:
 
 | Giữ | Bỏ |
 |---|---|
-| `id`, `stepId`, `stepOrder`, `stepName`, `stepType`, `planId` | `assertionDetails` (lộ đáp án) |
-| `requestUrl`, `requestBody` | `expectedValue`, `actualValue` |
-| `score`, `passed`, `skipped`, `weight`, `durationMs`, `responseStatus` | `errorMessage`, `stackTrace` |
-| ở mức result: `id`, `submissionId`, `assignmentId`, `studentId`, `planId`, `planWeight`, `scope`, `score`, `maxScore`, `status`, `latest`, `startedAt`, `completedAt` | `summaryLog` (có thể chứa expected value / chi tiết lỗi) |
+| `id`, `stepId`, `stepOrder`, `stepName`, `stepType`, `planId` | `assertionDetails` (bảng Kiểm tra/Kỳ vọng/Thực tế — chỉ GV) |
+| `requestUrl`, `requestBody` | `expectedValue` (JSON `expected_result` — đáp án) |
+| `actualValue` (output của SV) | `errorMessage` **nếu** chứa đáp án (`mentionsExpectedValue` — dạng `"status: expected 201, got 400"`); lỗi kỹ thuật như `"request timed out"` vẫn giữ |
+| | `extractedVars` (cách bắt token/biến) |
+| | `dbQueryLogs`, `stackTrace` (debug nội bộ) |
+| `score`, `passed`, `skipped`, `weight`, `durationMs`, `responseStatus` | |
+| ở mức result: `id`, `submissionId`, `assignmentId`, `studentId`, `planId`, `planWeight`, `scope`, `score`, `maxScore`, `status`, `latest`, `startedAt`, `completedAt` | `summaryLog` (có thể chứa chi tiết nội bộ) |
 
-Giảng viên nhận payload đầy đủ (không lọc) — đây là lý do màn chấm của giảng viên thấy được
-assertion details còn sinh viên thì không.
+Lý do ẩn cả `expectedValue`/`errorMessage` (Review: 2026-12-12, rà lại trên DB thật):
+bảng check đã ẩn nhưng `expectedValue` và phần chữ của `errorMessage` chính là cùng
+đáp án đó ở dạng khác (`"field_equals: expected Nam Cao, got"`), nên chỉ ẩn bảng là
+chưa đủ.
+
+Kỳ vọng từng bước còn có sẵn ở kênh khác: `GET /api/v1/student/assignments/{id}/plans`
+(`sanitizeConfig` đã bỏ `connection`/`extract`/`expected`/`assertions` nhưng giữ
+`expected_status` — Review 2026-11-06), nên SV luôn biết "mong đợi 200" từ dàn ý bài.
+
+Giảng viên nhận payload đầy đủ (không lọc).
 
 ---
 

@@ -33,6 +33,19 @@ realm và có thể ảnh hưởng đến luồng đăng nhập.
   trang hiện ra sau khi import CSV bắt buộc đổi mật khẩu ở lần đăng nhập đầu.
 - **`account-console`** - giao diện mới của trang account, dùng PKCE `S256`.
 - **`security-admin-console`** - Admin Console (`/admin/ptit-wgs/console/`), dùng PKCE `S256`.
+
+### Đăng nhập quản trị realm PTIT
+
+URL Admin Console của realm `ptit-wgs` (không phải master admin cả hệ thống):
+
+```
+https://web-dev1-keycloak.vucongtuanduong.dpdns.org/admin/ptit-wgs/console/
+```
+
+Đăng nhập bằng tài khoản admin **của realm** `ptit-wgs` (tạo bằng
+`bin/kc.sh` bootstrap hoặc chỉ định khi khởi tạo realm). Nếu vào nhầm
+`https://web-dev1-keycloak.vucongtuanduong.dpdns.org/admin/master/console/`
+thì đó là master realm — không dùng để quản trị người dùng `ptit-wgs`.
 - **`admin-cli`** - client dòng lệnh, bật direct access grant để đổi username/password lấy token khi
   thao tác tay. Chỉ dùng cho vận hành và kiểm thử, không đưa vào code.
 - **`broker`** - chỉ dùng khi cấu hình identity brokering (đăng nhập qua Google, Facebook, ...).

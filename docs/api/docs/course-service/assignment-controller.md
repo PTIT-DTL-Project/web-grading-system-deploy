@@ -107,7 +107,10 @@ DTO dữ liệu của bài tập; trên wire thường nằm trong trường `da
    - Xác định `classId` và `topic` (trim khoảng trắng).
    - **Kiểm tra GRADED:** nếu `purpose == GRADED` và `classId == null` → ném `BadRequestException("classId is required for GRADED assignments")`. Nếu có `classId` → gọi `requireOwnedClass(ownerId, classId)` để kiểm tra lớp tồn tại và thuộc về giảng viên.
    - **Kiểm tra PRACTICE:** nếu `purpose != GRADED` và `classId != null` → ném `BadRequestException("classId must be null for PRACTICE assignments")`. Điều này giữ ranh giới giữa bài chấm điểm và bài tự luyện bất biến.
-   - **Kiểm tra trùng tiêu đề:** gọi `assignmentRepository.existsByOwnerIdAndTitleIgnoreCase(ownerId, title)`. Nếu tồn tại → ném `BadRequestException("Assignment '<title>' already exists")`. Uniqueness là theo owner, không phân biệt hoa thường, áp dụng cho cả GRADED và PRACTICE.
+   - **Kiểm tra trùng tiêu đề (Review: 2026-12-12 — đổi scope theo yêu cầu người dùng):** trùng tên chỉ bị chặn trong phạm vi của nó, không còn chặn chung cho tất cả các lớp của giảng viên:
+     - `GRADED` (có lớp): gọi `assignmentRepository.existsByClassIdAndTitleIgnoreCaseAndPurpose(classId, title, GRADED)` — chỉ trùng khi **cùng lớp** đã có bài cùng tên; hai lớp khác nhau được dùng trùng tên.
+     - `PRACTICE` (không thuộc lớp): gọi `assignmentRepository.existsByOwnerIdAndTitleIgnoreCaseAndPurpose(ownerId, title, PRACTICE)` — duy nhất trong thư viện tự luyện của giảng viên.
+     - Nếu trùng → `BadRequestException`: GRADED → `"Assignment '<title>' already exists in this class"`; PRACTICE → `"Practice exercise '<title>' already exists"`.
    - **Kiểm tra strategi:** gọi `validateStrategy(strategy, template)`. Nếu `LECTURER_DOCKER_COMPOSE` và template rỗng → ném `BadRequestException`.
    - **Lưu:** xây dựng `Assignment` entity với `published = false`, lưu qua `assignmentRepository.save(...)`, log thông tin.
    - **Trả về:** `assignmentMapper.toResponse(assignment)`.
@@ -295,7 +298,7 @@ X-User-Id: 2be57808-9203-4150-8f29-19aecbe9f725
 1. Gọi `requireOwnedAssignment(id, ownerId)` để lấy assignment hiện tại. Nếu không tìm thấy → `ResourceNotFoundException`.
 2. **Kiểm tra immutability của classId:** nếu request cung cấp `classId` và khác với `assignment.getClassId()` đã lưu → ném `BadRequestException("class_id cannot be changed after creation")`. ClassId không bao giờ thay đổi sau khi tạo, để không làm hỏng ranh giới class/practice và không mồ côni điểm số/kết quả.
 3. **Kiểm tra strategi:** gọi `validateStrategy()` với strategi mới (hoặc giữ 전략 cũ nếu request null) và template mới (hoặc cũ).
-4. **Kiểm tra trùng tiêu đề:** gọi `assignmentRepository.existsByOwnerIdAndTitleIgnoreCaseAndIdNot(ownerId, title, id)`. Nếu tồn tại (trừ bản hiện tại) → `BadRequestException`.
+4. **Kiểm tra trùng tiêu đề (Review: 2026-12-12 — scope như create):** GRADED → `assignmentRepository.existsByClassIdAndTitleIgnoreCaseAndPurposeAndIdNot(classId, title, GRADED, id)`; PRACTICE → `assignmentRepository.existsByOwnerIdAndTitleIgnoreCaseAndPurposeAndIdNot(ownerId, title, PRACTICE, id)`. Nếu trùng (trừ bản hiện tại) → `BadRequestException` với message như create.
 5. **Cập nhật các trường:** title (trim), topic (trim, bắt buộc không blank, legacy backfill 'Chung'), description (giữ cũ nếu request null), gradingStrategy, dockerComposeTemplate, dockerComposePort, startupTimeoutMs, executionTimeoutMs, maxMemoryMb, maxCpu — chỉ set khi request cung cấp non-null.
 6. Lưu qua `assignmentRepository.save(assignment)`, log, trả về `AssignmentResponse`.
 
@@ -502,7 +505,7 @@ course-service: AssignmentController.create()
 AssignmentService.create()
    │ 3. Xác định purpose, classId, topic (trim)
    │ 4. Nếu GRADED: requireOwnedClass → kiểm tra lớp tồn tại & sở hữu
-   │ 5. Kiểm tra trùng tiêu đề (existsByOwnerIdAndTitleIgnoreCase)
+   │ 5. Kiểm tra trùng tiêu đề (GRADED: theo lớp · PRACTICE: theo owner)
    │ 6. validateStrategy
    │ 7. Tạo Assignment entity (published=false), lưu repository
    │ 8. Map → AssignmentResponse

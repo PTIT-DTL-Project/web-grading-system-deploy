@@ -264,9 +264,12 @@ POST /api/v1/assignments
 - `purpose` = `GRADED` (điểm thành phần, gắn lớp) hoặc `PRACTICE` (luyện tập, `classId` null, độc lập lớp).
 - `topic` bắt buộc với mọi bài; dùng để lọc/tìm theo chủ đề.
 - `gradingStrategy` không cần gửi: server mặc định `STUDENT_DOCKER_COMPOSE` cho mọi bài giảng viên tạo.
-- `title` phải duy nhất trong toàn bộ bài của giảng viên (không phân biệt purpose/lớp).
+- `title` phải duy nhất **trong phạm vi của nó** (Review: 2026-12-12): GRADED — duy nhất
+  trong lớp (hai lớp khác nhau được trùng tên); PRACTICE — duy nhất trong thư viện
+  tự luyện của giảng viên. Không phân biệt hoa thường.
 - Expected: `201` with full assignment in `data` (`published:false`).
-Errors: duplicate title for the lecturer → 400 descriptive · unknown/unowned class (GRADED) → 404 ·
+Errors: duplicate title in the same class (GRADED) or practice library (PRACTICE) → 400 descriptive ·
+unknown/unowned class (GRADED) → 404 ·
 PRACTICE with `classId` → 400 · LECTURER strategy without `dockerComposeTemplate` → 400 ·
 field violations → 400 detail.
 
@@ -562,6 +565,19 @@ GET /api/v1/student/assignments/{id}   (re-read, shows score after result lands)
 One `results` row per graded plan (each with its `step_results`), enveloped as
 `{status, message, data, error}`. Empty list while the submission is queued or
 grading — poll until rows appear.
+Review: 2026-12-12, user decision (final) — the answer key is LECTURER-ONLY:
+students who saw each check's expected value would tailor their output to match
+instead of implementing correctly. Student rows keep outcome-level fields only —
+`passed`/`skipped`/`score`/`weight`, `responseStatus`, `durationMs`, `actualValue`
+(their own output) and the request evidence (`requestUrl`, `requestBody`) — and strip
+`assertionDetails` (the per-check table), `expectedValue` (the stored
+`expected_result` JSON), any `errorMessage` that quotes an expectation
+(`"status: expected 201, got 400"`, `"field_equals: expected Nam Cao, got"` — the
+verdict text produced by `joinFailedVerdicts`), plus `extractedVars`, `dbQueryLogs`,
+`stackTrace`. Technical failures (`"request timed out"`, `"DB step SQL error: ..."`)
+carry no expectation and are kept. The plans outline still shows `expected_status`
+(`sanitizeConfig` keeps it, drops `assertions`/`extract`). Lecturers always get the
+full payload.
 A `FULL` row's `steps` array concatenates every plan's steps in sequence order — with
 `stepOrder` restarting at 1 per plan, so the raw array interleaves plans. The FE result
 views (`SubmissionResultPage`, `SubmissionDetailCard`, `AssignmentResultsPage`) sort the
