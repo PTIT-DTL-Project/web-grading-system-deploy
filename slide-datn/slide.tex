@@ -1,8 +1,21 @@
 % !TEX program = xelatex
-\documentclass[serif, aspectratio=169]{beamer}
+\documentclass[aspectratio=169]{beamer}
 
 \usepackage{fontspec}
-\newfontfamily\myfont{Liberation Sans}
+\setmainfont{Latin Modern Sans}[
+  Path=/usr/share/texmf-dist/fonts/opentype/public/lm/,
+  UprightFont=lmsans10-regular.otf,
+  BoldFont=lmsans10-bold.otf,
+  ItalicFont=lmsans10-oblique.otf,
+  BoldItalicFont=lmsans10-boldoblique.otf
+]
+\setsansfont{Latin Modern Sans}[
+  Path=/usr/share/texmf-dist/fonts/opentype/public/lm/,
+  UprightFont=lmsans10-regular.otf,
+  BoldFont=lmsans10-bold.otf,
+  ItalicFont=lmsans10-oblique.otf,
+  BoldItalicFont=lmsans10-boldoblique.otf
+]
 \usepackage{polyglossia}
 \setmainlanguage{vietnamese}
 \usepackage{graphicx}
@@ -12,15 +25,39 @@
 \usepackage{tabularx}
 \usepackage{hyperref}
 
+\definecolor{PTITSoftRose}{RGB}{250, 235, 235}
+
 \usepackage{HKUSTstyle}
+% Subsections appear in the outline without adding an automatic TOC frame for each one.
+\AtBeginSubsection[]{}
 \renewcommand{\figurename}{Ảnh}
+
+% Use readable sans-serif text while preserving the deck's existing PTIT-red theme.
+\setbeamerfont{normal text}{family=\sffamily}
+\setbeamerfont{frametitle}{size=\Large,series=\mdseries}
+\setbeamerfont{block title}{size=\large,series=\mdseries}
+\setbeamerfont{block body}{size=\large}
+\setbeamercolor{frametitle}{fg=white,bg=red}
+\setbeamercolor{block title}{fg=white,bg=red}
+\setbeamercolor{block body}{fg=black,bg=PTITSoftRose}
+\setbeamercolor{block title alerted}{fg=white,bg=red}
+\setbeamercolor{block body alerted}{fg=black,bg=PTITSoftRose}
+\setbeamercolor{block title example}{fg=white,bg=red}
+\setbeamercolor{block body example}{fg=black,bg=PTITSoftRose}
+\setbeamertemplate{blocks}[rounded][shadow=true]
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=3.2ex,dp=0.9ex,leftskip=.025\paperwidth]{frametitle}%
+    \usebeamerfont{frametitle}\insertframetitle\strut
+  \end{beamercolorbox}%
+}
 \graphicspath{{pic/}}
-\author[Vũ Công Tuấn Dương]{Vũ Công Tuấn Dương -- B22DCKH024\\Nhóm 20}
+\author[Vũ Công Tuấn Dương, Hoàng Văn Khuyến]{Vũ Công Tuấn Dương -- B22DCKH024\\[0.15cm]Hoàng Văn Khuyến -- B22DCKH070}
 \title[Hệ thống chấm bài tự động]{Xây dựng nền tảng quản lý, giao bài và chấm bài\\tự động cho môn Lập trình Web}
 \institute[Khoa CNTT1 - PTIT]{Khoa CNTT1 - Học viện Công nghệ Bưu chính Viễn thông}
 \date{\small \today}
 
-\definecolor{hkustblue}{RGB}{0, 56, 116}
+\definecolor{hkustblue}{RGB}{161, 24, 24}
 
 \newcommand{\highlight}[1]{\textbf{\color{hkustblue}#1}}
 
@@ -33,48 +70,55 @@
 
 % --- Table of Contents ---
 \begin{frame}{Mục lục}
+    \footnotesize
     \tableofcontents
 \end{frame}
 
 % ============================================================
 \section{Đặt vấn đề và giải pháp}
 
-\begin{frame}{Đặt vấn đề}
+% Review: 2026-12-13, user feedback — organize the talk with subsections while keeping slides concise.
+\subsection{Bối cảnh và bài toán}
+% Review: 2026-12-13, user feedback — keep opening slides concise for oral presentation.
+\begin{frame}[t]{Đặt vấn đề}
 \begin{itemize}
-    \item Chấm bài thực hành thủ công: tốn thời gian, khó chấm đồng loạt, không nhất quán.
-    \item Bài làm của sinh viên dựng khác nhau, khó chạy lại được.
-    \item Yêu cầu: chạy bài trong môi trường cách ly, chấm theo tiêu chí cấu hình trước, chịu được nhiều bài nộp cùng lúc.
+    \item Chấm thủ công tốn thời gian; phản hồi chậm và thiếu nhất quán.
+    \item Bài backend phải được chạy để kiểm tra API và dữ liệu, không thể chỉ đọc mã nguồn.
+    \item Mã bài nộp không tin cậy nên cần được thực thi trong môi trường cách ly.
 \end{itemize}
+\vspace{0.2cm}
+\begin{alertblock}{Bài toán}
+Chấm đúng hành vi chương trình, an toàn và trả kết quả có thể tra cứu.
+\end{alertblock}
 \end{frame}
 
+\subsection{Giải pháp đề xuất}
 \begin{frame}{Giải pháp}
 \begin{enumerate}
-    \item Giảng viên tạo lớp, giao bài tập kèm các bước chấm cấu hình trước.
-    \item Sinh viên nộp bài dạng zip lên hệ thống lưu trữ đối tượng.
-    \item Chấm \highlight{bất đồng bộ} qua hàng đợi tin nhắn, môi trường cách ly theo bài nộp.
-    \item Kết quả từng bước, điểm tổng hợp hiển thị cho sinh viên và giảng viên.
+    \item Giảng viên giao bài và cấu hình tiêu chí chấm.
+    \item Sinh viên nộp bài qua hệ thống.
+    \item Hệ thống chấm bất đồng bộ trong môi trường cách ly.
+    \item Hai bên xem điểm và kết quả từng bước.
 \end{enumerate}
 \end{frame}
 
+\subsection{Phạm vi thực hiện}
 \begin{frame}{Phạm vi đồ án}
 \begin{columns}[T]
 \begin{column}{0.52\textwidth}
-\highlight{Trong phạm vi}
+\highlight{Thực hiện}
 \begin{itemize}
-    \item Quản lý lớp học, thành phần điểm, bảng điểm.
-    \item Giao bài tập kèm bước chấm tự động.
-    \item Nộp bài, chấm tự động, xem kết quả.
-    \item Trợ lý AI giải thích kết quả.
-    \item Triển khai k3s, CI/CD, quan sát.
+    \item Một lớp môn Lập trình Web.
+    \item Giao bài, nộp bài, chấm và xem kết quả.
+    \item Trợ lý AI; triển khai và giám sát hệ thống.
 \end{itemize}
 \end{column}
 \begin{column}{0.44\textwidth}
-\highlight{Ngoài phạm vi}
+\highlight{Chưa đặt mục tiêu}
 \begin{itemize}
-    \item Trắc nghiệm, tự luận.
-    \item Phát hiện đạo văn.
-    \item Quản lý học tập đầy đủ.
-    \item Sao lưu, phục hồi hoàn chỉnh.
+    \item Đánh giá phong cách hoặc chất lượng mã nguồn.
+    \item Phục vụ quy mô lớn hơn phạm vi thử nghiệm.
+    \item Khẳng định độ chính xác từ mẫu bài nhỏ.
 \end{itemize}
 \end{column}
 \end{columns}
@@ -83,95 +127,103 @@
 % ============================================================
 \section{Phân tích và thiết kế hệ thống}
 
+\subsection{Phân tích và mô hình hóa}
 \begin{frame}{Tác nhân và ca chức năng}
-\begin{center}
-    \includegraphics[width=\textwidth,height=0.92\textheight,keepaspectratio]{Hinh2_6_usecase_tong_quan.jpg}
-\end{center}
+\centering
+\includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{Hinh2_6_usecase_tong_quan.jpg}\par
 \end{frame}
 
 \begin{frame}{Biểu đồ lớp pha thiết kế}
-\begin{center}
-    \includegraphics[width=\textwidth,height=0.92\textheight,keepaspectratio]{Hinh2_29_class_diagram_system.jpg}
-\end{center}
+\centering
+\includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{Hinh2_29_class_diagram_system.jpg}\par
 \end{frame}
 
 \begin{frame}{Biểu đồ quan hệ thực thể (ERD)}
-\begin{center}
-    \includegraphics[width=\textwidth,height=0.92\textheight,keepaspectratio]{vp-erd.jpg}
-\end{center}
+\centering
+\includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{vp-erd.jpg}\par
 \end{frame}
 
+\subsection{Kiến trúc và quy trình chấm}
 \begin{frame}{Kiến trúc tổng thể}
-\begin{center}
-    \includegraphics[width=\textwidth,height=0.92\textheight,keepaspectratio]{Hinh2_31_kien_truc_tong_the.png}
-\end{center}
+\centering
+\includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{Hinh2_31_kien_truc_tong_the.png}\par
 \end{frame}
 
-\begin{frame}{Giao tiếp giữa các dịch vụ}
-\begin{itemize}
-    \item \highlight{Đồng bộ (REST)}: lấy cấu hình, cập nhật trạng thái, gửi kết quả.
-    \item \highlight{Bất đồng bộ (Kafka)}: chấm không chặn thao tác nộp bài.
-    \item \highlight{RustFS}: sinh viên tải bài trực tiếp bằng presigned URL, webhook kích hoạt chấm.
-    \item \highlight{Keycloak}: JWT kiểm tra tại gateway, các dịch vụ chỉ nhận yêu cầu qua gateway.
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Luồng chấm bài tự động}
-\begin{enumerate}
-    \item Sinh viên tải tệp zip lên RustFS.
-    \item Webhook báo hoàn tất, phát sự kiện lên Kafka.
-    \item Thực thi chấm tải cấu hình và tệp nộp.
-    \item Dựng môi trường chạy riêng theo mẫu Docker Compose.
-    \item Chạy lần lượt các câu chấm, dữ liệu sạch giữa các câu.
-    \item Ghi kết quả từng bước, sinh viên xem khi chấm xong.
-\end{enumerate}
-\end{frame}
-
+\subsection{Thiết kế các dịch vụ}
 \begin{frame}{Thiết kế dịch vụ Thực thi chấm}
-\begin{center}
-    \includegraphics[width=\textwidth,height=0.92\textheight,keepaspectratio]{executor-service-architecture.png}
-\end{center}
+\centering
+\includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{executor-service-architecture.png}\par
 \end{frame}
 
 \begin{frame}{Thiết kế dịch vụ Trợ lý AI}
-\begin{center}
-    \includegraphics[width=\textwidth,height=0.92\textheight,keepaspectratio]{kien_truc_ai_assistant_service_v2.png}
-\end{center}
+\centering
+\includegraphics[width=\textwidth,height=0.9\textheight,keepaspectratio]{kien_truc_ai_assistant_service_v2.png}\par
 \vspace{-0.1cm}
-\begin{itemize}
-    \item Hỏi đáp theo ngữ cảnh bài nộp và kết quả chấm, giải thích lỗi từng bước.
-\end{itemize}
 \end{frame}
 
 % ============================================================
 \section{Triển khai hệ thống}
 
+\subsection{Kiến trúc triển khai}
 \begin{frame}{Kiến trúc triển khai trên cụm k3s}
-\begin{center}
-    \includegraphics[width=\textwidth,height=0.92\textheight,keepaspectratio]{Hinh3_1_kien_truc_toan_he_thong.png}
-\end{center}
+\centering
+\includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{Hinh3_1_kien_truc_toan_he_thong.png}\par
 \end{frame}
 
+\subsection{Tự động hóa và giám sát}
 \begin{frame}{Quy trình CI/CD từ mã nguồn đến cụm}
-\begin{center}
-    \includegraphics[width=\textwidth,height=0.92\textheight,keepaspectratio]{gitops-cicd.png}
-\end{center}
+\centering
+\includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{gitops-cicd.png}\par
 \end{frame}
 
 \begin{frame}{Hệ thống quan sát và giám sát}
-\begin{center}
-    \includegraphics[width=\textwidth,height=0.92\textheight,keepaspectratio]{Hinh3_3_he-thong-quan-sat.png}
-\end{center}
+\centering
+\includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{Hinh3_3_he-thong-quan-sat.png}\par
+\end{frame}
+
+% ============================================================
+\section{Đánh giá hệ thống}
+
+\subsection{Đánh giá hệ thống chấm điểm}
+\begin{frame}[t]{Kết quả đánh giá}
+\centering
+\small
+\renewcommand{\arraystretch}{1.45}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.25cm}|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Hạng mục} & \textbf{Kết quả} & \textbf{Ghi chú} \\
+\hline
+Thời gian chấm (184 lượt) & Tổng năm giai đoạn: p50 37,052 giây; p95 267,141 giây & Dữ liệu vận hành, không phải kiểm thử tải có kiểm soát. \\
+\hline
+Dựng môi trường chấm & p50 20,827 giây; p95 251,868 giây & Đây là giai đoạn có độ biến động lớn trong mẫu đo. \\
+\hline
+Đối chiếu điểm & Một vài bài nộp thông thường cho kết quả nhìn chung phù hợp với điểm chấm tay & Mẫu nhỏ, chưa đại diện cho các dạng bài và trường hợp biên. \\
+\hline
+Phạm vi kết luận & Chưa xác định độ chính xác tổng quát hoặc năng lực khi cả lớp nộp bài & Cần bộ mẫu đa dạng và kiểm thử tải có kiểm soát. \\
+\hline
+\end{tabularx}
+\end{frame}
+
+\subsection{Slide bổ sung}
+\begin{frame}{Đánh giá bổ sung}
+\end{frame}
+
+\subsection{Đánh giá hệ thống AI}
+% Review: 2026-12-13, user request — reserve a blank frame for the AI evaluation content.
+\begin{frame}{Đánh giá hệ thống AI}
 \end{frame}
 
 % ============================================================
 \section{Kết luận}
 
+\subsection{Kết quả và giới hạn}
+% Review: 2026-12-13, user feedback — summarize conclusions and leave implementation details for narration.
 \begin{frame}{Kết luận}
 \begin{itemize}
-    \item Nền tảng quản lý, giao bài và chấm bài tự động theo kiến trúc vi dịch vụ: sáu dịch vụ backend, chấm bất đồng bộ trong môi trường cách ly.
-    \item Phát hành tự động đầu-cuối: từ commit mã nguồn đến Pod chạy image mới.
-    \item \highlight{Hướng phát triển:} cách ly an toàn hơn (rootless, gVisor), tách topic Kafka, outbox/lease, cảnh báo tự động.
+    \item Đã xây dựng luồng hoàn chỉnh: giao bài, nộp bài, chấm tự động và trả kết quả.
+    \item Thử nghiệm bước đầu cho thấy giải pháp khả thi ở quy mô nhỏ; đối chiếu điểm mới thực hiện trên một vài bài thông thường.
+    \item AI hội thoại hoàn thành 155/156 lượt; chức năng giải thích còn rủi ro lộ giá trị kỳ vọng ở luồng giảng viên.
+    \item Cần mở rộng bộ mẫu và kiểm thử tải trước khi kết luận về độ chính xác, độ ổn định và khả năng phục vụ cả lớp.
 \end{itemize}
 \end{frame}
 
