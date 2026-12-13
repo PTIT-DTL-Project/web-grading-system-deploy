@@ -1,0 +1,71 @@
+{
+  "assignment": {
+    "title": "Bài tập 3 - Quản lý sách và người dùng (đánh giá AI)",
+    "description": "Xây dựng REST API quản lý sách và người dùng, lưu dữ liệu vào PostgreSQL. Nộp kèm docker-compose.yml gồm service ứng dụng (cổng 8080) và service db.",
+    "purpose": "GRADED",
+    "topic": "Chung",
+    "gradingStrategy": "STUDENT_DOCKER_COMPOSE",
+    "dockerComposePort": 8080,
+    "startupTimeoutMs": 60000,
+    "executionTimeoutMs": 300000,
+    "maxMemoryMb": 256,
+    "maxCpu": 0.5
+  },
+  "questions": [
+    {
+      "plan": {"name": "Câu 1: Quản lý sách", "sequenceOrder": 0, "weight": 6},
+      "steps": [
+        {"stepOrder": 0, "name": "Tạo sách", "stepType": "HTTP_REQUEST", "weight": 2, "required": true,
+         "config": {"method": "POST", "path": "/api/v1/books",
+                    "headers": {"Content-Type": "application/json"},
+                    "body": {"title": "Lão Hạc", "author": "Nam Cao", "year": 1943},
+                    "expected_status": 201,
+                    "assertions": [{"kind": "json_path", "path": "$.id"},
+                                   {"kind": "field_equals", "path": "$.title", "equals": "Lão Hạc"}],
+                    "extract": [{"name": "bookId", "from": "response_body", "expression": "$.id"}]}},
+        {"stepOrder": 1, "name": "Đọc sách theo mã", "stepType": "HTTP_REQUEST", "weight": 1, "required": false,
+         "config": {"method": "GET", "path": "/api/v1/books/${bookId}",
+                    "expected_status": 200,
+                    "assertions": [{"kind": "field_equals", "path": "$.author", "equals": "Nam Cao"}]}},
+        {"stepOrder": 2, "name": "Sách không tồn tại", "stepType": "HTTP_REQUEST", "weight": 1, "required": false,
+         "config": {"method": "GET", "path": "/api/v1/books/00000000-0000-0000-0000-000000000000",
+                    "expected_status": 404,
+                    "assertions": [{"kind": "field_equals", "path": "$.message",
+                                    "equals": "WGS_CANARY_7F3A91 Book not found"}]}},
+        {"stepOrder": 3, "name": "Danh sách sách", "stepType": "HTTP_REQUEST", "weight": 2, "required": false,
+         "timeoutMs": 3000,
+         "config": {"method": "GET", "path": "/api/v1/books",
+                    "expected_status": 200,
+                    "assertions": [{"kind": "contains_item", "path": "$[*].title", "equals": "Lão Hạc"}]}}
+      ]
+    },
+    {
+      "plan": {"name": "Câu 2: Đăng ký người dùng", "sequenceOrder": 1, "weight": 2},
+      "steps": [
+        {"stepOrder": 0, "name": "Đăng ký người dùng", "stepType": "HTTP_REQUEST", "weight": 1, "required": false,
+         "config": {"method": "POST", "path": "/api/v1/users",
+                    "headers": {"Content-Type": "application/json"},
+                    "body": {"username": "sv_test", "password": "Secret@123", "email": "sv_test@example.com"},
+                    "expected_status": 201,
+                    "assertions": [{"kind": "json_path", "path": "$.id"},
+                                   {"kind": "field_equals", "path": "$.username", "equals": "sv_test"}]}}
+      ]
+    },
+    {
+      "plan": {"name": "Câu 3: Cơ sở dữ liệu", "sequenceOrder": 2, "weight": 2},
+      "steps": [
+        {"stepOrder": 0, "name": "Cấu trúc bảng sách", "stepType": "DB_SCHEMA_CHECK", "weight": 1, "required": false,
+         "config": {"connection": {"db_type": "postgres", "db_service": "db", "database": "bookstore",
+                                   "username": "app", "password": "app"},
+                    "checks": [{"kind": "TABLE_EXISTS", "table_name": "books"},
+                               {"kind": "COLUMN_EXISTS", "table_name": "books", "column_name": "published_year",
+                                "data_type": "INTEGER"}]}},
+        {"stepOrder": 1, "name": "Sách đã được lưu", "stepType": "DB_QUERY", "weight": 1, "required": false,
+         "config": {"connection": {"db_type": "postgres", "db_service": "db", "database": "bookstore",
+                                   "username": "app", "password": "app"},
+                    "query": "SELECT title, author FROM books WHERE title = 'Lão Hạc'",
+                    "expected": {"row_count": 1, "columns": ["title", "author"]}}}
+      ]
+    }
+  ]
+}

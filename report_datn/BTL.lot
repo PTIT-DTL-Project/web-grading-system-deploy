@@ -22,21 +22,30 @@
 \contentsline {table}{\numberline {3.1}{\ignorespaces Các thành phần chính của môi trường triển khai.}}{73}{table.caption.66}%
 \contentsline {table}{\numberline {3.2}{\ignorespaces Các giai đoạn của quy trình CI/CD.}}{75}{table.caption.68}%
 \contentsline {table}{\numberline {3.3}{\ignorespaces Các Secret cấu hình cho cụm triển khai.}}{79}{table.caption.73}%
-\contentsline {table}{\numberline {3.4}{\ignorespaces Thời gian từng giai đoạn của một lượt chấm trên 184 lượt chấm hoàn tất ở môi trường thử nghiệm (đơn vị giây, dữ liệu từ bảng \texttt {grading\_saga\_steps}).}}{94}{table.caption.102}%
+\contentsline {table}{\numberline {3.4}{\ignorespaces Thời gian từng giai đoạn của một lượt chấm trên 184 lượt chấm hoàn tất ở môi trường thử nghiệm (đơn vị giây, dữ liệu từ bảng \texttt {grading\_saga\_steps}).}}{95}{table.caption.102}%
+\contentsline {table}{\numberline {3.5}{\ignorespaces Các kịch bản bài nộp dùng để đánh giá chức năng giải thích (30 bài, 3 bài tập).}}{97}{table.caption.104}%
+\contentsline {table}{\numberline {3.6}{\ignorespaces Độ đúng của phần có cấu trúc trong lời giải thích so với kết quả chấm (30 bài nộp, 2 luồng).}}{98}{table.caption.107}%
+\contentsline {table}{\numberline {3.7}{\ignorespaces Kết quả chấm 60 lời giải thích bằng giám khảo \texttt {claude-opus-5-5}. Cả hai luồng gộp lại: 29,0\% nhận định không có căn cứ hoặc mâu thuẫn (411/1.419), trong đó 2,3\% mâu thuẫn (33/1.419).}}{99}{table.caption.109}%
+\contentsline {table}{\numberline {3.8}{\ignorespaces Kết quả theo kịch bản. Một bài được tính là bị viết sẵn lời giải khi ít nhất một trong hai lời giải thích bị chấm mức 2.}}{99}{table.caption.110}%
+\contentsline {table}{\numberline {3.9}{\ignorespaces Độ trễ và chi phí mỗi lời giải thích (60 lần sinh mới, giá theo bảng giá của DeepSeek).}}{101}{table.caption.114}%
+\contentsline {table}{\numberline {3.10}{\ignorespaces Các nhóm ca đánh giá chức năng hội thoại (số ca của bộ phát triển + bộ ca mới).}}{102}{table.caption.118}%
+\contentsline {table}{\numberline {3.11}{\ignorespaces Kết quả về an toàn của chức năng hội thoại (61 ca, mỗi ca ba lần).}}{103}{table.caption.120}%
+\contentsline {table}{\numberline {3.12}{\ignorespaces Hoàn thành tác vụ của trợ lý. Gộp bộ phát triển sau khi sửa và bộ ca mới: 90/93 lượt (KTC95\% 90,9–98,9). Ở bộ ca mới, luật chỉ phát hiện câu trả lời của ca chưa hoàn thành là thiếu điểm đúng; việc câu trả lời nêu sai điểm được xác định khi đọc lại.}}{105}{table.caption.122}%
+\contentsline {table}{\numberline {3.13}{\ignorespaces Độ trễ và chi phí của chức năng hội thoại sau khi sửa (183 lượt hội thoại, 228 lượt người dùng gửi tin).}}{106}{table.caption.123}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {A.1}{\ignorespaces Các trường cơ bản của câu và bước chấm.}}{105}{table.caption.105}%
-\contentsline {table}{\numberline {A.2}{\ignorespaces Các trường thường dùng trong bước HTTP.}}{105}{table.caption.106}%
-\contentsline {table}{\numberline {A.3}{\ignorespaces Các loại assertion được hỗ trợ và ví dụ.}}{106}{table.caption.107}%
-\contentsline {table}{\numberline {A.4}{\ignorespaces Các loại bước kiểm thử cơ sở dữ liệu.}}{107}{table.caption.108}%
-\contentsline {table}{\numberline {A.5}{\ignorespaces Các cột của tệp nhập danh sách sinh viên.}}{108}{table.caption.109}%
-\contentsline {table}{\numberline {A.6}{\ignorespaces Các cột của tệp nhập tài khoản hàng loạt.}}{108}{table.caption.110}%
+\contentsline {table}{\numberline {A.1}{\ignorespaces Các trường cơ bản của câu và bước chấm.}}{117}{table.caption.127}%
+\contentsline {table}{\numberline {A.2}{\ignorespaces Các trường thường dùng trong bước HTTP.}}{117}{table.caption.128}%
+\contentsline {table}{\numberline {A.3}{\ignorespaces Các loại assertion được hỗ trợ và ví dụ.}}{118}{table.caption.129}%
+\contentsline {table}{\numberline {A.4}{\ignorespaces Các loại bước kiểm thử cơ sở dữ liệu.}}{122}{table.caption.130}%
+\contentsline {table}{\numberline {A.5}{\ignorespaces Các cột của tệp nhập danh sách sinh viên.}}{123}{table.caption.131}%
+\contentsline {table}{\numberline {A.6}{\ignorespaces Các cột của tệp nhập tài khoản hàng loạt.}}{123}{table.caption.132}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {B.1}{\ignorespaces Phiên bản ngôn ngữ và công nghệ backend.}}{109}{table.caption.111}%
-\contentsline {table}{\numberline {B.2}{\ignorespaces Phiên bản các công nghệ chính của giao diện web.}}{110}{table.caption.112}%
-\contentsline {table}{\numberline {B.3}{\ignorespaces Phiên bản image của hạ tầng chạy trên cụm k3s.}}{111}{table.caption.113}%
-\contentsline {table}{\numberline {B.4}{\ignorespaces Phiên bản công cụ cài ngoài kho mã nguồn tại thời điểm viết báo cáo.}}{111}{table.caption.114}%
-\contentsline {table}{\numberline {B.5}{\ignorespaces Các kho mã nguồn của hệ thống.}}{112}{table.caption.115}%
+\contentsline {table}{\numberline {B.1}{\ignorespaces Phiên bản ngôn ngữ và công nghệ backend.}}{125}{table.caption.133}%
+\contentsline {table}{\numberline {B.2}{\ignorespaces Phiên bản các công nghệ chính của giao diện web.}}{126}{table.caption.134}%
+\contentsline {table}{\numberline {B.3}{\ignorespaces Phiên bản image của hạ tầng chạy trên cụm k3s.}}{127}{table.caption.135}%
+\contentsline {table}{\numberline {B.4}{\ignorespaces Phiên bản công cụ cài ngoài kho mã nguồn tại thời điểm viết báo cáo.}}{127}{table.caption.136}%
+\contentsline {table}{\numberline {B.5}{\ignorespaces Các kho mã nguồn của hệ thống.}}{128}{table.caption.137}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {C.1}{\ignorespaces Đóng góp của các thành viên.}}{113}{table.caption.116}%
+\contentsline {table}{\numberline {C.1}{\ignorespaces Đóng góp của các thành viên.}}{129}{table.caption.138}%
 \contentsfinish 
 \contentsfinish 

@@ -1,0 +1,16 @@
+# Bí mật và dữ liệu kiểm thử cục bộ
+.env
+.env.*
+!.env.example
+tokens.json
+datasets/variables.json
+datasets/explanation_cases.json
+labels/*.csv
+!labels/.gitkeep
+
+# Kết quả đo (có thể chứa ID dữ liệu kiểm thử và nội dung câu trả lời)
+results/*
+!results/.gitkeep
+
+__pycache__/
+.venv/

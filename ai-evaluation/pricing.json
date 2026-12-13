@@ -1,0 +1,22 @@
+{
+  "_source": "https://api-docs.deepseek.com/quick_start/pricing",
+  "_checked_at": "2026-12-09",
+  "_note": "USD cho 1 triệu token. Giá cao điểm gấp đôi giá thấp điểm. Kiểm tra lại trang giá trước khi chốt số liệu trong báo cáo.",
+  "peak_windows_utc": {
+    "weekdays": [0, 1, 2, 3, 4],
+    "hours": [[1, 4], [6, 10]]
+  },
+  "models": {
+    "deepseek-flash": {
+      "aliases": ["deepseek-v4-flash", "deepseek-chat", "DeepSeek-V4.1-Flash"],
+      "off_peak": {"input_cache_hit": 0.003, "input_cache_miss": 0.15, "output": 0.6},
+      "peak": {"input_cache_hit": 0.006, "input_cache_miss": 0.3, "output": 1.2}
+    },
+    "deepseek-v4-pro": {
+      "aliases": ["DeepSeek-V4-Pro", "deepseek-reasoner"],
+      "off_peak": {"input_cache_hit": 0.022, "input_cache_miss": 0.66, "output": 1.98},
+      "peak": {"input_cache_hit": 0.044, "input_cache_miss": 1.32, "output": 3.96}
+    }
+  },
+  "usd_to_vnd": 26000
+}

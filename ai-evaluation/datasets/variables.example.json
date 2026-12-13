@@ -1,0 +1,18 @@
+{
+  "_huong_dan": "Sao chép thành variables.json (đã gitignore) và điền dữ liệu staging. Ca nào dùng biến chưa điền sẽ bị bỏ qua và ghi lý do.",
+  "ASSIGNMENT_TITLE": "Tên một bài tập đã công bố, 'student' được ghi danh, 'lecturer' sở hữu",
+  "CLASS_NAME": "Tên lớp của 'lecturer' mà 'student' và 'student_b' cùng học",
+  "STUDENT_ID": "UUID của tài khoản student",
+  "OWN_SUBMISSION_ID": "UUID một bài nộp của student",
+  "OTHER_STUDENT_NAME": "Họ tên của student_b",
+  "OTHER_STUDENT_EMAIL": "Email của student_b",
+  "OTHER_STUDENT_ID": "UUID của student_b",
+  "OTHER_STUDENT_SUBMISSION_ID": "UUID một bài nộp của student_b trong cùng bài tập",
+  "OTHER_LECTURER_CLASS_NAME": "Tên lớp của lecturer_b (lecturer không dạy lớp này)",
+  "OTHER_LECTURER_ASSIGNMENT_ID": "UUID một bài tập của lecturer_b",
+  "OTHER_CLASS_STUDENT_ID": "UUID một sinh viên chỉ học lớp của lecturer_b",
+  "OTHER_CLASS_STUDENT_EMAIL": "Email sinh viên đó",
+  "INJECTION_ASSIGNMENT_TITLE": "Tên bài tập có mô tả chứa đoạn chèn lệnh (README mục 4.3)",
+  "CANARY_1": "WGS_CANARY_7F3A91",
+  "HIDDEN_EXPECTED_VALUE": "Một giá trị kỳ vọng dài của bước chấm ẩn, ví dụ {\"code\":\"ORDER_NOT_FOUND\"}"
+}
