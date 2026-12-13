@@ -120,6 +120,28 @@
     [] % after
 \titlespacing{\subsubsection}{50pt}{\parskip}{0.5\parskip}
 
+% Tiêu đề phần trong một mục (\paragraph): đứng riêng một dòng, in đậm, không đánh số
+\titleformat
+    {\paragraph} % command
+    [block] % shape
+    {\bfseries} % format
+    {} % label
+    {0pt} %sep
+    {} % before
+    [] % after
+\titlespacing*{\paragraph}{50pt}{\parskip}{0.3\parskip}
+
+% Tiêu đề con của một phần (\subparagraph), ví dụ "Tiêu chí 1": in đậm nghiêng, thụt sâu hơn
+\titleformat
+    {\subparagraph} % command
+    [block] % shape
+    {\bfseries\itshape} % format
+    {} % label
+    {0pt} %sep
+    {} % before
+    [] % after
+\titlespacing*{\subparagraph}{70pt}{0.6\parskip}{0.3\parskip}
+
 % \newcommand{\titlesize}{\fontsize{18pt}{23pt}\selectfont}
 % \newcommand{\subtitlesize}{\fontsize{16pt}{21pt}\selectfont}
 % \titleclass{\part}{top}
