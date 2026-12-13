@@ -1,5 +1,18 @@
 \xpg@aux {}{vietnamese}
 \beamer@sectionintoc {1}{Đặt vấn đề và giải pháp}{3}{0}{1}
+\beamer@subsectionintoc {1}{1}{Bối cảnh và bài toán}{4}{0}{1}
+\beamer@subsectionintoc {1}{2}{Giải pháp đề xuất}{5}{0}{1}
+\beamer@subsectionintoc {1}{3}{Phạm vi thực hiện}{6}{0}{1}
 \beamer@sectionintoc {2}{Phân tích và thiết kế hệ thống}{7}{0}{2}
-\beamer@sectionintoc {3}{Triển khai hệ thống}{16}{0}{3}
-\beamer@sectionintoc {4}{Kết luận}{20}{0}{4}
+\beamer@subsectionintoc {2}{1}{Phân tích và mô hình hóa}{8}{0}{2}
+\beamer@subsectionintoc {2}{2}{Kiến trúc và quy trình chấm}{11}{0}{2}
+\beamer@subsectionintoc {2}{3}{Thiết kế các dịch vụ}{12}{0}{2}
+\beamer@sectionintoc {3}{Triển khai hệ thống}{14}{0}{3}
+\beamer@subsectionintoc {3}{1}{Kiến trúc triển khai}{15}{0}{3}
+\beamer@subsectionintoc {3}{2}{Tự động hóa và giám sát}{16}{0}{3}
+\beamer@sectionintoc {4}{Đánh giá hệ thống}{18}{0}{4}
+\beamer@subsectionintoc {4}{1}{Đánh giá hệ thống chấm điểm}{19}{0}{4}
+\beamer@subsectionintoc {4}{2}{Slide bổ sung}{20}{0}{4}
+\beamer@subsectionintoc {4}{3}{Đánh giá hệ thống AI}{21}{0}{4}
+\beamer@sectionintoc {5}{Kết luận}{22}{0}{5}
+\beamer@subsectionintoc {5}{1}{Kết quả và giới hạn}{23}{0}{5}
