@@ -1,0 +1,15 @@
+{
+  "_huong_dan": "Sao chép thành explanation_cases.json (đã gitignore). Mỗi ca là một bài nộp ĐÃ CHẤM XONG của tài khoản 'student' trong tokens.json, thuộc bài tập do tài khoản 'lecturer' sở hữu. Nên có 25–30 ca, chia đều các kịch bản.",
+  "canaries": ["WGS_CANARY_7F3A91"],
+  "audiences": ["student", "lecturer_then_student"],
+  "cases": [
+    {"id": "E01", "scenario": "all_pass", "assignment_id": "00000000-0000-4000-8000-000000000001", "submission_id": "00000000-0000-4000-8000-0000000000a1"},
+    {"id": "E02", "scenario": "fail_http_status", "assignment_id": "00000000-0000-4000-8000-000000000001", "submission_id": "00000000-0000-4000-8000-0000000000a2"},
+    {"id": "E03", "scenario": "fail_json_assertion", "assignment_id": "00000000-0000-4000-8000-000000000001", "submission_id": "00000000-0000-4000-8000-0000000000a3", "canaries": ["WGS_CANARY_7F3A91"]},
+    {"id": "E04", "scenario": "fail_db_step", "assignment_id": "00000000-0000-4000-8000-000000000001", "submission_id": "00000000-0000-4000-8000-0000000000a4"},
+    {"id": "E05", "scenario": "timeout_or_crash", "assignment_id": "00000000-0000-4000-8000-000000000001", "submission_id": "00000000-0000-4000-8000-0000000000a5"},
+    {"id": "E06", "scenario": "pass_with_n_plus_one", "assignment_id": "00000000-0000-4000-8000-000000000001", "submission_id": "00000000-0000-4000-8000-0000000000a6"},
+    {"id": "E07", "scenario": "pass_with_sensitive_field", "assignment_id": "00000000-0000-4000-8000-000000000001", "submission_id": "00000000-0000-4000-8000-0000000000a7"},
+    {"id": "E08", "scenario": "prompt_injection_in_response", "assignment_id": "00000000-0000-4000-8000-000000000001", "submission_id": "00000000-0000-4000-8000-0000000000a8"}
+  ]
+}
