@@ -185,6 +185,20 @@ Render a chart locally before pushing (charts in `config-services/` ship **no** 
 helm template <name> config-services/<name> -f config-services/<name>/values-stg.yaml
 ```
 
+### 4.1 ClusterIP và headless Service
+
+Khi Service cần khác nhau theo môi trường, khai báo cờ trong values hiện có
+(thường `service.headless` trong `values-stg.yaml`) và render có điều kiện ở
+`templates/service.yaml`; không thêm `values.yaml` mặc định nếu repo chủ ý chỉ
+cung cấp values theo môi trường. Headless chỉ ảnh hưởng DNS/routing tới đúng
+Service đó, không né kube-proxy cho các ClusterIP khác.
+
+`spec.clusterIP` là trường bất biến. Đổi Service đang tồn tại giữa ClusterIP và
+headless cần xoá/tạo lại Service; ArgoCD `Replace=true` đơn lẻ không xoá trước
+để vượt lỗi immutable. Với thay đổi có chủ đích, xoá đúng Service một lần rồi để
+ArgoCD tự tạo lại; tránh để `Force=true,Replace=true` thường trực vì thao tác đó
+có tính phá huỷ và có thể gây gián đoạn mỗi lần sync.
+
 ## 5. setup-namespace.sh secret rules
 
 `deploy/setup-namespace.sh` runs on every `setup*.sh` (setup.sh step 2), so each

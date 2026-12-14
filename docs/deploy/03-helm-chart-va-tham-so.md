@@ -113,11 +113,26 @@ gateway, đây là chỗ phải sửa.
 | Key | Giá trị | Ảnh hưởng |
 |---|---|---|
 | `service.type` | `ClusterIP` | Service chỉ có IP nội bộ cụm; không lộ trực tiếp ra ngoài |
+| `service.headless` | `true` cho executor trong `values-stg.yaml`; mặc định `false` nếu bỏ trống | `true` render `clusterIP: None`; DNS Service trả về IP các pod thay vì VIP. `false`/bỏ trống giữ ClusterIP thông thường |
 | `service.port` | 8080/8081/8082/8083/8084/8086 | `containerPort` **và** `Service.port` **và** cổng của cả 3 probe |
 
 Vì `service.port` được dùng cho cả container, Service và probe, đổi nó là đổi
 đồng bộ — nhưng **phải** đổi cả `deploy/ingress/*.yaml` (backend `number`) và
 `*_SERVICE_URI` ở gateway, nếu không traffic sẽ 503.
+
+`service.headless` chỉ thay đổi Service của chart đó; bật headless cho
+`executor-service` **không** bỏ qua kube-proxy cho ClusterIP của course/AI hay
+các Service khác. `spec.clusterIP` là bất biến: khi đổi `headless` trên một
+Service đã tồn tại, cần xoá Service cũ một lần để ArgoCD tạo lại theo cấu hình
+mới. `Replace=true` đơn lẻ không xoá resource trước khi thay trường bất biến.
+Với executor trên cụm đang được ArgoCD quản lý, sau khi cập nhật Git chạy:
+
+```bash
+kubectl delete svc grading-executor-service -n web-grading
+```
+
+Sau đó ArgoCD tự tạo lại Service; thao tác này gây gián đoạn ngắn cho traffic
+đang đi qua executor. Khi đổi ngược về ClusterIP cũng cần recreate tương tự.
 
 ### 3.6 `resources.*`
 
@@ -200,6 +215,7 @@ Env từ Secret: `RUSTFS_ENDPOINT`, `RUSTFS_ACCESS_KEY`, `RUSTFS_SECRET_KEY`,
 | Key | Giá trị | Env | Vai trò |
 |---|---|---|---|
 | `replicaCount` | `2` | — | 2 pod; một pod rollout không làm mất toàn bộ năng lực chấm |
+| `service.headless` | `true` | — | DNS Service trả về IP pod executor thay vì một ClusterIP VIP; có thể đặt `false` ở values của môi trường khác |
 | `spring.dbName` | `executor_db` | `DB_NAME` | DB job chấm |
 | `wgs.events.topic` | `wgs-events-deploy` | `WGS_EVENTS_TOPIC` | Topic tiêu thụ |
 

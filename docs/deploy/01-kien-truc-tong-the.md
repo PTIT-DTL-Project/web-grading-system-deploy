@@ -12,7 +12,7 @@
 |----------|---------------------------|
 | Orchestrator | **k3s** (Kubernetes nhẹ, single binary, đóng gói sẵn containerd + Traefik + ServiceLB) |
 | Số node | **1 node** (vừa control-plane vừa worker; mọi pod nằm chung một máy) |
-| Service type dùng | Chỉ `ClusterIP` — không LoadBalancer, không NodePort cho service nghiệp vụ |
+| Service type dùng | Service nghiệp vụ dùng `ClusterIP` (không LoadBalancer/NodePort); executor bật headless (`clusterIP: None`) trong `values-stg.yaml` |
 | Điểm vào từ Internet | **Cloudflare Zero Trust Tunnel** → Traefik (NodePort) → Ingress |
 | RAM khả dụng cho workload | ~**7,6 GiB** (con số được ghi trong comment của nhiều manifest) |
 | Container runtime | containerd (do k3s quản lý), thao tác bằng `sudo k3s crictl` |
@@ -284,11 +284,15 @@ script in ra hướng dẫn xoá PVC/PV.
         │                          ├── env from Secret (db-secret, gateway-trust, ...)
         │                          └── probes: startup → readiness → liveness (/actuator/health)
         ▼
-     Service (ClusterIP) ──► EndpointSlice (IP các pod Ready) ──► kube-proxy
+     Service ClusterIP ──► kube-proxy ──► Pod IPs (EndpointSlice)
+     Executor headless Service ──DNS A records từ EndpointSlice──► Pod IPs
         ▲
         │ Host-based routing
    Ingress (traefik) ──► Traefik (kube-system) ──► NodePort ──► cloudflared ──► Cloudflare ──► Browser
 ```
+
+Lưu ý: headless chỉ bỏ VIP/kube-proxy cho Service executor; nó không sửa đường
+ClusterIP mà gateway dùng để gọi course-service hoặc ai-assistant-service.
 
 Bốn quy tắc vận hành rút ra từ sơ đồ:
 
