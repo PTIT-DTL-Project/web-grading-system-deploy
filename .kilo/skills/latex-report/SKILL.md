@@ -121,9 +121,13 @@ Sizes are measured before rotation, so the width limit comes from
 `\textheight` and the height limit from `\textwidth`; keep both plus
 `keepaspectratio` so tall or wide source images both fit. The caption stays
 horizontal. Leave near-square images unrotated at `width=\textwidth` (an ERD
-at 1.23:1 is larger upright). Delete `pdflscape`/`capt-of` imports once no
-landscape page remains. Always render the affected pages and check the
-caption falls inside the text block.
+at 1.23:1 is larger upright). For a large rotated diagram that needs a full
+page, keep its heading/lead sentence before `\clearpage`, then place the
+`figure[H]` after it; this leaves the preceding page's whitespace for the
+lead and reserves the next page for the diagram and caption. Adjust the image
+size against both rotated limits (`\textheight` and `\textwidth`). Delete
+`pdflscape`/`capt-of` imports once no landscape page remains. Always render
+the affected pages and check the caption falls inside the text block.
 
 Diagrams edited in Excalidraw have two artifacts: the `.excalidraw` source in
 `docs/figures/` and its PNG export in `Hinhve/`; update both together. A file
