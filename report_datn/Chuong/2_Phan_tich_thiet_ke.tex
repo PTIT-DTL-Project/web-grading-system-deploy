@@ -976,7 +976,11 @@ Quy trình chấm bài gồm các dịch vụ phối hợp từ lúc nhận bài
 
 \subsubsection{Tổng quan luồng chấm bài tự động}
 
-Luồng chấm bài tự động được thiết kế để đảm bảo tính cách ly, lặp lại và không chặn thao tác của người dùng. Quy trình gồm các bước sau:
+Luồng chấm bài tự động được thiết kế để đảm bảo tính cách ly, lặp lại và không chặn thao tác của người dùng.
+
+Về bản chất, với bước kiểm tra API, hệ thống chấm gửi yêu cầu HTTP đến ứng dụng của sinh viên đang chạy trong môi trường Docker, sau đó kiểm tra mã trạng thái và các điều kiện trên nội dung phản hồi. Với bước kiểm tra cơ sở dữ liệu, hệ thống kết nối đến dịch vụ cơ sở dữ liệu được khai báo trong Docker Compose của bài tập và thực hiện truy vấn để kiểm tra cấu trúc hoặc dữ liệu. Như vậy, điểm được xác định tự động dựa trên kết quả các điều kiện kiểm thử đã cấu hình.
+
+Quy trình cụ thể gồm các bước sau:
 
 \begin{enumerate}[leftmargin=*, nosep]
 \item \textbf{Nộp bài:} Sinh viên tải tệp nén bài làm lên hệ thống. Dịch vụ Nộp bài nhận tệp, lưu vào RustFS bằng presigned URL, sau đó cập nhật trạng thái bài nộp.
@@ -985,7 +989,7 @@ Luồng chấm bài tự động được thiết kế để đảm bảo tính 
 \item \textbf{Chuẩn bị môi trường:} Dịch vụ Thực thi chấm tải tệp nộp từ RustFS, cấp cổng riêng cho ứng dụng của sinh viên và cơ sở dữ liệu đi kèm (nếu có), sau đó dựng môi trường chạy theo mẫu Docker Compose của bài tập với giới hạn CPU và bộ nhớ.
 \item \textbf{Thực thi các bước chấm:} Dịch vụ Thực thi chấm lần lượt chạy các bước trong câu: gửi yêu cầu tới ứng dụng đang chạy hoặc truy vấn cơ sở dữ liệu của bài làm, rồi dùng kết quả của bước trước làm đầu vào cho bước sau.
 \item \textbf{Cơ sở dữ liệu sạch giữa các câu:} Sau mỗi câu, hệ thống xóa và tạo lại cơ sở dữ liệu của bài làm để câu tiếp theo bắt đầu trên dữ liệu sạch.
-\item \textbf{Tổng hợp và ghi kết quả:} Khi tất cả các bước hoàn tất, dịch vụ Thực thi chấm tính điểm theo công thức \eqref{eq:scoring}, ghi kết quả từng bước và kết quả chấm sang dịch vụ Kết quả chấm, đồng thời cập nhật trạng thái bài nộp qua dịch vụ Nộp bài.
+\item \textbf{Tổng hợp và ghi kết quả:} Khi tất cả các bước hoàn tất, dịch vụ Thực thi chấm tính điểm lượt chạy và gửi kết quả cùng dữ liệu từng bước sang dịch vụ Kết quả chấm. Dịch vụ Kết quả chấm dựa trên dữ liệu này để tổng hợp điểm từng câu và điểm bài tập theo công thức \eqref{eq:scoring}; trạng thái bài nộp được cập nhật qua dịch vụ Nộp bài.
 \item \textbf{Dọn dẹp:} Hệ thống dừng môi trường chấm và giải phóng cổng. Các công việc chấm bị treo quá thời gian cho phép được cơ chế quét công việc tồn đọng dọn dẹp.
 \end{enumerate}
 
@@ -1046,13 +1050,23 @@ Giảng viên cấu hình chấm bài ở ba cấp:
 \item \emph{Cấp bước chấm} (\textnormal{TestStep}): mỗi bước là một yêu cầu HTTP hoặc một truy vấn cơ sở dữ liệu, kèm điều kiện kiểm tra (\textnormal{assertions}) và biến trích xuất (\textnormal{extract}) để bước sau dùng lại.
 \end{itemize}
 
-Kết quả từng bước có trạng thái \textnormal{PASSED}, \textnormal{FAILED}, \textnormal{ERROR} hoặc \textnormal{SKIPPED}. Điểm tổng hợp của bài nộp tính theo công thức:
+Kết quả từng bước có trạng thái \textnormal{PASSED}, \textnormal{FAILED}, \textnormal{ERROR} hoặc \textnormal{SKIPPED}. Hệ thống tổng hợp điểm theo hai cấp: tính điểm từng câu từ các bước chấm, rồi tổng hợp điểm các câu thành điểm của bài tập.
 
-\begin{equation}\label{eq:scoring}
-\text{Điểm} = \frac{\text{tổng trọng số các bước PASSED}}{\text{tổng trọng số các bước đã chạy}} \times 10{,}00
+Với câu thứ $i$, điểm câu được tính bằng tổng trọng số các bước đạt chia cho tổng trọng số các bước có kết quả trong câu, rồi nhân với 10:
+
+\begin{equation}\label{eq:scoring-step}
+S_i = \frac{\sum_{j \in \mathcal{P}_i} w_{ij}}{\sum_{j \in \mathcal{R}_i} w_{ij}} \times 10{,}00
 \end{equation}
 
-Trong đó các bước \textnormal{SKIPPED} không góp vào tử số nhưng trọng số của chúng vẫn tính vào mẫu số, tức là một bước bị bỏ qua do bước bắt buộc trước đó thất bại sẽ kéo điểm tổng hợp xuống. Nếu mẫu số bằng 0 thì điểm bằng 0. Kết quả làm tròn lấy 2 chữ số thập phân.
+Trong đó $\mathcal{P}_i$ là tập các bước có trạng thái \textnormal{PASSED}, $\mathcal{R}_i$ là tập tất cả bước có kết quả trong câu, kể cả bước \textnormal{SKIPPED}, và $w_{ij}$ là trọng số của bước thứ $j$. Bước \textnormal{SKIPPED} không góp vào tử số nhưng trọng số vẫn nằm trong mẫu số, nên bước bị bỏ qua do bước bắt buộc trước đó thất bại sẽ làm giảm điểm câu. Nếu tổng trọng số bằng 0 thì điểm câu bằng 0.
+
+Điểm của bài tập được tính bằng trung bình có trọng số của điểm các câu:
+
+\begin{equation}\label{eq:scoring}
+S_{\text{bài tập}} = \frac{\sum_{i=1}^{n} W_i S_i}{\sum_{i=1}^{n} W_i}
+\end{equation}
+
+Trong đó $S_i$ là điểm câu thứ $i$ và $W_i$ là trọng số của câu đó trong bài tập. Câu chưa có kết quả được tính 0 điểm nhưng trọng số vẫn nằm trong mẫu số. Ví dụ, bài tập có hai câu lần lượt đạt 8 và 10 điểm, với trọng số 2 và 1, thì điểm bài tập là $(8 \times 2 + 10 \times 1)/(2+1) = 8{,}67$. Khi sinh viên nộp theo câu, điểm lần chấm của câu được chuẩn hóa về thang 10; khi nộp toàn bài, hệ thống tách kết quả từng bước theo câu để tính điểm câu trước khi áp dụng trọng số câu. Nếu một câu có nhiều lần chấm, điểm cao nhất của câu được dùng khi tổng hợp bài tập. Điểm cuối được làm tròn đến hai chữ số thập phân.
 
 \subsubsection{Thiết kế môi trường thực thi bằng Testcontainers}
 

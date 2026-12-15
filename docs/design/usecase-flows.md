@@ -1776,3 +1776,46 @@ routes; `AssistantMessage.tsx` renders them with `target="_blank" rel="noopener 
   `frontend-src/web-grading-system-fe/src/app/router.tsx`: `/practice/{assignmentId}` is
   LECTURER-only; students use `/student/practice/{assignmentId}`. A mismatched role fails
   closed to `/no-role`.
+
+---
+
+## UC-23: Submit Java OOP practice code (mock submission)
+
+**Actor:** student/test runner. **Service:** `mock/java-oop-solution` (Spring Boot app on port 8080).
+**Preconditions:** Docker Compose app and PostgreSQL are healthy; request uses a Java identifier as `className` and source code in `code`.
+
+### Step 1 — Submit source
+
+```
+POST /api/v1/practice/java/submit
+Content-Type: application/json
+{"className":"Animal","code":"class Animal { void makeSound() {} } class Dog extends Animal { @Override void makeSound() {} }"}
+```
+
+Expected: `201` with `{ "submissionId": "<uuid>", "status": "submitted" }`. The app compiles the source using Java 17 without executing it, then stores source and compile status in PostgreSQL table `oop_practice`.
+
+### Step 2 — Read compile result
+
+```
+GET /api/v1/practice/java/result/${javaSubmissionId}
+```
+
+Expected: `200` with `submissionId`, `className`, `compiled`, `message` (contains `compiled` on success), and `createdAt`; unknown/malformed ID → `404`.
+
+### Step 3 — List submissions
+
+```
+GET /api/v1/practice/java/submissions
+```
+
+Expected: `200` with `{ "submissions": [...], "total": n }`; every item includes `className` and compile result.
+
+### Step 4 — Check database schema
+
+Expected schema: table `oop_practice`, with `id UUID PRIMARY KEY`. The supplied plan currently omits `connection` and the `table_name` on its `PRIMARY_KEY` check; the executor needs `connection.db_service=db`, `database=oop_practice_db`, `username=postgres`, `password=postgres`, `db_type=postgres`, plus `{ "kind":"PRIMARY_KEY", "table_name":"oop_practice", "column":"id" }`. Without these config fields the DB step cannot connect or identify the table, regardless of the submitted app.
+
+### Error responses
+
+- Invalid/blank `code` or invalid Java `className` → `400` with `{ "error": "..." }`.
+- Compilation errors are persisted as `compiled:false`; submit remains `201` and result remains `200`.
+- Missing submission result → `404`.
