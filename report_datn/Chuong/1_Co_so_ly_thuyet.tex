@@ -239,6 +239,14 @@ Helm là công cụ quản lý gói cho Kubernetes, cho phép đóng gói cấu 
 
 ArgoCD là công cụ triển khai theo mô hình GitOps: toàn bộ cấu hình hệ thống được lưu trữ trong Git, và ArgoCD tự động đồng bộ hóa trạng thái của cụm với Git. Khi cấu hình thay đổi, ArgoCD phát hiện và áp dụng thay đổi một cách liên tục, đồng thời tự động phát hiện và sửa lỗi nếu cụm bị lệch khỏi cấu hình (self-healing)~\cite{argocddocs}. Quy trình này giúp việc triển khai trở nên minh bạch, có thể kiểm soát và dễ dàng rollback. Cả Helm và ArgoCD đều là các giải pháp mã nguồn mở, giúp hệ thống có công cụ versioning và GitOps mà không phát sinh chi phí giấy phép.
 
+% Review: 2026-12-15, user correction — keep Chapter 1 focused on the technology's principles and leave project-specific deployment details to Chapter 3.
+\subsection{Cloudflare Tunnel}
+\label{section:1.7.4}
+
+Cloudflare Tunnel là cơ chế kết nối hạ tầng phía sau tường lửa với mạng Cloudflare thông qua tiến trình \texttt{cloudflared}. Tiến trình này chủ động tạo và duy trì kết nối đi ra Cloudflare. Do đó, dịch vụ phía sau đường hầm không cần địa chỉ IP công khai hay mở cổng truy cập từ Internet. Quản trị viên khai báo hostname công khai và dịch vụ nội bộ tương ứng; khi có yêu cầu đến hostname đó, Cloudflare chuyển tiếp yêu cầu qua kết nối đường hầm đang hoạt động đến dịch vụ đã ánh xạ~\cite{cloudflaredocs}.
+
+Đường hầm cung cấp kết nối giữa mạng Cloudflare và dịch vụ nội bộ, nhưng không tự thay thế cơ chế xác thực, phân quyền hay kiểm soát truy cập ở tầng ứng dụng. Vì vậy, các dịch vụ được công bố vẫn cần áp dụng biện pháp bảo vệ phù hợp.
+
 \section{Quản lý danh tính và truy cập}
 \label{section:1.8}
 
@@ -335,7 +343,7 @@ React là thư viện JavaScript mã nguồn mở do Meta phát triển, dùng �
 \subsection{Hệ thống quan sát và giám sát (Observability)}
 \label{section:1.10}
 
-Observability là khả năng hiểu được trạng thái nội bộ của hệ thống thông qua việc quan sát các đầu ra bên ngoài. Trong kiến trúc vi dịch vụ, các dịch vụ chạy độc lập trên nhiều pod, nên việc theo dõi trạng thái tổng thể không thể dựa vào một điểm kiểm duy nhất. Hệ thống quan sát được xây dựng trên ba trụ cột:
+Observability là khả năng hiểu được trạng thái nội bộ của hệ thống thông qua việc quan sát các đầu ra bên ngoài~\cite{majors2022observability}. Trong kiến trúc vi dịch vụ, các dịch vụ chạy độc lập trên nhiều pod, nên việc theo dõi trạng thái tổng thể không thể dựa vào một điểm kiểm duy nhất. Hệ thống quan sát được xây dựng trên ba trụ cột:
 \begin{itemize}
     \item \textbf{Metrics (số liệu)}: các giá trị định lượng theo thời gian (ví dụ: CPU, bộ nhớ, số yêu cầu, độ trễ).
     \item \textbf{Logs (nhật ký)}: các bản ghi sự kiện do ứng dụng và hệ thống ghi lại.
@@ -343,13 +351,13 @@ Observability là khả năng hiểu được trạng thái nội bộ của h�
 \end{itemize}
 
 \subsubsection{Prometheus}
-Prometheus là hệ thống lưu trữ và truy vấn số liệu dạng chuỗi thời gian. Prometheus thu thập số liệu từ các endpoint mà dịch vụ cung cấp, lưu trữ theo thời gian và hỗ trợ truy vấn ngôn ngữ PromQL.
+Prometheus lưu trữ và truy vấn số liệu dạng chuỗi thời gian; dịch vụ cung cấp endpoint để Prometheus thu thập dữ liệu, sau đó truy vấn bằng PromQL~\cite{prometheusdocs}.
 
 \subsubsection{Grafana}
-Grafana là nền tảng trực quan hóa, cung cấp dashboard cho các chỉ số số liệu, nhật ký và truy vết. Grafana kết nối với các nguồn dữ liệu như Prometheus và Tempo, giúp người quản trị hệ thống theo dõi trạng thái vận hành thông qua biểu đồ và bảng số liệu.
+Grafana là nền tảng trực quan hóa, cung cấp dashboard cho các chỉ số số liệu, nhật ký và truy vết. Grafana kết nối với các nguồn dữ liệu như Prometheus và Tempo, giúp người quản trị hệ thống theo dõi trạng thái vận hành thông qua biểu đồ và bảng số liệu~\cite{grafanadocs}.
 
 \subsubsection{Tempo}
-Tempo là hệ thống lưu trữ và truy vấn traces (tracing). Tempo nhận dữ liệu theo giao thức OTLP từ các dịch vụ, lưu trữ truy vết trong một thời gian nhất định. Tempo giúp theo dõi luồng xử lý của một yêu cầu từ khi gửi đến khi nhận kết quả, đi qua nhiều dịch vụ khác nhau.
+Tempo là hệ thống lưu trữ và truy vấn traces (tracing). Tempo nhận dữ liệu theo giao thức OTLP từ các dịch vụ, lưu trữ truy vết trong một thời gian nhất định. Tempo giúp theo dõi luồng xử lý của một yêu cầu từ khi gửi đến khi nhận kết quả, đi qua nhiều dịch vụ khác nhau~\cite{tempodocs}.
 
 \section{Kết luận chương}
 \label{section:1.11}

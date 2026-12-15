@@ -1,5 +1,8 @@
 \documentclass[../BTL.tex]{subfiles}
 \begin{document}
+% Review: 2026-12-15, user request based on instructor guidance — use the standard chapter term “phân tích và thiết kế hệ thống” consistently in the opening.
+Chương này trình bày nội dung phân tích và thiết kế hệ thống chấm bài tự động. Phần phân tích xác định các tác nhân, ca chức năng và yêu cầu; phần thiết kế sẽ thiết kế các lớp, thiết kế cơ sở dữ liệu và thiết kế kiến trúc hệ thống. Đây là cơ sở cho phần triển khai và đánh giá ở Chương 3.
+
 \section{Phân tích hệ thống}
 \subsection{Xác định các tác nhân trong hệ thống}
 
@@ -1124,5 +1127,11 @@ Trong lúc Run được xử lý, client đăng ký luồng Server-Sent Events (
     \item \textnormal{Operation} lưu trạng thái thao tác gồm \textnormal{PENDING}, \textnormal{IN\_PROGRESS}, \textnormal{SUCCEEDED}, \textnormal{FAILED} và \textnormal{RECONCILING}, cùng khóa \textnormal{idempotencyKey} để hạn chế thực thi lặp. \textnormal{PendingAction} lưu yêu cầu chờ phản hồi/phê duyệt và cho phép tạm dừng Run. Khi người dùng phản hồi, điều phối viên tiếp tục hoặc kết thúc luồng theo kết quả xác nhận.
     \item Trước khi lưu và phát dữ liệu sự kiện, dịch vụ loại bỏ hoặc che các giá trị nhạy cảm như token, mật khẩu, khóa API và thông tin xác thực.
 \end{itemize}
+
+% Review: 2026-12-15, user request based on instructor guidance — close the chapter using the same standard term, “phân tích và thiết kế hệ thống,” as its opening.
+\section{Kết luận chương}
+\label{section:2.3}
+
+Chương này đã trình bày nội dung phân tích và thiết kế hệ thống: xác định các tác nhân, kịch bản nghiệp vụ và yêu cầu chính; thiết kế mô hình dữ liệu, kiến trúc dịch vụ và các luồng xử lý tiêu biểu. Thiết kế quy trình chấm nêu rõ cách cấu hình bài kiểm thử, thực thi cách ly, tổng hợp điểm và theo dõi trạng thái; thiết kế trợ lý AI mô tả luồng hội thoại, gọi công cụ và xác nhận thao tác ghi. Chương 3 tiếp tục trình bày cách hiện thực, triển khai và đánh giá hệ thống.
 
 \end{document}

@@ -276,6 +276,8 @@ admin/lecturer prepares.
 
 ## Phần thiết kế trong Chương 2 (bổ sung)
 
+Mở đầu và kết luận Chương 2 dùng nhất quán cụm chuẩn `phân tích và thiết kế hệ thống`, phù hợp với tên chương; phần mở đầu giới thiệu phạm vi phân tích/thiết kế, phần kết luận tóm lược hai phần và dẫn sang chương tiếp theo.
+
 Cuối Chương 2 có `\section{Thiết kế hệ thống}` ngang hàng với
 `\section{Phân tích hệ thống}`, gồm:
 
@@ -526,7 +528,11 @@ entry, and no stale entries break the build.
 
 ## Theory chapters name no project services
 
-Chapter 1 (theory/technology) explains methods and technologies only:
+Chapter 1 (theory/technology) explains methods and technologies only. Describe
+technology principles generically; keep the project's specific deployment path,
+component placement, and configuration in Chapter 3. Connect to later implementation
+only when needed to distinguish a general technology capability from what was
+actually deployed:
 no service proper nouns (`course-service`, `submission-service`,
 `executor-service`, `result-service`), no per-system wiring
 (who-publishes-what, DinD pods, password-reset flows). Such details
@@ -734,7 +740,9 @@ Chương 1), nên thuật ngữ được khai báo ở đó là "khai báo trư�
 - Mỗi từ tiếng Anh dùng như thuật ngữ trong văn bản (ví dụ `staging`,
   `job`, `image`, `tag`, `webhook`, `traceId`, `pull request`, `path`,
   `assertion`) cần một dòng trong longtable: cột 1 là từ, cột 2 tên
-  tiếng Anh đầy đủ, cột 3 nghĩa tiếng Việt ngắn.
+  tiếng Anh đầy đủ, cột 3 nghĩa tiếng Việt ngắn. Sau khi thêm hoặc sửa nội
+  dung, rà lại các thuật ngữ mới, chữ viết tắt và tên công nghệ vừa dùng;
+  thống nhất tên gọi giữa các chương, phụ lục và danh mục để tránh thêm trùng.
 - Khi khái niệm đã có dòng trong danh mục thì dùng thẳng thuật ngữ đó
   trong văn xuôi, đừng dịch thành cụm tiếng Việt khó hiểu. Các cặp đã
   sửa trong báo cáo: "luồng ảo" -> `virtual thread`, "nhóm tiêu thụ
@@ -782,3 +790,19 @@ if a watcher build is running, wait for it to finish instead of racing. After a
 race, delete `build/BTL.aux .toc .lof .lot .out` and rebuild once (a second
 immediate run is needed because latexmk schedules bibtex against the empty
 aux).
+
+## Chapter and report conclusions
+
+Each substantive chapter should have a short opening that states its scope and a
+chapter conclusion that summarizes what it established. Before the bibliography,
+include a separate unnumbered report-level `KẾT LUẬN` with a TOC entry. Keep this
+conclusion high-level: summarize the system/model and main workflows built,
+state whether the small-scale results support feasibility within the tested scope,
+acknowledge that the evidence does not establish readiness at larger scale, and
+name the next broad steps. Do not repeat detailed metrics or evaluation breakdowns
+already presented in Chapter 3, duplicate a chapter conclusion verbatim, or turn
+untested work into a result. For repeated experiments, distinguish the initial-run
+count from the aggregate across repeats (for example, `2/30` once versus `4/30`
+across three attempts); match every summary claim to its detailed table. Keep long
+reports intact unless specific redundant or unsupported material can be identified;
+do not reach a recommended page range by deleting content mechanically.

@@ -58,8 +58,6 @@
 
 \addbibresource{Danh_sach_tai_lieu_tham_khao.bib} % chèn file chứa danh mục tài liệu tham khảo vào
 
-\include{lstlisting} % Phần này cho phép chèn code và formatting code như C, C++, Python
-
 \input{Tu_viet_tat}
 
 % ===================================================
@@ -355,7 +353,18 @@
 \label{chapter:DeployEval}
 \subfile{Chuong/3_Trien_khai_danh_gia}
 
-\newpage
+% Review: 2026-12-15, user request — keep the report-level conclusion high-level instead of repeating detailed evaluation metrics from Chapter 3.
+\cleardoublepage
+\chapter*{KẾT LUẬN}
+\phantomsection\addcontentsline{toc}{chapter}{KẾT LUẬN}
+\markboth{KẾT LUẬN}{KẾT LUẬN}
+
+Đồ án đã phân tích, thiết kế và xây dựng hệ thống chấm bài tự động cho môn Lập trình Web, với mô hình các thành phần và những luồng nghiệp vụ chính từ cấu hình bài tập, nộp bài đến chấm và trả kết quả. Hệ thống đã được triển khai thử nghiệm ở quy mô nhỏ; các kết quả thu được bước đầu chứng minh tính khả thi của giải pháp trong phạm vi đã thực hiện.
+
+Quy mô và phạm vi thử nghiệm hiện tại chưa đủ để khẳng định hệ thống đáp ứng tốt khi mở rộng hoặc có thể vận hành ổn định trên diện rộng. Hướng phát triển là mở rộng kiểm thử với dữ liệu và bài tập đa dạng hơn, đo tải có kiểm soát, đồng thời tiếp tục hoàn thiện khả năng phục hồi và bảo mật của hệ thống.
+
+% Review: 2026-12-15, user correction — avoid forcing the bibliography onto an odd page so no blank verso is inserted after the conclusion.
+\clearpage
 % \pagestyle{fancy} % Áp dụng header và footer
 % \chapter*{TÀI LIỆU THAM KHẢO}
 % \label{chapter:reference}
@@ -363,10 +372,10 @@
 
 
 % ===================================================
-\newpage
+\clearpage
 \renewcommand\bibname{TÀI LIỆU THAM KHẢO}
-\printbibliography
 \phantomsection\addcontentsline{toc}{chapter}{TÀI LIỆU THAM KHẢO}
+\printbibliography
 
 \appendixpage
 \appendices

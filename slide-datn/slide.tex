@@ -204,13 +204,27 @@ Phạm vi kết luận & Chưa xác định độ chính xác tổng quát hoặ
 \end{tabularx}
 \end{frame}
 
-\subsection{Slide bổ sung}
-\begin{frame}{Đánh giá bổ sung}
-\end{frame}
-
 \subsection{Đánh giá hệ thống AI}
-% Review: 2026-12-13, user request — reserve a blank frame for the AI evaluation content.
-\begin{frame}{Đánh giá hệ thống AI}
+% Review: 2026-12-15, user request based on instructor guidance — replace empty evaluation frames with evidence-backed results and limitations.
+\begin{frame}[t]{Đánh giá trợ lý AI}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.49\textwidth}
+\highlight{Giải thích kết quả chấm}
+\begin{itemize}
+    \item 30 bài nộp, 7 kịch bản; phần có cấu trúc khớp hoàn toàn ở 29/30 bài.
+    \item Không lộ chuỗi ở luồng sinh viên (0/30); luồng giảng viên: 2/30 lần đầu, 4/30 khi lặp ba lần.
+    \item Chi phí trung vị: 0,0068 USD/lần; thời gian p50: 38,4 giây.
+\end{itemize}
+\end{column}
+\begin{column}{0.49\textwidth}
+\highlight{Hội thoại và giới hạn}
+\begin{itemize}
+    \item 155/156 lượt hoàn thành đúng, đủ (70 ca, mỗi ca lặp ba lần).
+    \item Không ghi dữ liệu khi chưa xác nhận; chưa quan sát thấy vượt quyền hay làm theo lệnh chèn trong bộ ca.
+    \item Giám khảo đánh dấu 25,6\% nhận định thiếu căn cứ hoặc mâu thuẫn; mẫu thử nhỏ, chưa đại diện.
+\end{itemize}
+\end{column}
+\end{columns}
 \end{frame}
 
 % ============================================================
@@ -222,15 +236,19 @@ Phạm vi kết luận & Chưa xác định độ chính xác tổng quát hoặ
 \begin{itemize}
     \item Đã xây dựng luồng hoàn chỉnh: giao bài, nộp bài, chấm tự động và trả kết quả.
     \item Thử nghiệm bước đầu cho thấy giải pháp khả thi ở quy mô nhỏ; đối chiếu điểm mới thực hiện trên một vài bài thông thường.
-    \item AI hội thoại hoàn thành 155/156 lượt; chức năng giải thích còn rủi ro lộ giá trị kỳ vọng ở luồng giảng viên.
+    \item AI hội thoại hoàn thành 155/156 lượt; lời giải thích tạo trước cho giảng viên còn làm lộ giá trị kỳ vọng (2/30 ở lần đầu; 4/30 qua ba lần lặp).
     \item Cần mở rộng bộ mẫu và kiểm thử tải trước khi kết luận về độ chính xác, độ ổn định và khả năng phục vụ cả lớp.
 \end{itemize}
 \end{frame}
 
+\begin{frame}[plain]
+\centering
+{\Large Cảm ơn thầy cô và các bạn!}
+\end{frame}
+
+% Review: 2026-12-15, user request based on instructor guidance — repeat the title slide after thanks for the discussion period.
 \begin{frame}
-\begin{center}
-    {\Large Cảm ơn thầy cô và các bạn đã lắng nghe!}
-\end{center}
+    \titlepage
 \end{frame}
 
 \end{document}
