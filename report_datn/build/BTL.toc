@@ -161,27 +161,28 @@
 \contentsline {subsection}{\numberline {3.2.4}Hạn chế và rủi ro}{111}{subsection.3.2.4}%
 \contentsline {section}{\numberline {3.3}Hướng phát triển}{113}{section.3.3}%
 \contentsline {section}{\numberline {3.4}Kết luận chương}{115}{section.3.4}%
-\contentsline {chapter}{KẾT LUẬN}{117}{section*.137}%
-\contentsline {chapter}{TÀI LIỆU THAM KHẢO}{118}{section*.138}%
+\contentsline {chapter}{KẾT LUẬN}{116}{section*.137}%
+\contentsline {chapter}{TÀI LIỆU THAM KHẢO}{117}{section*.138}%
 \ttl@change@i {\@ne }{chapter}{0.0cm}{\bfseries \vspace {0.3cm}}{\bfseries PHỤ LỤC \thecontentslabel : }{}{\titlerule *[0.3pc]{.}\contentspage }\relax 
 \ttl@change@v {chapter}{}{}{}\relax 
-\contentsline {chapter}{\numberline {A}Tham khảo cấu hình bài kiểm thử và tệp nhập liệu}{122}{appendix.1.A}%
-\contentsline {section}{\numberline {A.1}Cấu trúc câu và bước chấm}{122}{section.1.A.1}%
-\contentsline {section}{\numberline {A.2}Bước HTTP\_REQUEST}{122}{section.1.A.2}%
-\contentsline {subsection}{\numberline {A.2.1}Các loại assertion}{122}{subsection.1.A.2.1}%
-\contentsline {subsection}{\numberline {A.2.2}Ví dụ cấu hình HTTP tổng hợp}{123}{subsection.1.A.2.2}%
-\contentsline {section}{\numberline {A.3}Trích xuất và dùng biến}{126}{section.1.A.3}%
-\contentsline {section}{\numberline {A.4}Các bước cơ sở dữ liệu}{127}{section.1.A.4}%
+\contentsline {chapter}{\numberline {A}Tham khảo cấu hình bài kiểm thử và tệp nhập liệu}{121}{appendix.1.A}%
+\contentsline {section}{\numberline {A.1}Cấu trúc câu và bước chấm}{121}{section.1.A.1}%
+\contentsline {section}{\numberline {A.2}Bước HTTP\_REQUEST}{121}{section.1.A.2}%
+\contentsline {subsection}{\numberline {A.2.1}Các loại assertion}{121}{subsection.1.A.2.1}%
+\contentsline {subsection}{\numberline {A.2.2}Ví dụ cấu hình HTTP tổng hợp}{122}{subsection.1.A.2.2}%
+\contentsline {section}{\numberline {A.3}Trích xuất và dùng biến}{125}{section.1.A.3}%
+\contentsline {section}{\numberline {A.4}Các bước cơ sở dữ liệu}{126}{section.1.A.4}%
+\contentsline {subsection}{\numberline {A.4.1}Thay thế biến trong truy vấn SQL}{126}{subsection.1.A.4.1}%
 \contentsline {section}{\numberline {A.5}Quy tắc chung của tệp CSV nhập liệu}{127}{section.1.A.5}%
-\contentsline {section}{\numberline {A.6}Tệp nhập danh sách sinh viên vào lớp}{128}{section.1.A.6}%
+\contentsline {section}{\numberline {A.6}Tệp nhập danh sách sinh viên vào lớp}{127}{section.1.A.6}%
 \contentsline {section}{\numberline {A.7}Tệp nhập tài khoản hàng loạt}{128}{section.1.A.7}%
-\contentsline {chapter}{\numberline {B}Phiên bản công nghệ sử dụng}{130}{appendix.1.B}%
-\contentsline {section}{\numberline {B.1}Ngôn ngữ và công nghệ backend}{130}{section.1.B.1}%
-\contentsline {section}{\numberline {B.2}Giao diện web}{131}{section.1.B.2}%
-\contentsline {section}{\numberline {B.3}Hạ tầng chạy trên cụm}{131}{section.1.B.3}%
-\contentsline {section}{\numberline {B.4}Công cụ cài ngoài kho mã nguồn}{132}{section.1.B.4}%
-\contentsline {section}{\numberline {B.5}Kho mã nguồn}{132}{section.1.B.5}%
-\contentsline {chapter}{\numberline {C}Đóng góp của các thành viên}{134}{appendix.1.C}%
+\contentsline {chapter}{\numberline {B}Phiên bản công nghệ sử dụng}{129}{appendix.1.B}%
+\contentsline {section}{\numberline {B.1}Ngôn ngữ và công nghệ backend}{129}{section.1.B.1}%
+\contentsline {section}{\numberline {B.2}Giao diện web}{130}{section.1.B.2}%
+\contentsline {section}{\numberline {B.3}Hạ tầng chạy trên cụm}{130}{section.1.B.3}%
+\contentsline {section}{\numberline {B.4}Công cụ cài ngoài kho mã nguồn}{131}{section.1.B.4}%
+\contentsline {section}{\numberline {B.5}Kho mã nguồn}{131}{section.1.B.5}%
+\contentsline {chapter}{\numberline {C}Đóng góp của các thành viên}{133}{appendix.1.C}%
 \ttl@change@i {\@ne }{chapter}{0.0cm}{\bfseries \vspace {0.3cm}}{{\bfseries {\scshape } \thecontentslabel .\ }}{}{\titlerule *[0.3pc]{.}\contentspage }\relax 
 \ttl@change@v {chapter}{}{}{}\relax 
 \contentsfinish 

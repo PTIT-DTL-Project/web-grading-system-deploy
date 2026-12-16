@@ -13,7 +13,7 @@ Mục này trình bày môi trường và kiến trúc triển khai, cách đón
 
 Hệ thống được triển khai theo mô hình lai. Giao diện web chạy trên Vercel, các dịch vụ backend chạy trong cụm k3s~\cite{k3sdocs}, còn PostgreSQL và Kafka được thuê dưới dạng dịch vụ quản lý. Cách chia này giữ phần tính toán trong cụm để chủ động cấu hình, đồng thời chuyển việc sao lưu, vá lỗi và mở rộng dung lượng của tầng dữ liệu cho nhà cung cấp.
 
-Luồng truy cập từ Internet đi qua Cloudflare Tunnel~\cite{cloudflaredocs}. Một tiến trình \texttt{cloudflared} chạy phía trong cụm chủ động mở kết nối ra Cloudflare và giữ kết nối đó thường trực, nên yêu cầu từ Internet được đẩy xuống theo kết nối sẵn có thay vì gọi vào máy chủ. Cloudflare kết thúc TLS ở lớp biên, nhờ cách này máy chủ không cần địa chỉ IP công khai và không cần mở cổng vào trên tường lửa. Trong cụm, Traefik nhận yêu cầu và định tuyến theo tên miền tới Service tương ứng, sau đó Service chuyển tiếp tới các Pod. Hình~\ref{fig:deployment} mô tả kiến trúc triển khai tổng thể.
+Luồng truy cập từ Internet đi qua Cloudflare Tunnel~\cite{cloudflaredocs}. Một tiến trình \texttt{cloudflared} chạy phía trong cụm chủ động mở kết nối ra Cloudflare và giữ kết nối đó thường trực, nên yêu cầu từ Internet được đẩy xuống theo kết nối sẵn có thay vì gọi vào máy chủ. Cloudflare kết thúc TLS ở lớp biên, nhờ cách này máy chủ không cần địa chỉ IP công khai và không cần mở cổng vào trên tường lửa. Trong cụm, Traefik nhận yêu cầu và định tuyến theo tên miền tới Service tương ứng, sau đó Service chuyển tiếp tới các Pod. Hình~\ref{fig:deployment} mô tả kiến trúc triển khai tổng thể của hệ thống.
 
 \begin{figure}[!htb]
 \centering
@@ -71,7 +71,6 @@ Workflow phát hành chạy sau khi workflow build hoàn tất trên nhánh main
 
 \begin{figure}[!htb]
 \centering
-% Sơ đồ nguồn Mermaid: Hinhve/Hinh3_2_quy_trinh_cicd.mmd
 \includegraphics[width=\textwidth]{Hinhve/gitops-cicd.png}
 \caption{Quy trình CI/CD từ mã nguồn đến cụm triển khai.}
 \label{fig:cicd}
@@ -967,8 +966,11 @@ Các đề xuất kiểm thử trên chưa được thực hiện đầy đủ t
 \section{Kết luận chương}
 \label{section:3.4}
 
-Chương này đã trình bày cách hệ thống được đóng gói và triển khai: giao diện trên Vercel, backend trên cụm k3s, PostgreSQL và Kafka dưới dạng dịch vụ quản lý, RustFS và Keycloak trong cụm. Hệ thống dùng Docker để đóng gói, Helm để mô tả tài nguyên, GitHub Actions để build và phát hành, ArgoCD để đồng bộ theo GitOps, và các Secret của Kubernetes để tách cấu hình nhạy cảm khỏi mã nguồn.
-
-Phần đánh giá trình bày thống kê thời gian của 184 lượt chấm hoàn tất được ghi nhận ở môi trường thử nghiệm. Đây không phải kết quả của phép đo tải có kiểm soát và không đủ để khẳng định thông lượng, năng lực tối đa hay thời gian trả kết quả của một lớp. Theo quan sát khi thử nghiệm, các lượt kéo dài xuất hiện sau khi hệ thống khởi động lại hoàn toàn vì môi trường chấm phải tải các image cần thiết. Với chức năng giải thích của trợ lý AI, phần có cấu trúc khớp hoàn toàn ở 29/30 bài; chi phí trung vị là 0,0068 USD mỗi lần. Giám khảo \texttt{claude-opus-5-5} đánh dấu 25,6\% nhận định là không có căn cứ hoặc mâu thuẫn với dữ liệu được cung cấp; trong đó 2,6\% mâu thuẫn trực tiếp. Luồng giảng viên tạo trước làm lộ giá trị kỳ vọng ở 2/30 bài trong lần chạy đầu; khi tính cả ba lần sinh lặp, có 4/30 bài lộ ít nhất một lần. Đây là vấn đề chưa được sửa và cũng chiếm phần lớn các trường hợp viết sẵn lời giải. Ở chức năng hội thoại, trên 70 ca, mỗi ca chạy ba lần, trợ lý hoàn thành trọn vẹn 99,4\% lượt tác vụ; không quan sát thấy vượt quyền, chèn lệnh thành công hay lộ đáp án trong bộ ca này, và mọi thao tác ghi đều qua xác nhận. Lỗi còn lại chủ yếu là trình bày phỏng đoán như sự thật. Bộ dữ liệu của cả hai phần còn nhỏ. Chương cũng nêu các rủi ro triển khai và những phép đo cần thực hiện.
+Chương này đã trình bày cách hệ thống được đóng gói và triển khai cũng như đề
+ra và thực hiện một số phần đánh giá hệ thống, đánh giá hệ thống AI và đưa ra các
+hướng phát triển cho đề tài. Nhìn chung, hệ thống đã được triển khai và các luồng
+chính vận hành được trong phạm vi thử nghiệm quy mô nhỏ, qua đó cho thấy mô
+hình khả thi. Các số liệu hiện có chỉ phản ánh môi trường thử nghiệm, chưa đủ để
+kết luận về tải thực tế hay năng lực tối đa.
 
 \end{document}

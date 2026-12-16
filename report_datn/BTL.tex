@@ -3,27 +3,26 @@
 \changefontsizes{13pt}
 \usepackage[utf8]{vietnam}
 \usepackage[top=2cm, bottom=2cm, left=3.5cm, right=2.5cm]{geometry}
-\usepackage{graphicx} % Cho phép chèn hỉnh ảnh
-\usepackage[export]{adjustbox} % Cho phép giới hạn kích thước tối đa của hình (max width)
-\usepackage{fancybox} % Tạo khung box
-\usepackage{indentfirst} % Thụt đầu dòng ở dòng đầu tiên trong đoạn
-\usepackage{amsthm} % Cho phép thêm các môi trường định nghĩa
-\usepackage{latexsym} % Các kí hiệu toán học
-\usepackage{amsmath} % Hỗ trợ một số biểu thức toán học
-\usepackage{amssymb} % Bổ sung thêm kí hiệu về toán học
-\usepackage{amsbsy} % Hỗ trợ các kí hiệu in đậm
-\usepackage{times} % Chọn font Time New Romans
-\usepackage{array} % Tạo bảng array
-\usepackage{enumitem} % Cho phép thay đổi kí hiệu của list
-\usepackage{subfiles} % Chèn các file nhỏ, giúp chia các chapter ra nhiều file hơn
-\usepackage{titlesec} % Giúp chỉnh sửa các tiêu đề, đề mục như chương, phần,..
+\usepackage{graphicx}
+\usepackage[export]{adjustbox}
+\usepackage{fancybox}
+\usepackage{indentfirst}
+\usepackage{amsthm}
+\usepackage{latexsym}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{times}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{subfiles}
+\usepackage{titlesec}
 \usepackage{titletoc}
-\usepackage{chngcntr} % Dùng để thiết lập lại cách đánh số caption,..
+\usepackage{chngcntr}
 \usepackage{afterpage}
-\usepackage[ruled,vlined]{algorithm2e}  % Hỗ trợ viết các giải thuật
-\usepackage{multirow} % Merge cells
-\usepackage{fancyhdr} % Cho phép tùy biến header và footer
-% \usepackage[natbib,backend=biber,style=ieee]{biblatex} % Giúp chèn tài liệu tham khảo
+\usepackage[ruled,vlined]{algorithm2e}
+\usepackage{multirow}
+\usepackage{fancyhdr}
 \usepackage{appendix}
 \usepackage{longtable}
 \usepackage{multirow}
@@ -46,26 +45,24 @@
 
 
 
-% ===================================================
 
 \renewcommand{\bibname}{Danh_sach_tai_lieu_tham_khao}
-\usepackage[backend=bibtex,style=ieee]{biblatex}  %backend=biber is 'better'
+\usepackage[backend=bibtex,style=ieee]{biblatex}
 
 \renewcommand\appendixname{PHỤ LỤC}
 \renewcommand\appendixpagename{PHỤ LỤC}
 \renewcommand\appendixtocname{PHỤ LỤC}
 
 
-\addbibresource{Danh_sach_tai_lieu_tham_khao.bib} % chèn file chứa danh mục tài liệu tham khảo vào
+\addbibresource{Danh_sach_tai_lieu_tham_khao.bib}
 
 \input{Tu_viet_tat}
 
-% ===================================================
 
 
-\fancypagestyle{plain}{%
-\fancyhf{} % clear all header and footer fields
-\fancyfoot[RO,RE]{\thepage} %RO=right odd, RE=right even
+\fancypagestyle{plain}{
+\fancyhf{}
+\fancyfoot[RO,RE]{\thepage}
 \renewcommand{\headrulewidth}{0pt}
 \renewcommand{\footrulewidth}{0pt}}
 
@@ -74,116 +71,98 @@
 \def \TITLE{ĐỒ ÁN TỐT NGHIỆP}
 \def \AUTHOR{NGUYỄN VĂN ABC}
 
-% ===================================================
 \titleformat{\chapter}[hang]{\centering\bfseries}{CHƯƠNG \thechapter.\ }{0pt}{}[]
 
 \titleformat
-    {\chapter} % command
-    [hang] % shape
-    {\centering\bfseries} % format
-    {CHƯƠNG \thechapter.\ } % label
-    {0pt} %sep
-    {} % before
-    [] % after
+    {\chapter}
+    [hang]
+    {\centering\bfseries}
+    {CHƯƠNG \thechapter.\ }
+    {0pt}
+    {}
+    []
 \titlespacing*{\chapter}{0pt}{-20pt}{20pt}
 
 \titleformat
-    {\section} % command
-    [hang] % shape
-    {\bfseries} % format
-    {\thechapter.\arabic{section}\ \ \ \ } % label
-    {0pt} %sep
-    {} % before
-    [] % after
+    {\section}
+    [hang]
+    {\bfseries}
+    {\thechapter.\arabic{section}\ \ \ \ }
+    {0pt}
+    {}
+    []
 \titlespacing{\section}{0pt}{\parskip}{0.5\parskip}
 
 \titleformat
-    {\subsection} % command
-    [hang] % shape
-    {\bfseries} % format
-    {\thechapter.\arabic{section}.\arabic{subsection}\ \ \ \ } % label
-    {0pt} %sep
-    {} % before
-    [] % after
+    {\subsection}
+    [hang]
+    {\bfseries}
+    {\thechapter.\arabic{section}.\arabic{subsection}\ \ \ \ }
+    {0pt}
+    {}
+    []
 \titlespacing{\subsection}{30pt}{\parskip}{0.5\parskip}
 
 \renewcommand\thesubsubsection{\alph{subsubsection}}
 \titleformat
-    {\subsubsection} % command
-    [hang] % shape
-    {\bfseries} % format
-    {\alph{subsubsection}, \ } % label
-    {0pt} %sep
-    {} % before
-    [] % after
+    {\subsubsection}
+    [hang]
+    {\bfseries}
+    {\alph{subsubsection}, \ }
+    {0pt}
+    {}
+    []
 \titlespacing{\subsubsection}{50pt}{\parskip}{0.5\parskip}
 
-% Tiêu đề phần trong một mục (\paragraph): đứng riêng một dòng, in đậm, không đánh số
 \titleformat
-    {\paragraph} % command
-    [block] % shape
-    {\bfseries} % format
-    {} % label
-    {0pt} %sep
-    {} % before
-    [] % after
+    {\paragraph}
+    [block]
+    {\bfseries}
+    {}
+    {0pt}
+    {}
+    []
 \titlespacing*{\paragraph}{50pt}{\parskip}{0.3\parskip}
 
-% Tiêu đề con của một phần (\subparagraph), ví dụ "Tiêu chí 1": in đậm nghiêng, thụt sâu hơn
 \titleformat
-    {\subparagraph} % command
-    [block] % shape
-    {\bfseries\itshape} % format
-    {} % label
-    {0pt} %sep
-    {} % before
-    [] % after
+    {\subparagraph}
+    [block]
+    {\bfseries\itshape}
+    {}
+    {0pt}
+    {}
+    []
 \titlespacing*{\subparagraph}{70pt}{0.6\parskip}{0.3\parskip}
 
-% \newcommand{\titlesize}{\fontsize{18pt}{23pt}\selectfont}
-% \newcommand{\subtitlesize}{\fontsize{16pt}{21pt}\selectfont}
-% \titleclass{\part}{top}
-% \titleformat{\part}[display]
-%   {\normalfont\huge\bfseries}{\centering}{20pt}{\Huge\centering}
-% \titlespacing{\part}{0pt}{em}{1em}
-% \titlespacing{\section}{0pt}{\parskip}{0.5\parskip}
-% \titlespacing{\subsection}{0pt}{\parskip}{0.5\parskip}
-% \titlespacing{\subsubsection}{0pt}{\parskip}{0.5\parskip}
 
 
 
-% ===================================================
 \usepackage{hyperref}
-\hypersetup{pdfborder = {0 0 0}} %
+\hypersetup{pdfborder = {0 0 0}}
 \hypersetup{pdftitle={\TITLE},
 	pdfauthor={\AUTHOR}}
 
-\usepackage[all]{hypcap} % Cho phép tham chiếu chính xác đến hình ảnh và bảng biểu
+\usepackage[all]{hypcap}
 
-\graphicspath{{figures/}{../figures/}} % Thư mục chứa các hình ảnh
+\graphicspath{{figures/}{../figures/}}
 
-\counterwithin{figure}{chapter} % Đánh số hình ảnh kèm theo chapter. Ví dụ: Hình 1.1, 1.2,..
+\counterwithin{figure}{chapter}
 
 \title{\bf \TITLE}
 \author{\AUTHOR}
 
-\setcounter{secnumdepth}{3} % Cho phép subsubsection trong report
-% \setcounter{tocdepth}{3} % Chèn subsubsection vào bảng mục lục
+\setcounter{secnumdepth}{3}
 
 \theoremstyle{definition}
-\newtheorem{example}{Ví dụ}[chapter] % Định nghĩa môi trường ví dụ
+\newtheorem{example}{Ví dụ}[chapter]
 
 \onehalfspacing
-%Khoảng cách xuống dòng
 \setlength{\parskip}{6pt}
-%Lùi đầu dòng
 \setlength{\parindent}{15pt}
 
 
 
-% =========================== BODY ===============
 \begin{document}
-% \newgeometry{top=2cm, bottom=2cm, left=2cm, right=2cm}
 \definecolor{codegreen}{rgb}{0,0.6,0}
 \definecolor{codegray}{rgb}{0.5,0.5,0.5}
 \definecolor{codepurple}{rgb}{0.58,0,0.82}
@@ -209,15 +188,10 @@
 }
 
 \lstset{style=mystyle}
-\subfile{Bia} % Phần bìa
+\subfile{Bia}
 
-% \restoregeometry
 
-% ===================================================
 \pagenumbering{roman}
-% \pagestyle{empty} % Header và footer rỗng
-%\newpage
-%\subfile{chapters/0_1_subject.tex}
 
 \addtocontents{toc}{\protect\setcounter{tocdepth}{0}}
 \newpage
@@ -230,49 +204,44 @@
 \newpage
 \subfile{Chuong/0_4_Nhan_xet_phan_bien.tex}
 
-% ===================================================
-% \pagestyle{empty} % Header và footer rỗng
 \newpage
-\pagenumbering{roman} % Xóa page numbering ở cuối trang
+\pagenumbering{roman}
 \renewcommand*\contentsname{MỤC LỤC}
 
 \titlecontents{chapter}
-    [0.0cm]             % left margin
-    {\bfseries\vspace{0.3cm}}                  % above code
+    [0.0cm]
+    {\bfseries\vspace{0.3cm}}
     {\bfseries CHƯƠNG \thecontentslabel: }
-    % numbered format
-    {}         % unnumbered format
-    {\titlerule*[0.3pc]{.}\contentspage}         % filler-page-format, e.g dots
+    {}
+    {\titlerule*[0.3pc]{.}\contentspage}
 
 
 \titlecontents{section}
-    [0.0cm]             % left margin
-    {\vspace{0.3cm}}                  % above code
-    {\thecontentslabel \ } % numbered format
-    {}         % unnumbered format
-    {\titlerule*[0.3pc]{.}\contentspage}         % filler-page-format, e.g dots
+    [0.0cm]
+    {\vspace{0.3cm}}
+    {\thecontentslabel \ }
+    {}
+    {\titlerule*[0.3pc]{.}\contentspage}
 
 \titlecontents{subsection}
-    [1.0cm]             % left margin
-    {\vspace{0.3cm}}                  % above code
-    {\thecontentslabel \ } % numbered format
-    {}         % unnumbered format
-    {\titlerule*[0.3pc]{.}\contentspage}         % filler-page-format, e.g dots
+    [1.0cm]
+    {\vspace{0.3cm}}
+    {\thecontentslabel \ }
+    {}
+    {\titlerule*[0.3pc]{.}\contentspage}
 
 \titlecontents{subsubsection}
-    [2.0cm]             % left margin
-    {\vspace{0.1cm}}                  % above code
-    {\thecontentslabel \ } % numbered format
-    {}         % unnumbered format
-    {\titlerule*[0.3pc]{.}\contentspage}         % filler-page-format, e.g dots
+    [2.0cm]
+    {\vspace{0.1cm}}
+    {\thecontentslabel \ }
+    {}
+    {\titlerule*[0.3pc]{.}\contentspage}
 
- % Tạo mục lục tự động
 \addtocontents{toc}{\protect\thispagestyle{empty}}
 \tableofcontents
 \thispagestyle{empty}
 \cleardoublepage
 
-%Tạo danh mục hình vẽ.
 \renewcommand{\listfigurename}{DANH MỤC HÌNH VẼ}
 {\let\oldnumberline\numberline
 \renewcommand{\numberline}{Hình~\oldnumberline}
@@ -280,7 +249,6 @@
 \phantomsection\addcontentsline{toc}{chapter}{DANH MỤC HÌNH VẼ}
 \newpage
 
-%Tạo danh mục bảng biểu.
 \renewcommand{\listtablename}{DANH MỤC BẢNG BIỂU}
 {\let\oldnumberline\numberline
 \renewcommand{\numberline}{Bảng~\oldnumberline}
@@ -292,29 +260,13 @@
 \renewcommand*{\acronymname}{DANH MỤC THUẬT NGỮ VÀ TỪ VIẾT TẮT}
 \renewcommand*{\entryname}{Thuật ngữ}
 \renewcommand*{\descriptionname}{Ý nghĩa}
-\renewcommand{\lstlistingname}{Đoạn mã} % Thay đổi tên hiển thị từ "Listing" thành "Đoạn mã"
+\renewcommand{\lstlistingname}{Đoạn mã}
 
-% Định nghĩa danh mục đoạn mã
-% \newlistof{listings}{lol}{DANH MỤC ĐOẠN MÃ}
-% \newcommand{\listoflistings}{%
-%     \section*{DANH MỤC ĐOẠN MÃ}
-%     \addcontentsline{toc}{section}{DANH MỤC ĐOẠN MÃ}
-%     \begingroup
-%     \let\oldnumberline\numberline
-%     \renewcommand{\numberline}{Đoạn mã~\oldnumberline}
-%     \listof{listings}
-%     \endgroup
-% }
-% \printnoidxglossaries
  \phantomsection\addcontentsline{toc}{section}{\numberline {} DANH MỤC THUẬT NGỮ VÀ TỪ VIẾT TẮT}
 
-% \newpage
 \addtocontents{toc}{\protect\setcounter{tocdepth}{0}}
 \subfile{Chuong/0_5_Danh_muc_viet_tat.tex}
 
-% \newpage
-% \subfile{chapters/0_6_Thuat_ngu.tex}
-% ===================================================
 
 
 
@@ -324,37 +276,32 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[RE, LO]{\leftmark}
-%\fancyhead[LE]{\rightmark}
 \fancyfoot[RE, LO]{\thepage}
 
 \chapter*{LỜI MỞ ĐẦU}
 \phantomsection\addcontentsline{toc}{chapter}{LỜI MỞ ĐẦU}
 \markboth{LỜI MỞ ĐẦU}{LỜI MỞ ĐẦU}
-\subfile{Chuong/0_Loi_mo_dau} % Lời mở đầu: vấn đề, giải pháp, cấu trúc báo cáo
+\subfile{Chuong/0_Loi_mo_dau}
 
 \addtocontents{toc}{\protect\setcounter{tocdepth}{3}}
 
 \newpage
-%\pagestyle{fancy} % Áp dụng header và footer
 \chapter{CƠ SỞ LÝ THUYẾT VÀ CÔNG NGHỆ SỬ DỤNG}
 \label{chapter:TheoryAndTech}
-\subfile{Chuong/1_Co_so_ly_thuyet} %Trình bày cơ sở lý thuyết
+\subfile{Chuong/1_Co_so_ly_thuyet}
 
 
 \newpage
-%\pagestyle{fancy} % Áp dụng header và footer
-\chapter{PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG} %Phân tích và thiết kế
+\chapter{PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG}
 \label{chapter:AnalysisDesign}
 \subfile{Chuong/2_Phan_tich_thiet_ke}
 
 \newpage
-%\pagestyle{fancy} % Áp dụng header và footer
-\chapter{TRIỂN KHAI VÀ ĐÁNH GIÁ HỆ THỐNG} %Triển khai, đánh giá và hướng phát triển
+\chapter{TRIỂN KHAI VÀ ĐÁNH GIÁ HỆ THỐNG}
 \label{chapter:DeployEval}
 \subfile{Chuong/3_Trien_khai_danh_gia}
 
-% Review: 2026-12-15, user request — keep the report-level conclusion high-level instead of repeating detailed evaluation metrics from Chapter 3.
-\cleardoublepage
+\newpage
 \chapter*{KẾT LUẬN}
 \phantomsection\addcontentsline{toc}{chapter}{KẾT LUẬN}
 \markboth{KẾT LUẬN}{KẾT LUẬN}
@@ -363,15 +310,9 @@
 
 Quy mô và phạm vi thử nghiệm hiện tại chưa đủ để khẳng định hệ thống đáp ứng tốt khi mở rộng hoặc có thể vận hành ổn định trên diện rộng. Hướng phát triển là mở rộng kiểm thử với dữ liệu và bài tập đa dạng hơn, đo tải có kiểm soát, đồng thời tiếp tục hoàn thiện khả năng phục hồi và bảo mật của hệ thống.
 
-% Review: 2026-12-15, user correction — avoid forcing the bibliography onto an odd page so no blank verso is inserted after the conclusion.
 \clearpage
-% \pagestyle{fancy} % Áp dụng header và footer
-% \chapter*{TÀI LIỆU THAM KHẢO}
-% \label{chapter:reference}
-% \subfile{Chuong/5_Luu_y_tai_lieu_tham_khao}
 
 
-% ===================================================
 \clearpage
 \renewcommand\bibname{TÀI LIỆU THAM KHẢO}
 \phantomsection\addcontentsline{toc}{chapter}{TÀI LIỆU THAM KHẢO}
@@ -380,7 +321,6 @@ Quy mô và phạm vi thử nghiệm hiện tại chưa đủ để khẳng đ�
 \appendixpage
 \appendices
 
-% Định dạng chapter và mục lục cho phụ lục (PHỤ LỤC A, PHỤ LỤC B, ...)
 \titleformat{\chapter}[hang]{\centering\bfseries}{PHỤ LỤC \thechapter.\ }{0pt}{}[]
 \titlespacing*{\chapter}{0pt}{-20pt}{20pt}
 \titlecontents{chapter}
@@ -394,18 +334,15 @@ Quy mô và phạm vi thử nghiệm hiện tại chưa đủ để khẳng đ�
 \subfile{Chuong/Phu_luc_B}
 \subfile{Chuong/Phu_luc_C}
 
-%\mainmatter
 \titleformat{\chapter}[hang]{\centering\bfseries}{ \thechapter.\ }{0pt}{}[]
 \titlespacing*{\chapter}{0pt}{-20pt}{20pt}
 
 \titlecontents{chapter}
-    [0.0cm]             % left margin
-    {\bfseries\vspace{0.3cm}}                  % above code
-    {{\bfseries{\scshape} \thecontentslabel.\ }} % numbered format
-    {}         % unnumbered format
-    {\titlerule*[0.3pc]{.}\contentspage}         % filler-page-format, e.g dots
-% \chapter{HƯỚNG DẪN VIẾT BÀI TẬP LỚN}
-% \subfile{Chuong/Phu_luc_A}
+    [0.0cm]
+    {\bfseries\vspace{0.3cm}}
+    {{\bfseries{\scshape} \thecontentslabel.\ }}
+    {}
+    {\titlerule*[0.3pc]{.}\contentspage}
 \newpage
 
 \end{document}

@@ -1,6 +1,5 @@
 \documentclass[../BTL.tex]{subfiles}
 \begin{document}
-% Review: 2026-12-15, user request based on instructor guidance — use the standard chapter term “phân tích và thiết kế hệ thống” consistently in the opening.
 Chương này trình bày nội dung phân tích và thiết kế hệ thống chấm bài tự động. Phần phân tích xác định các tác nhân, ca chức năng và yêu cầu; phần thiết kế sẽ thiết kế các lớp, thiết kế cơ sở dữ liệu và thiết kế kiến trúc hệ thống. Đây là cơ sở cho phần triển khai và đánh giá ở Chương 3.
 
 \section{Phân tích hệ thống}
@@ -572,12 +571,12 @@ Việc tách các quan hệ n - n được thực hiện bằng cách xác đị
 \begin{itemize}[leftmargin=*, nosep]
     \item Với quan hệ giữa User và Role, ta thêm lớp UserRole. Một người dùng có nhiều bản ghi UserRole và một vai trò cũng có nhiều bản ghi UserRole, nhưng mỗi cặp User-Role chỉ có duy nhất một bản ghi UserRole. Do đó UserRole là lớp kết hợp.
     \item Với quan hệ giữa ClassStudent và ScoreComponent, ta thêm lớp StudentScore. Một sinh viên có nhiều bản ghi StudentScore và một thành phần điểm cũng có nhiều bản ghi StudentScore, nhưng mỗi cặp ClassStudent-ScoreComponent chỉ có duy nhất một bản ghi StudentScore. Do đó StudentScore là lớp kết hợp, và mỗi bản ghi giữ điểm của sinh viên ở thành phần điểm tương ứng.
-    \item Với quan hệ giữa Assignment và ClassStudent, ta xét lớp Submission làm lớp trung gian. Một bài tập có nhiều bài nộp và một sinh viên cũng có nhiều bài nộp, nhưng mỗi bài nộp chỉ thuộc về đúng một bài tập và đúng một sinh viên. Để kiểm tra Submission có phải lớp kết hợp hay không, ta xét câu hỏi: một cặp Assignment-ClassStudent có duy nhất một Submission không? Câu trả lời là không, vì sinh viên có thể nộp lại cùng một bài tập nhiều lần. Mỗi lần nộp tạo ra một bản ghi Submission mới, và chỉ một bản ghi được đánh dấu latest để biểu diễn bài nộp hiện tại. Vì không duy nhất trên mỗi cặp Assignment-ClassStudent, Submission không phải là lớp kết hợp. Submission là lớp thường đóng vai trò lớp trung gian, có định danh riêng và có các thuộc tính như tên tệp, đường dẫn tệp, trạng thái chấm và cờ latest.
+    \item Với quan hệ giữa Assignment và ClassStudent, ta xét lớp Submission làm lớp trung gian. Một bài tập có nhiều bài nộp và một sinh viên cũng có nhiều bài nộp, nhưng mỗi bài nộp chỉ thuộc về đúng một bài tập và đúng một sinh viên. Để kiểm tra Submission có phải lớp kết hợp hay không, ta xét câu hỏi: một cặp Assignment-ClassStudent có duy nhất một Submission không? Câu trả lời là không, vì sinh viên có thể nộp lại cùng một bài tập nhiều lần. Mỗi lần nộp tạo ra một bản ghi Submission mới, và chỉ một bản ghi được đánh dấu latest để biểu diễn bài nộp hiện tại. Vì không duy nhất trên mỗi cặp Assignment-ClassStudent, Submission không phải là lớp kết hợp
 \end{itemize}
 
 \subsubsection{Bổ sung quan hệ đối tượng giữa các lớp}
 
-Sau khi xác định quan hệ số lượng cần bổ sung quan hệ đối tượng giữa các lớp. Với mỗi quan hệ 1 - n, ta xét xem đối tượng ở phía n có phải là thành phần của đối tượng ở phía 1 hay không. Nếu có, quan hệ được biểu diễn bằng composition. Nếu đối tượng ở phía n tồn tại độc lập, quan hệ được biểu diễn bằng aggregation hoặc association.
+Sau khi xác định quan hệ số lượng cần bổ sung quan hệ đối tượng giữa các lớp. Với mỗi quan hệ 1 - n, ta xem xét quan hệ đối tượng giữa 2 lớp, xem có phải là thành phần không thể tách rời của nhau hay không, tức là khi 1 lớp mất sẽ kéo theo lớp còn lại mất theo (ví dụ bánh xe hơi và xe hơi là quan hệ thành phần không thể tách rời). Nếu có, quan hệ được biểu diễn bằng composition. Nếu đối tượng ở phía n tồn tại độc lập, quan hệ được biểu diễn bằng aggregation hoặc association.
 
 Các quan hệ composition trong hệ thống gồm:
 
@@ -737,7 +736,6 @@ Các lớp thuộc dịch vụ trợ lý AI gồm Cuộc hội thoại (Conversa
 Biểu đồ dưới đây (Hình~\ref{fig:he-thong-toan-bo}) mô tả toàn bộ các lớp thực thể được thiết kế của hệ thống.
 
 \clearpage
-% Review: 2026-11-16, user feedback: keep the entity-class diagram distinct from the system architecture figure.
 \begin{figure}[H]
 \centering
 \rotatebox{90}{\includegraphics[width=0.90\textheight,height=0.95\textwidth,keepaspectratio]{Hinhve/Hinh2_29_class_diagram_system.jpg}}
@@ -944,7 +942,6 @@ Hình \ref{fig:seq-tro-chuyen-ai} mô tả luồng xử lý khi người dùng t
 
 Hình \ref{fig:architecture} mô tả kiến trúc tổng thể của hệ thống. Hệ thống được tổ chức theo mô hình Client - Server: phía client đảm nhiệm tương tác với người dùng, phía server xử lý nghiệp vụ, quản lý dữ liệu và cung cấp dịch vụ. Cách tổ chức này tách biệt giao diện khỏi xử lý nghiệp vụ, thuận lợi cho phát triển, triển khai và mở rộng từng phần độc lập.
 
-% Review: 2026-11-16, user feedback: this architecture caption must reference the architecture diagram, not the class diagram.
 \begin{figure}[H]
 \centering
 \includegraphics[max width=\textwidth]{Hinhve/Hinh2_31_kien_truc_tong_the.png}
@@ -1128,7 +1125,6 @@ Trong lúc Run được xử lý, client đăng ký luồng Server-Sent Events (
     \item Trước khi lưu và phát dữ liệu sự kiện, dịch vụ loại bỏ hoặc che các giá trị nhạy cảm như token, mật khẩu, khóa API và thông tin xác thực.
 \end{itemize}
 
-% Review: 2026-12-15, user request based on instructor guidance — close the chapter using the same standard term, “phân tích và thiết kế hệ thống,” as its opening.
 \section{Kết luận chương}
 \label{section:2.3}
 

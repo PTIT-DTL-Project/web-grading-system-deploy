@@ -1,4 +1,3 @@
-% !TEX program = xelatex
 \documentclass[aspectratio=169]{beamer}
 
 \usepackage{fontspec}
@@ -28,11 +27,9 @@
 \definecolor{PTITSoftRose}{RGB}{250, 235, 235}
 
 \usepackage{HKUSTstyle}
-% Subsections appear in the outline without adding an automatic TOC frame for each one.
 \AtBeginSubsection[]{}
 \renewcommand{\figurename}{Ảnh}
 
-% Use readable sans-serif text while preserving the deck's existing PTIT-red theme.
 \setbeamerfont{normal text}{family=\sffamily}
 \setbeamerfont{frametitle}{size=\Large,series=\mdseries}
 \setbeamerfont{block title}{size=\large,series=\mdseries}
@@ -45,12 +42,7 @@
 \setbeamercolor{block title example}{fg=white,bg=red}
 \setbeamercolor{block body example}{fg=black,bg=PTITSoftRose}
 \setbeamertemplate{blocks}[rounded][shadow=true]
-\setbeamertemplate{frametitle}{%
-  \nointerlineskip%
-  \begin{beamercolorbox}[wd=\paperwidth,ht=3.2ex,dp=0.9ex,leftskip=.025\paperwidth]{frametitle}%
-    \usebeamerfont{frametitle}\insertframetitle\strut
-  \end{beamercolorbox}%
-}
+\setbeamertemplate{frametitle}{\nointerlineskip\begin{beamercolorbox}[wd=\paperwidth,ht=3.2ex,dp=0.9ex,leftskip=.025\paperwidth]{frametitle}\usebeamerfont{frametitle}\insertframetitle\strut\end{beamercolorbox}}
 \graphicspath{{pic/}}
 \author[Vũ Công Tuấn Dương, Hoàng Văn Khuyến]{Vũ Công Tuấn Dương -- B22DCKH024\\[0.15cm]Hoàng Văn Khuyến -- B22DCKH070}
 \title[Hệ thống chấm bài tự động]{Xây dựng nền tảng quản lý, giao bài và chấm bài\\tự động cho môn Lập trình Web}
@@ -63,23 +55,18 @@
 
 \begin{document}
 
-% --- Title Slide ---
 \begin{frame}
     \titlepage
 \end{frame}
 
-% --- Table of Contents ---
 \begin{frame}{Mục lục}
     \footnotesize
     \tableofcontents
 \end{frame}
 
-% ============================================================
 \section{Đặt vấn đề và giải pháp}
 
-% Review: 2026-12-13, user feedback — organize the talk with subsections while keeping slides concise.
 \subsection{Bối cảnh và bài toán}
-% Review: 2026-12-13, user feedback — keep opening slides concise for oral presentation.
 \begin{frame}[t]{Đặt vấn đề}
 \begin{itemize}
     \item Chấm thủ công tốn thời gian; phản hồi chậm và thiếu nhất quán.
@@ -124,7 +111,6 @@ Chấm đúng hành vi chương trình, an toàn và trả kết quả có thể
 \end{columns}
 \end{frame}
 
-% ============================================================
 \section{Phân tích và thiết kế hệ thống}
 
 \subsection{Phân tích và mô hình hóa}
@@ -161,7 +147,6 @@ Chấm đúng hành vi chương trình, an toàn và trả kết quả có thể
 \vspace{-0.1cm}
 \end{frame}
 
-% ============================================================
 \section{Triển khai hệ thống}
 
 \subsection{Kiến trúc triển khai}
@@ -181,7 +166,6 @@ Chấm đúng hành vi chương trình, an toàn và trả kết quả có thể
 \includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{Hinh3_3_he-thong-quan-sat.png}\par
 \end{frame}
 
-% ============================================================
 \section{Đánh giá hệ thống}
 
 \subsection{Đánh giá hệ thống chấm điểm}
@@ -205,7 +189,6 @@ Phạm vi kết luận & Chưa xác định độ chính xác tổng quát hoặ
 \end{frame}
 
 \subsection{Đánh giá hệ thống AI}
-% Review: 2026-12-15, user request based on instructor guidance — replace empty evaluation frames with evidence-backed results and limitations.
 \begin{frame}[t]{Đánh giá trợ lý AI}
 \begin{columns}[T,onlytextwidth]
 \begin{column}{0.49\textwidth}
@@ -227,11 +210,9 @@ Phạm vi kết luận & Chưa xác định độ chính xác tổng quát hoặ
 \end{columns}
 \end{frame}
 
-% ============================================================
 \section{Kết luận}
 
 \subsection{Kết quả và giới hạn}
-% Review: 2026-12-13, user feedback — summarize conclusions and leave implementation details for narration.
 \begin{frame}{Kết luận}
 \begin{itemize}
     \item Đã xây dựng luồng hoàn chỉnh: giao bài, nộp bài, chấm tự động và trả kết quả.
@@ -246,7 +227,6 @@ Phạm vi kết luận & Chưa xác định độ chính xác tổng quát hoặ
 {\Large Cảm ơn thầy cô và các bạn!}
 \end{frame}
 
-% Review: 2026-12-15, user request based on instructor guidance — repeat the title slide after thanks for the discussion period.
 \begin{frame}
     \titlepage
 \end{frame}

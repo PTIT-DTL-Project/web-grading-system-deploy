@@ -679,13 +679,17 @@ rejected monospace in the version appendix.
 
 Appendices that document test/grading configuration are quick references for
 instructors: list supported assertion and step kinds, show short examples,
-and briefly describe the fields needed to use them. Avoid reproducing long
-implementation flows, executor internals, deployment settings, or operational
-configuration unless explicitly requested. When the user explicitly requests a
-comprehensive example, one compact multi-step JSON example may combine the
-supported assertions, HTTP extracts, variable reuse, and data-driven requests.
-Keep each step structurally valid and distinct, and explain that illustrative
-API paths and response fields must be adapted to the assignment.
+and briefly describe the fields needed to use them. For `DB_QUERY`, explain
+that `${...}` placeholders in the SQL are substituted from system context,
+previous HTTP extracts, and supported dynamic variables; note that this is text
+interpolation, not bound SQL parameters, and warn against interpolating
+student-controlled values. `DB_MIGRATION` applies substitution to each statement.
+Avoid reproducing long implementation flows, executor internals, deployment
+settings, or operational configuration unless explicitly requested. When the
+user explicitly requests a comprehensive example, one compact multi-step JSON
+example may combine the supported assertions, HTTP extracts, variable reuse, and
+data-driven requests. Keep each step structurally valid and distinct, and explain
+that illustrative API paths and response fields must be adapted to the assignment.
 
 ## Member contribution appendix (Phụ lục C)
 

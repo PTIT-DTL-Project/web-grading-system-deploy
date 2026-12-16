@@ -258,6 +258,18 @@ Loại bước & Cấu hình chính \\ \hline
 \label{tab:db-step-types}
 \end{table}
 
+\subsection{Thay thế biến trong truy vấn SQL}
+
+{\sloppy Trước khi thực thi, bước \textnormal{DB\_QUERY} thay các biến dạng \textnormal{\$\{ten\_bien\}} trong trường \textnormal{query}. Có thể dùng mã bài nộp, mã bài tập và mã sinh viên do hệ thống cung cấp (\textnormal{\$\{submission\_id\}}, \textnormal{\$\{assignment\_id\}}, \textnormal{\$\{student\_id\}}), hoặc biến được trích xuất từ bước HTTP trước đó (ví dụ \textnormal{\$\{bookId\}}). Các biến động gồm \textnormal{\$\{\$UUID\}}, \textnormal{\$\{\$TIMESTAMP\}} và nhóm biến sinh dữ liệu mẫu \textnormal{\$\{\$FAKER\_*\}} (ví dụ \textnormal{\$\{\$FAKER\_NAME\}}, \textnormal{\$\{\$FAKER\_EMAIL\}}). Bước \textnormal{DB\_MIGRATION} áp dụng cùng cơ chế cho từng lệnh trong \textnormal{statements}.\par}
+
+Truy vấn minh họa dùng mã bài nộp do hệ thống cung cấp:
+
+\noindent\textnormal{DB\_QUERY query: }\verb|SELECT '${submission_id}'|.
+
+Giá trị biến được chèn trực tiếp vào câu SQL, không phải tham số truy vấn có ràng buộc; ví dụ đặt biến trong dấu nháy đơn để dùng như một giá trị chuỗi. Không nên nội suy dữ liệu do ứng dụng sinh viên trả về hoặc dữ liệu khác không đáng tin cậy vào SQL.
+
+Nếu biến không tồn tại trong ngữ cảnh thực thi, hệ thống ghi cảnh báo và thay biến đó bằng chuỗi rỗng.
+
 \begin{lstlisting}[caption={Ví dụ kiểm tra bảng và khóa chính},label={lst:db-schema-example}]
 {
   "connection": {
