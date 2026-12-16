@@ -379,7 +379,10 @@ visible to every student regardless of enrollment. Filters `topic` and `search` 
 ### Step 2 — Detail & submit
 
 `GET /api/v1/student/assignments/{id}` → 200 if published (404 otherwise); plans via
-`GET /api/v1/student/assignments/{id}/plans`; submit via submission flow (same as UC-04).
+`GET /api/v1/student/assignments/{id}/plans` (sanitized: DELAY/EXTRACT dropped; lecturer
+verification SQL hidden — DB_QUERY keeps row_count/columns, DB_SCHEMA_CHECK keeps checks;
+HTTP configs keep method/path/body/headers/expected_status as the student's API contract);
+submit via submission flow (same as UC-04).
 
 ### Step 3 — View results
 

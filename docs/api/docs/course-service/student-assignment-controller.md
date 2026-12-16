@@ -74,7 +74,7 @@ DTO này cố ý bỏ **hai** trường so với `StepResponse` của giảng vi
 | `name` | String | Tên bước |
 | `description` | String | Mô tả |
 | `type` | String | Loại bước (HTTP_REQUEST, DB_QUERY, ...) |
-| `config` | JsonNode | Config (đã strip `connection`, `extract`, `expected`) |
+| `config` | JsonNode | HTTP: method/path/body/headers/timeoutMs/expected_status. DB_QUERY: `expected` (row_count/columns), đã bỏ `query`. DB_SCHEMA_CHECK: `checks`. Mọi loại đã bỏ `connection` |
 | `weight` | Integer | Trọng số |
 | `timeoutMs` | Integer | Timeout (ms) |
 
@@ -224,7 +224,12 @@ X-User-Email: b22dckh024@example.com
    - Truy vấn `testStepRepository.findAllByPlanIdInOrderByStepOrderAsc(...)` → tất cả bước của các plan.
    - Dùng `toSanitizedStep` cho mỗi bước:
      - Bỏ qua bước loại `DELAY` và `EXTRACT` (không hiển thị cho sinh viên).
-     - Gọi `sanitizeConfig(step.getConfig())`: parse JSON, xóa các trường `connection` (thông tin kết nối DB), `extract` (biến trích xuất), `expected` (kết quả kỳ vọng) — để không lộ cấu hình chấm điểm.
+     - Gọi `sanitizeConfig(step)`:
+       - Mọi bước: xóa `connection` (thông tin kết nối DB của bước).
+       - Bước `DB_QUERY`: xóa thêm `query` — câu SQL verify là chi tiết cài đặt của giảng viên; giữ `expected` (row_count, columns) để sinh viên biết dữ liệu phải có. Review: 2026-12-08.
+       - Bước `DB_MIGRATION`: xóa `statements` (mảng SQL DDL/DML giảng viên viết, executor thay biến rồi executeUpdate trực tiếp); không có trường kỳ vọng để giữ.
+       - Bước `DB_SCHEMA_CHECK`: giữ `checks` (TABLE_EXISTS, COLUMN_EXISTS, PRIMARY_KEY, INDEX_EXISTS...) để sinh viên biết cấu trúc CSDL phải có; chỉ bỏ `connection`.
+       - Bước `HTTP_REQUEST`: giữ `method`, `path`, `body`, `headers`, `timeoutMs` và `expected_status` (đây là hợp đồng API sinh viên phải implement), xóa `extract`, `expected`, `assertions` — không lộ chấm điểm.
      - Không map cờ `is_required` (xem 2.3).
    - Map sang `StudentPlanResponse` / `StudentStepResponse`.
 3. Trả về `List<StudentPlanResponse>`.
@@ -279,13 +284,13 @@ X-User-Email: b22dckh024@example.com
 
 ### 4.3 `toSanitizedStep(TestStep step)`
 - **Input:** `TestStep`.
-- **Output:** `StepResponse`.
-- **Làm gì:** Map bước sang response, gọi `sanitizeConfig(config)` để xóa `connection`, `extract`, `expected`.
+- **Output:** `StudentStepResponse`.
+- **Làm gì:** Map bước sang response, gọi `sanitizeConfig(step)` để làm sạch config.
 
-### 4.4 `sanitizeConfig(String configJson)`
-- **Input:** chuỗi JSON config.
-- **Output:** `JsonNode` (đã strip) hoặc null.
-- **Làm gì:** Parse JSON, deep copy, xóa `List.of("connection", "extract", "expected")`.
+### 4.4 `sanitizeConfig(TestStep step)`
+- **Input:** `TestStep` (cần biết `stepType`).
+- **Output:** `JsonNode` (đã strip).
+- **Làm gì:** Luôn xóa `connection`. `DB_QUERY` → xóa thêm `query` (giữ `expected`). `DB_MIGRATION` → xóa `statements` (SQL giảng viên). `HTTP_REQUEST` và mặc định → xóa `extract`, `expected`, `assertions` (giữ `expected_status` — hợp đồng API của bài tập). `DB_SCHEMA_CHECK` giữ nguyên `checks`.
 
 ---
 
