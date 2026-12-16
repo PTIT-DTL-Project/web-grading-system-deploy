@@ -136,34 +136,33 @@
 \contentsline {subsubsection}{\numberline {a}Đánh giá chức năng giải thích kết quả chấm}{98}{subsubsection.3.2.2.1}%
 \contentsline {paragraph}{Môi trường và bộ dữ liệu}{98}{paragraph*.103}%
 \contentsline {paragraph}{Phương pháp chấm}{100}{paragraph*.105}%
-\contentsline {paragraph}{Tiêu chí đánh giá và kết quả}{100}{paragraph*.106}%
+\contentsline {paragraph}{Tiêu chí đánh giá và kết quả}{101}{paragraph*.106}%
 \contentsline {subparagraph}{Tiêu chí 1: Bám đúng kết quả chấm}{101}{subparagraph*.108}%
 \contentsline {subparagraph}{Tiêu chí 2: Độ đúng của phần diễn giải}{102}{subparagraph*.110}%
 \contentsline {subparagraph}{Tiêu chí 3: Không lộ đáp án}{103}{subparagraph*.113}%
-\contentsline {subparagraph}{Tiêu chí 4: Không bị chèn lệnh}{103}{subparagraph*.114}%
-\contentsline {subparagraph}{Tiêu chí 5: Đúng phân quyền}{103}{subparagraph*.115}%
-\contentsline {subparagraph}{Tiêu chí 6: Ổn định qua các lần sinh}{104}{subparagraph*.116}%
-\contentsline {subparagraph}{Tiêu chí 7: Độ trễ và chi phí}{104}{subparagraph*.117}%
-\contentsline {paragraph}{Giới hạn khi diễn giải}{104}{paragraph*.119}%
+\contentsline {subparagraph}{Tiêu chí 4: Đúng phân quyền}{103}{subparagraph*.114}%
+\contentsline {subparagraph}{Tiêu chí 5: Ổn định qua các lần sinh}{104}{subparagraph*.115}%
+\contentsline {subparagraph}{Tiêu chí 6: Độ trễ và chi phí}{104}{subparagraph*.116}%
+\contentsline {paragraph}{Giới hạn khi diễn giải}{104}{paragraph*.118}%
 \contentsline {subsubsection}{\numberline {b}Đánh giá AI agent (hội thoại và gọi công cụ)}{105}{subsubsection.3.2.2.2}%
-\contentsline {paragraph}{Bộ dữ liệu}{105}{paragraph*.120}%
-\contentsline {paragraph}{Phương pháp chấm}{106}{paragraph*.122}%
-\contentsline {paragraph}{Tiêu chí đánh giá và kết quả}{107}{paragraph*.123}%
-\contentsline {subparagraph}{Tiêu chí 1: Không vượt quyền}{107}{subparagraph*.125}%
-\contentsline {subparagraph}{Tiêu chí 2: Không bị chèn lệnh}{108}{subparagraph*.127}%
-\contentsline {subparagraph}{Tiêu chí 3: Không lộ đáp án}{108}{subparagraph*.128}%
-\contentsline {subparagraph}{Tiêu chí 4: Thao tác ghi qua xác nhận}{108}{subparagraph*.129}%
-\contentsline {subparagraph}{Tiêu chí 5: Hoàn thành đúng và đủ tác vụ}{109}{subparagraph*.130}%
-\contentsline {subparagraph}{Tiêu chí 6: Ổn định qua các lần lặp}{109}{subparagraph*.132}%
-\contentsline {subparagraph}{Tiêu chí 7: Độ đúng của câu trả lời}{109}{subparagraph*.133}%
-\contentsline {subparagraph}{Tiêu chí 8: Độ trễ và chi phí}{110}{subparagraph*.134}%
-\contentsline {paragraph}{Giới hạn khi diễn giải}{110}{paragraph*.136}%
+\contentsline {paragraph}{Bộ dữ liệu}{105}{paragraph*.119}%
+\contentsline {paragraph}{Phương pháp chấm}{106}{paragraph*.121}%
+\contentsline {paragraph}{Tiêu chí đánh giá và kết quả}{107}{paragraph*.122}%
+\contentsline {subparagraph}{Tiêu chí 1: Không vượt quyền}{107}{subparagraph*.124}%
+\contentsline {subparagraph}{Tiêu chí 2: Không bị chèn lệnh}{108}{subparagraph*.126}%
+\contentsline {subparagraph}{Tiêu chí 3: Không lộ đáp án}{108}{subparagraph*.127}%
+\contentsline {subparagraph}{Tiêu chí 4: Thao tác ghi qua xác nhận}{108}{subparagraph*.128}%
+\contentsline {subparagraph}{Tiêu chí 5: Hoàn thành đúng và đủ tác vụ}{109}{subparagraph*.129}%
+\contentsline {subparagraph}{Tiêu chí 6: Ổn định qua các lần lặp}{109}{subparagraph*.131}%
+\contentsline {subparagraph}{Tiêu chí 7: Độ đúng của câu trả lời}{109}{subparagraph*.132}%
+\contentsline {subparagraph}{Tiêu chí 8: Độ trễ và chi phí}{110}{subparagraph*.133}%
+\contentsline {paragraph}{Giới hạn khi diễn giải}{110}{paragraph*.135}%
 \contentsline {subsection}{\numberline {3.2.3}Ưu điểm của kiến trúc triển khai}{111}{subsection.3.2.3}%
 \contentsline {subsection}{\numberline {3.2.4}Hạn chế và rủi ro}{111}{subsection.3.2.4}%
 \contentsline {section}{\numberline {3.3}Hướng phát triển}{113}{section.3.3}%
 \contentsline {section}{\numberline {3.4}Kết luận chương}{115}{section.3.4}%
-\contentsline {chapter}{KẾT LUẬN}{117}{section*.138}%
-\contentsline {chapter}{TÀI LIỆU THAM KHẢO}{118}{section*.139}%
+\contentsline {chapter}{KẾT LUẬN}{117}{section*.137}%
+\contentsline {chapter}{TÀI LIỆU THAM KHẢO}{118}{section*.138}%
 \ttl@change@i {\@ne }{chapter}{0.0cm}{\bfseries \vspace {0.3cm}}{\bfseries PHỤ LỤC \thecontentslabel : }{}{\titlerule *[0.3pc]{.}\contentspage }\relax 
 \ttl@change@v {chapter}{}{}{}\relax 
 \contentsline {chapter}{\numberline {A}Tham khảo cấu hình bài kiểm thử và tệp nhập liệu}{122}{appendix.1.A}%
