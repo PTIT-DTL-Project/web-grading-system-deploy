@@ -10,9 +10,9 @@
 \beamer@sectionintoc {3}{Triển khai hệ thống}{14}{0}{3}
 \beamer@subsectionintoc {3}{1}{Kiến trúc triển khai}{15}{0}{3}
 \beamer@subsectionintoc {3}{2}{Tự động hóa và giám sát}{16}{0}{3}
-\beamer@sectionintoc {4}{Đánh giá hệ thống}{18}{0}{4}
-\beamer@subsectionintoc {4}{1}{Đánh giá hệ thống chấm điểm}{19}{0}{4}
-\beamer@subsectionintoc {4}{2}{Slide bổ sung}{20}{0}{4}
-\beamer@subsectionintoc {4}{3}{Đánh giá hệ thống AI}{21}{0}{4}
-\beamer@sectionintoc {5}{Kết luận}{22}{0}{5}
-\beamer@subsectionintoc {5}{1}{Kết quả và giới hạn}{23}{0}{5}
+\beamer@subsectionintoc {3}{3}{Giao diện trợ lý AI}{18}{0}{3}
+\beamer@sectionintoc {4}{Đánh giá hệ thống}{20}{0}{4}
+\beamer@subsectionintoc {4}{1}{Đánh giá hệ thống chấm điểm}{21}{0}{4}
+\beamer@subsectionintoc {4}{2}{Đánh giá hệ thống AI}{22}{0}{4}
+\beamer@sectionintoc {5}{Kết luận}{25}{0}{5}
+\beamer@subsectionintoc {5}{1}{Kết quả và giới hạn}{26}{0}{5}

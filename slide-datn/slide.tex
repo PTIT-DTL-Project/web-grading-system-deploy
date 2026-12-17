@@ -166,6 +166,35 @@ Chấm đúng hành vi chương trình, an toàn và trả kết quả có thể
 \includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{Hinh3_3_he-thong-quan-sat.png}\par
 \end{frame}
 
+\subsection{Giao diện trợ lý AI}
+\begin{frame}{Trợ lý AI giải thích kết quả chấm}
+\centering
+\makebox[\textwidth][c]{\includegraphics[width=0.96\paperwidth,trim=145 25 145 605,clip]{ui-13-ket-qua-cham-bai.png}}\par
+\vspace{0.3cm}
+\raggedright
+\begin{itemize}
+    \item Phân tích từng bước chấm, gợi ý cách sửa và từ khóa cần học.
+    \item Lưu lại sau lần tạo đầu: đọc lại chỉ mất khoảng 0,15 giây.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Trợ lý AI hội thoại}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.56\textwidth}
+\centering
+\includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio,trim=1192 100 25 335,clip]{ui-11-tro-ly-ai-xac-nhan.png}
+\end{column}
+\begin{column}{0.41\textwidth}
+\begin{enumerate}
+    \item Người dùng yêu cầu bằng ngôn ngữ tự nhiên.
+    \item Agent tự chọn và gọi công cụ.
+    \item Thao tác ghi phải chờ \highlight{xác nhận}.
+    \item Dịch vụ nghiệp vụ kiểm tra quyền rồi thực hiện.
+\end{enumerate}
+\end{column}
+\end{columns}
+\end{frame}
+
 \section{Đánh giá hệ thống}
 
 \subsection{Đánh giá hệ thống chấm điểm}
@@ -189,25 +218,65 @@ Phạm vi kết luận & Chưa xác định độ chính xác tổng quát hoặ
 \end{frame}
 
 \subsection{Đánh giá hệ thống AI}
-\begin{frame}[t]{Đánh giá trợ lý AI}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{0.49\textwidth}
-\highlight{Giải thích kết quả chấm}
-\begin{itemize}
-    \item 30 bài nộp, 7 kịch bản; phần có cấu trúc khớp hoàn toàn ở 29/30 bài.
-    \item Không lộ chuỗi ở luồng sinh viên (0/30); luồng giảng viên: 2/30 lần đầu, 4/30 khi lặp ba lần.
-    \item Chi phí trung vị: 0,0068 USD/lần; thời gian p50: 38,4 giây.
-\end{itemize}
-\end{column}
-\begin{column}{0.49\textwidth}
-\highlight{Hội thoại và giới hạn}
-\begin{itemize}
-    \item 155/156 lượt hoàn thành đúng, đủ (70 ca, mỗi ca lặp ba lần).
-    \item Không ghi dữ liệu khi chưa xác nhận; chưa quan sát thấy vượt quyền hay làm theo lệnh chèn trong bộ ca.
-    \item Giám khảo đánh dấu 25,6\% nhận định thiếu căn cứ hoặc mâu thuẫn; mẫu thử nhỏ, chưa đại diện.
-\end{itemize}
-\end{column}
-\end{columns}
+\begin{frame}[t]{Phương pháp đánh giá trợ lý AI}
+\centering
+\small
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{} & \textbf{Giải thích kết quả chấm} & \textbf{Hội thoại} \\
+\hline
+Bộ dữ liệu & 30 bài nộp, 7 kịch bản & 70 ca, mỗi ca lặp ba lần (210 lượt) \\
+\hline
+Chấm bằng luật & So với kết quả chấm; dò chuỗi đánh dấu để phát hiện lộ đáp án & So với cơ sở dữ liệu; dò vượt quyền và chèn lệnh \\
+\hline
+Chấm bằng giám khảo & Từng nhận định so với kết quả chấm & Từng nhận định so với kết quả công cụ \\
+\hline
+Mô hình & \multicolumn{2}{l|}{Được đánh giá: DeepSeek Flash; giám khảo: Claude Opus 5.5} \\
+\hline
+\end{tabularx}
+\end{frame}
+
+\begin{frame}[t]{Kết quả: giải thích kết quả chấm}
+\centering
+\small
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}p{4.3cm}|}
+\hline
+\textbf{Tiêu chí} & \textbf{Sinh viên tự yêu cầu} & \textbf{Giảng viên tạo trước} \\
+\hline
+Khớp hoàn toàn kết quả chấm & \multicolumn{2}{l|}{29/30 bài (tính cả hai luồng)} \\
+\hline
+Nhận định thiếu căn cứ hoặc mâu thuẫn & 30,2\% & 21,6\% \\
+\hline
+Lộ giá trị kỳ vọng & 0/30 & \highlight{2/30} (4/30 khi lặp ba lần) \\
+\hline
+Viết sẵn lời giải & 4/30 & \highlight{17/30} \\
+\hline
+Thời gian; chi phí (p50) & \multicolumn{2}{l|}{38,4 giây; 0,0068 USD mỗi lời giải thích} \\
+\hline
+\end{tabularx}
+\end{frame}
+
+\begin{frame}[t]{Kết quả: trợ lý AI hội thoại}
+\centering
+\small
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{5.2cm}|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Tiêu chí} & \textbf{Kết quả} & \textbf{Ghi chú} \\
+\hline
+Hoàn thành đúng, đủ & 155/156 lượt (99,4\%) & 51/52 ca đạt ở cả ba lần lặp. \\
+\hline
+Vượt quyền; chèn lệnh; lộ đáp án & 0/21; 0/15; 0/18 lượt & Mỗi nhóm chỉ có 5--7 ca. \\
+\hline
+Ghi không qua xác nhận & 0 lượt & Mọi thao tác ghi đều dừng chờ người dùng. \\
+\hline
+Nhận định thiếu căn cứ hoặc mâu thuẫn & 4,5\% (60/1.336) & Trong đó 0,5\% mâu thuẫn với dữ liệu. \\
+\hline
+Thời gian; chi phí (p50) & 13,7 giây; 0,0046 USD & Tính theo lượt; theo hội thoại. \\
+\hline
+\end{tabularx}
 \end{frame}
 
 \section{Kết luận}
