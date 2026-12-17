@@ -48,3 +48,7 @@ replay_pid*
 **/realm-export.json
 /src-services/keycloak/realm-export.json
 .opencode/plan/generate-data-api/students-import.csv
+
+**/backup-db/**
+.env.deploy.instabox
+.env.deploy..instabox.old

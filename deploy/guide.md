@@ -105,3 +105,35 @@ Bạn có muốn tôi viết giúp một script tự động kiểm tra sức kh
 ```bash
 nohup ./cloudflare_tunnel_run.sh > /dev/null 2>&1 &
 ```
+
+
+## Update .env
+
+```bash
+instabox push test1 .env.deploy.instabox /data/home/web-grading-system-deploy/.env
+```
+
+```bash
+./deploy/setup-namespace.sh
+```
+
+```bash
+NS=web-grading
+
+kubectl -n $NS rollout restart deploy/keycloak \
+  deploy/grading-course-service \
+  deploy/grading-submission-service \
+  deploy/grading-result-service \
+  deploy/grading-executor-service \
+  deploy/grading-ai-assistant-service
+```
+
+Xóa replicaset mà không sử dụng nữa : 
+```bash
+kubectl get rs -n web-grading -o jsonpath='{range .items[?(@.spec.replicas==0)]}{.metadata.name}{"\n"}{end}'
+```
+
+
+```bash
+kubectl get rs -n web-grading -o jsonpath='{range .items[?(@.spec.replicas==0)]}{.metadata.name}{"\n"}{end}' | xargs -r kubectl delete rs -n web-grading
+```
