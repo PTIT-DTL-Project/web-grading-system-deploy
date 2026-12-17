@@ -197,6 +197,173 @@ Lưu ý multi-DBMS:
 - DB executors are **built and registered** in `StepRegistry`: `DB_QUERY`, `DB_SCHEMA_CHECK`, `DB_MIGRATION` now resolve to real executors (previously `UNKNOWN_STEP_TYPE` → `FAILED`). Connection failures wrap with `Constant.Message.Db` dialect hint; lecturer SQL errors wrap with `Constant.Message.Db.SQL_EXECUTION_ERROR`. Each executor runs inside the existing `runSteps` wrapper (after compose boot); a separate grading-time gate (`ENSURE_IMAGES`, UC-13 Step 2) ensures declared images before boot.
   - **`DB_MIGRATION` atomicity is engine-dependent:** PostgreSQL honours the "commit-all-or-rollback-all" guarantee for both DDL and DML. MySQL and MariaDB force an implicit commit on DDL statements (`CREATE/ALTER/DROP TABLE`, `CREATE/DROP INDEX`, `TRUNCATE` — MySQL §15.3.3, MariaDB "SQL statements Causing an Implicit Commit"), so a DDL migration followed by a failing statement is best-effort: the DDL is already durably applied, `rollback()` has nothing to undo, and the step reports `ERROR` without indicating the schema is partially migrated. A lecturer on MySQL/MariaDB should keep DDL and DML in separate steps or expect this behaviour.
 
+#### 3.6.1 `DB_MIGRATION` — Chuẩn Hóa/Seed Dữ Liệu Trước Khi Chấm
+
+**Trường config:**
+
+| Trường | Kiểu | Bắt buộc | Mặc định | Mô tả |
+|--------|------|----------|----------|-------|
+| `statements` | String[] | ✅ | — | Mảng câu SQL chạy tuần tự; mỗi phần tử là 1 string khác rỗng. Không được trống |
+| `timeoutMs` | int | ❌ | 30000 (hoặc timeout của job) | Ngân sách thời gian cho toàn bộ các statement |
+
+**Cách chạy:** mỗi statement được thay biến (`${bookId_0}`, `${$FAKER_EMAIL}`, `${$UUID}`…) rồi `executeUpdate()` lần lượt **trong 1 transaction** — PostgreSQL commit-all-or-rollback-all; MySQL/MariaDB auto-commit DDL (xem lưu ý atomicity ở trên). Step **PASSED khi tất cả statement chạy hết không lỗi** — không có assertions, không có `expected`.
+
+**Ví dụ 1 — Reset + seed dữ liệu trước khi sinh viên nộp bài chấm lại:**
+
+```json
+{
+  "connection": {
+    "db_type": "postgres",
+    "db_service": "db",
+    "database": "bookstore",
+    "username": "root",
+    "password": "root"
+  },
+  "timeoutMs": 20000,
+  "statements": [
+    "DELETE FROM order_items WHERE order_id IN (SELECT id FROM orders)",
+    "DELETE FROM orders",
+    "DELETE FROM books",
+    "INSERT INTO books (title, author, year, price) VALUES ('Lap trinh Java', 'GV002', 2024, 150000)",
+    "INSERT INTO books (title, author, year, price) VALUES ('${$FAKER_BOOK_TITLE}', 'Unknown', 2020, 99000)"
+  ]
+}
+```
+
+**Ví dụ 2 — Thêm cột mới để ép sinh viên phải nâng cấp schema (dùng chung docker-compose database):**
+
+```json
+{
+  "connection": { "db_type": "mysql", "db_service": "db", "database": "bookstore", "username": "root", "password": "root" },
+  "statements": [
+    "ALTER TABLE books ADD COLUMN isbn VARCHAR(20) NULL",
+    "UPDATE books SET isbn = CONCAT('ISBN-', LPAD(id, 4, '0'))"
+  ]
+}
+```
+
+**Lưu ý:**
+- Dùng `${$UUID}` / `${$TIMESTAMP}` trong INSERT khi muốn dữ liệu seed khác nhau giữa các lượt chấm (tránh unique constraint).
+- Khuyến nghị tách DDL và DML thành 2 step `DB_MIGRATION` riêng nếu dùng MySQL/MariaDB (do implicit commit).
+- statements là **SQL của giảng viên** — khi sinh viên xem plan qua API, trường này bị ẩn (sanitize); sinh viên chỉ biết "có bước migration" chứ không thấy SQL.
+
+#### 3.6.2 `DB_QUERY` — Kiểm Tra Dữ Liệu Bằng SQL
+
+**Trường config:**
+
+| Trường | Kiểu | Bắt buộc | Mặc định | Mô tả |
+|--------|------|----------|----------|-------|
+| `query` | String | ✅ | — | Câu SQL (thường là `SELECT`), được thay biến rồi `executeQuery()` |
+| `expected` | Object | ❌ | — | Đối tượng kỳ vọng: `row_count` (int), `columns` (String[] tên cột). Bỏ qua nếu không có |
+| `timeoutMs` | int | ❌ | 30000 | Timeout truy vấn |
+
+**Cách chạy:** thay biến vào `query` → mở JDBC connection → `executeQuery()` → **chỉ đếm số dòng + đọc metadata tên cột** (không đọc giá trị từng dòng, không gắn dữ liệu vào kết quả) → so với `expected` (có khai báo trường nào mới so trường đó; không có `expected` → chỉ PASSED khi SQL chạy không lỗi).
+
+**Ví dụ 1 — Kiểm tra số dòng và cột sau khi API tạo sách:**
+
+```json
+{
+  "connection": {
+    "db_type": "postgres",
+    "db_service": "db",
+    "database": "bookstore",
+    "username": "root",
+    "password": "root"
+  },
+  "query": "SELECT id, title, author, price FROM books WHERE id = ${bookId_0}",
+  "expected": {
+    "row_count": 1,
+    "columns": ["id", "title", "author", "price"]
+  }
+}
+```
+
+**Ví dụ 2 — Đếm số dòng sinh ra từ loop `data[]`:**
+
+```json
+{
+  "connection": { "db_type": "postgres", "db_service": "db", "database": "bookstore", "username": "root", "password": "root" },
+  "query": "SELECT title FROM books WHERE author = 'Tô Hoài'",
+  "expected": { "row_count": 4 }
+}
+```
+
+**Ví dụ 3 — Chỉ chạy SQL (không so kỳ vọng), dùng làm tiền đề cho bước sau:**
+
+```json
+{
+  "connection": { "db_type": "mysql", "db_service": "db", "database": "bookstore", "username": "root", "password": "root" },
+  "query": "SELECT MAX(year) FROM books"
+}
+```
+
+**Lưu ý:**
+- Chỉ có `row_count` + tên cột được so khớp — không thể assert giá trị từng ô dữ liệu (thiết kế để không rò rỉ dữ liệu chấm). Muốn kiểm tra giá trị cụ thể, làm qua HTTP API + assertions.
+- `expected.columns` so theo **tên cột trả về** (column label), đúng thứ tự như khai báo, so sánh không phân biệt hoa thường (viết `ID` hay `id` đều khớp với `id`).
+- `${bookId_0}` ở ví dụ 1 là biến extract từ bước HTTP trước — đúng cơ chế substitute như `path`/`body` của HTTP step.
+- `query` là SQL của giảng viên — bị ẩn khi sinh viên xem plan (sanitize); sinh viên chỉ thấy `expected` để biết dữ liệu phải có.
+
+#### 3.6.3 `DB_SCHEMA_CHECK` — Kiểm Tra Cấu Trúc CSDL
+
+**Trường config:**
+
+| Trường | Kiểu | Bắt buộc | Mô tả |
+|--------|------|----------|-------|
+| `checks` | Object[] | ✅ | Mảng check, không được rỗng; mỗi phần tử có `kind` + các trường tùy kind |
+| `timeoutMs` | int | ❌ | Timeout cho toàn bộ checks |
+
+**Bốn kind hợp lệ (validate lúc lưu — kind lạ bị chặn):**
+
+| `kind` | Trường bắt buộc | Kiểm tra gì |
+|--------|-----------------|-------------|
+| `TABLE_EXISTS` | `table_name` | Bảng tồn tại |
+| `COLUMN_EXISTS` | `table_name`, `column_name`, `data_type` | Cột tồn tại **và đúng kiểu dữ liệu** — so sánh sau chuẩn hóa, không phân biệt hoa thường (`varchar` ≡ `character varying`) |
+| `INDEX_EXISTS` | `index_name`, `table_name` | Index tồn tại trên bảng |
+| `PRIMARY_KEY` | `table_name`, `column` | Cột là khóa chính (⚠️ tên trường là `column`, **không phải** `column_name`) |
+
+**Cách chạy:** executor tự dịch từng check thành truy vấn engine-specific (`information_schema` / `pg_constraint` cho postgres; engine khác theo `DbDialect`) — **giảng viên không viết SQL nào cho bước này**. Mỗi check trả PASSED/FAILED riêng trong `details`; có 1 check FAILED → step FAILED.
+
+**Ví dụ — Ép sinh viên tạo đúng schema (bảng, kiểu cột, PK, index):**
+
+```json
+{
+  "connection": {
+    "db_type": "postgres",
+    "db_service": "db",
+    "database": "bookstore",
+    "username": "root",
+    "password": "root"
+  },
+  "timeoutMs": 15000,
+  "checks": [
+    { "kind": "TABLE_EXISTS", "table_name": "books" },
+    { "kind": "TABLE_EXISTS", "table_name": "orders" },
+    { "kind": "COLUMN_EXISTS", "table_name": "books", "column_name": "title", "data_type": "varchar" },
+    { "kind": "COLUMN_EXISTS", "table_name": "books", "column_name": "price", "data_type": "numeric" },
+    { "kind": "PRIMARY_KEY", "table_name": "books", "column": "id" },
+    { "kind": "INDEX_EXISTS", "table_name": "books", "index_name": "idx_books_author" }
+  ]
+}
+```
+
+**Lưu ý:**
+- Vì executor tự sinh SQL, toàn bộ `checks` **hiển thị nguyên vẹn cho sinh viên** khi xem plan — đây chính là "đáp án cấu trúc" sinh viên được biết để implement (khác với `query`/`statements` bị ẩn).
+- `data_type` nên viết theo tên chuẩn ngắn (`varchar`, `integer`, `numeric`, `timestamp`) — executor tự chuẩn hóa so với tên dài của engine.
+- Không có `connection`-less variant: mọi check đều chạy trên DB trong docker-compose của sinh viên đã publish port.
+
+#### 3.6.4 Combo End-to-End: Migration → API → Query → Schema Check
+
+Thứ tự điển hình của một plan có DB (3.6.1–3.6.3 ghép với HTTP step):
+
+| # | Step type | Config cốt lõi | Vai trò |
+|---|-----------|----------------|---------|
+| 1 | `DB_MIGRATION` | `statements[]` DROP/INSERT seed | Dọn + tạo dữ liệu đầu vào |
+| 2 | `HTTP_REQUEST` | POST `/api/v1/books` + `extract` `bookId_0` | Sinh viên implement đúng API, lấy biến |
+| 3 | `DB_QUERY` | `query` SELECT WHERE id = `${bookId_0}` + `expected.row_count: 1` | Xác nhận API **ghi đúng xuống DB** (không chỉ trả 200) |
+| 4 | `DB_SCHEMA_CHECK` | `checks[]` bảng/cột/PK/index | Xác nhận cấu trúc CSDL đúng chuẩn giảng viên đặt ra |
+
+Nếu bước 2 trả `201 Created` nhưng không ghi dòng nào vào DB, bước 3 FAILED với `row_count expected 1, actual 0` — đây là lý do plan chấm bài thực hành luôn kèm DB steps thay vì chỉ assertions HTTP.
+
 ### 3.7 Ví Dụ Toàn Bộ Cấu Hình Phức Tức Nhất
 
 Kịch bản: **giảng viên muốn kiểm thử API quản lý sách có filter/search, yêu cầu đăng nhập trước, và phải tạo dữ liệu trước khi filter.** Config dưới đây kết hợp hầu hết tính năng Phase 1: login lấy token, tạo 4 sách khác nhau qua `data[]`, extract toàn bộ danh sách (`as: "json"`), extract với `fallback`, filter search, kiểm tra độ dài mảng, kiểm tra giá trị lớn hơn, kiểm tra định dạng regex, và `any_of` cho định dạng ngày linh hoạt.
