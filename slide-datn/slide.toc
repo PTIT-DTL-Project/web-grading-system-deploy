@@ -11,7 +11,7 @@
 \beamer@subsectionintoc {3}{1}{Kiến trúc triển khai}{21}{0}{3}
 \beamer@subsectionintoc {3}{2}{Tự động hóa triển khai và giám sát}{23}{0}{3}
 \beamer@subsectionintoc {3}{3}{Giao diện trợ lý AI}{26}{0}{3}
-\beamer@sectionintoc {4}{Đánh giá hệ thống}{29}{0}{4}
-\beamer@subsectionintoc {4}{1}{Đánh giá hệ thống chấm điểm}{30}{0}{4}
-\beamer@subsectionintoc {4}{2}{Đánh giá hệ thống AI}{32}{0}{4}
-\beamer@sectionintoc {5}{Kết luận}{36}{0}{5}
+\beamer@sectionintoc {4}{Đánh giá hệ thống}{30}{0}{4}
+\beamer@subsectionintoc {4}{1}{Đánh giá hệ thống chấm điểm}{31}{0}{4}
+\beamer@subsectionintoc {4}{2}{Đánh giá hệ thống AI}{33}{0}{4}
+\beamer@sectionintoc {5}{Kết luận}{37}{0}{5}
