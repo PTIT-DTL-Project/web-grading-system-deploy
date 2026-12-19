@@ -1,3 +1,4 @@
+% !TEX program = xelatex
 \documentclass[aspectratio=169]{beamer}
 
 \usepackage{fontspec}
@@ -27,7 +28,6 @@
 \definecolor{PTITSoftRose}{RGB}{250, 235, 235}
 
 \usepackage{HKUSTstyle}
-\AtBeginSubsection[]{}
 \renewcommand{\figurename}{Ảnh}
 
 \setbeamerfont{normal text}{family=\sffamily}
@@ -66,26 +66,25 @@
 
 \section{Đặt vấn đề và giải pháp}
 
-\subsection{Bối cảnh và bài toán}
+\subsection{Đặt vấn đề}
 \begin{frame}[t]{Đặt vấn đề}
 \begin{itemize}
-    \item Chấm thủ công tốn thời gian; phản hồi chậm và thiếu nhất quán.
-    \item Bài backend phải được chạy để kiểm tra API và dữ liệu, không thể chỉ đọc mã nguồn.
-    \item Mã bài nộp không tin cậy nên cần được thực thi trong môi trường cách ly.
+    \item Hệ thống chấm tự động cho các môn học C++, hướng đối tượng , lập trình mạng
+    \item Lập trình web: chấm backend, chấm tay khó theo dõi request, dữ liệu, phản hồi
+    \item Cần chạy server trên môi trường cách ly với hệ thống để kiểm tra
 \end{itemize}
 \vspace{0.2cm}
 \begin{alertblock}{Bài toán}
-Chấm đúng hành vi chương trình, an toàn và trả kết quả có thể tra cứu.
+Chấm đúng hành vi hệ thống backend, an toàn, kết quả tra cứu được
 \end{alertblock}
 \end{frame}
 
 \subsection{Giải pháp đề xuất}
-\begin{frame}{Giải pháp}
+\begin{frame}{Giải pháp đề xuất}
 \begin{enumerate}
-    \item Giảng viên giao bài và cấu hình tiêu chí chấm.
-    \item Sinh viên nộp bài qua hệ thống.
-    \item Hệ thống chấm bất đồng bộ trong môi trường cách ly.
-    \item Hai bên xem điểm và kết quả từng bước.
+    \item Chấm bất đồng bộ: sinh viên nộp xong là có trạng thái, không phải chờ chấm xong
+    \item Chạy trong Docker container tạm: tách khỏi hệ thống, giới hạn tài nguyên
+    \item Chấm theo cấu hình: giáo viên đặt câu và bước, hệ thống chạy theo cấu hình
 \end{enumerate}
 \end{frame}
 
@@ -93,22 +92,25 @@ Chấm đúng hành vi chương trình, an toàn và trả kết quả có thể
 \begin{frame}{Phạm vi đồ án}
 \begin{columns}[T]
 \begin{column}{0.52\textwidth}
-\highlight{Thực hiện}
+\highlight{Trong phạm vi}
 \begin{itemize}
-    \item Một lớp môn Lập trình Web.
-    \item Giao bài, nộp bài, chấm và xem kết quả.
-    \item Trợ lý AI; triển khai và giám sát hệ thống.
+    \item Chấm backend môn Lập trình Web: kiểm tra API, dữ liệu
+    \item Một lớp học: giao bài, nộp bài, chấm tự động, xem kết quả
+    \item Trợ lý AI giải thích, hội thoại
 \end{itemize}
 \end{column}
 \begin{column}{0.44\textwidth}
-\highlight{Chưa đặt mục tiêu}
+\highlight{Ngoài phạm vi}
 \begin{itemize}
-    \item Đánh giá phong cách hoặc chất lượng mã nguồn.
-    \item Phục vụ quy mô lớn hơn phạm vi thử nghiệm.
-    \item Khẳng định độ chính xác từ mẫu bài nhỏ.
+    \item Đánh giá phong cách, chất lượng mã nguồn
+    \item Phục vụ quy mô lớn hơn phạm vi thử nghiệm
 \end{itemize}
 \end{column}
 \end{columns}
+\vspace{0.2cm}
+\begin{block}{Mục tiêu của phạm vi nhỏ}
+Chứng minh tính khả thi trước khi mở rộng
+\end{block}
 \end{frame}
 
 \section{Phân tích và thiết kế hệ thống}
@@ -129,19 +131,19 @@ Chấm đúng hành vi chương trình, an toàn và trả kết quả có thể
 \includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{vp-erd.jpg}\par
 \end{frame}
 
-\subsection{Kiến trúc và quy trình chấm}
+\subsection{Kiến trúc tổng thể hệ thống}
 \begin{frame}{Kiến trúc tổng thể}
 \centering
 \includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{Hinh2_31_kien_truc_tong_the.png}\par
 \end{frame}
 
-\subsection{Thiết kế các dịch vụ}
-\begin{frame}{Thiết kế dịch vụ Thực thi chấm}
+\subsection{Thiết kế kiến trúc các dịch vụ}
+\begin{frame}{Thiết kế kiến trúc dịch vụ Thực thi chấm}
 \centering
 \includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{executor-service-architecture.png}\par
 \end{frame}
 
-\begin{frame}{Thiết kế dịch vụ Trợ lý AI}
+\begin{frame}{Thiết kế kiến trúc dịch vụ Trợ lý AI}
 \centering
 \includegraphics[width=\textwidth,height=0.9\textheight,keepaspectratio]{kien_truc_ai_assistant_service_v2.png}\par
 \vspace{-0.1cm}
@@ -155,8 +157,8 @@ Chấm đúng hành vi chương trình, an toàn và trả kết quả có thể
 \includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{Hinh3_1_kien_truc_toan_he_thong.png}\par
 \end{frame}
 
-\subsection{Tự động hóa và giám sát}
-\begin{frame}{Quy trình CI/CD từ mã nguồn đến cụm}
+\subsection{Tự động hóa triển khai và giám sát}
+\begin{frame}{Quy trình CI/CD từ mã nguồn đến triển khai trên cụm}
 \centering
 \includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{gitops-cicd.png}\par
 \end{frame}
@@ -198,21 +200,36 @@ Chấm đúng hành vi chương trình, an toàn và trả kết quả có thể
 \section{Đánh giá hệ thống}
 
 \subsection{Đánh giá hệ thống chấm điểm}
-\begin{frame}[t]{Kết quả đánh giá}
+\begin{frame}[t]{Kết quả đánh giá thời gian chấm}
 \centering
-\small
-\renewcommand{\arraystretch}{1.45}
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.25cm}|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}X|}
+\scriptsize
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\centering\arraybackslash}p{2.4cm}|>{\centering\arraybackslash}p{2.4cm}|>{\centering\arraybackslash}p{2.4cm}|>{\centering\arraybackslash}p{2.4cm}|}
+\hline
+\textbf{Giai đoạn} & \textbf{Trung bình (s)} & \textbf{p50 (s)} & \textbf{p95 (s)} & \textbf{p99 (s)} \\
+\hline
+Lấy cấu hình & 1,430 & 1,077 & 2,309 & 5,186 \\
+\hline
+Tải tệp nộp & 1,395 & 0,510 & 5,164 & 14,633 \\
+\hline
+Dựng môi trường & 57,088 & 20,827 & 251,868 & 288,398 \\
+\hline
+Chạy bước chấm & 12,263 & 9,514 & 27,838 & 47,707 \\
+\hline
+Ghi kết quả & 2,804 & 2,224 & 8,547 & 11,138 \\
+\hline
+\textbf{Tổng} & \textbf{74,980} & \textbf{37,052} & \textbf{267,141} & \textbf{303,628} \\
+\hline
+\end{tabularx}
+
+\vspace{0.1cm}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{4.0cm}|}
 \hline
 \textbf{Hạng mục} & \textbf{Kết quả} & \textbf{Ghi chú} \\
 \hline
-Thời gian chấm (184 lượt) & Tổng năm giai đoạn: p50 37,052 giây; p95 267,141 giây & Dữ liệu vận hành, không phải kiểm thử tải có kiểm soát. \\
+Đối chiếu điểm & Một vài bài thông thường phù hợp với điểm chấm tay & Mẫu nhỏ. \\
 \hline
-Dựng môi trường chấm & p50 20,827 giây; p95 251,868 giây & Đây là giai đoạn có độ biến động lớn trong mẫu đo. \\
-\hline
-Đối chiếu điểm & Một vài bài nộp thông thường cho kết quả nhìn chung phù hợp với điểm chấm tay & Mẫu nhỏ, chưa đại diện cho các dạng bài và trường hợp biên. \\
-\hline
-Phạm vi kết luận & Chưa xác định độ chính xác tổng quát hoặc năng lực khi cả lớp nộp bài & Cần bộ mẫu đa dạng và kiểm thử tải có kiểm soát. \\
+Phạm vi kết luận & Chưa xác định độ chính xác tổng quát & Cần bộ mẫu đa dạng và kiểm thử tải. \\
 \hline
 \end{tabularx}
 \end{frame}
@@ -237,7 +254,7 @@ Mô hình & \multicolumn{2}{l|}{Được đánh giá: DeepSeek Flash; giám kh�
 \end{tabularx}
 \end{frame}
 
-\begin{frame}[t]{Kết quả: giải thích kết quả chấm}
+\begin{frame}[t]{Kết quả đánh giá: giải thích kết quả chấm}
 \centering
 \small
 \renewcommand{\arraystretch}{1.4}
@@ -258,7 +275,7 @@ Thời gian; chi phí (p50) & \multicolumn{2}{l|}{38,4 giây; 0,0068 USD mỗi l
 \end{tabularx}
 \end{frame}
 
-\begin{frame}[t]{Kết quả: trợ lý AI hội thoại}
+\begin{frame}[t]{Kết quả đánh giá: trợ lý AI hội thoại}
 \centering
 \small
 \renewcommand{\arraystretch}{1.4}
@@ -281,13 +298,11 @@ Thời gian; chi phí (p50) & 13,7 giây; 0,0046 USD & Tính theo lượt; theo 
 
 \section{Kết luận}
 
-\subsection{Kết quả và giới hạn}
 \begin{frame}{Kết luận}
 \begin{itemize}
-    \item Đã xây dựng luồng hoàn chỉnh: giao bài, nộp bài, chấm tự động và trả kết quả.
-    \item Thử nghiệm bước đầu cho thấy giải pháp khả thi ở quy mô nhỏ; đối chiếu điểm mới thực hiện trên một vài bài thông thường.
-    \item AI hội thoại hoàn thành 155/156 lượt; lời giải thích tạo trước cho giảng viên còn làm lộ giá trị kỳ vọng (2/30 ở lần đầu; 4/30 qua ba lần lặp).
-    \item Cần mở rộng bộ mẫu và kiểm thử tải trước khi kết luận về độ chính xác, độ ổn định và khả năng phục vụ cả lớp.
+    \item Đã xây dựng luồng hoàn chỉnh: giao bài, nộp bài, chấm tự động, trả kết quả
+    \item Khả thi ở quy mô nhỏ: AI hội thoại 155/156 lượt, giải thích 29/30 khớp
+    \item Hướng phát triển: mở rộng bộ mẫu, kiểm thử tải có kiểm soát
 \end{itemize}
 \end{frame}
 

@@ -798,7 +798,12 @@ aux).
 ## Chapter and report conclusions
 
 Each substantive chapter should have a short opening that states its scope and a
-chapter conclusion that summarizes what it established. Before the bibliography,
+chapter conclusion that summarizes what it established. Keep chapter conclusions
+just as brief as the report-level one: one or two general sentences (what was
+deployed and shown to work at small test scale, plus the limits of the data) —
+the user rejected chapter conclusions that re-enumerate the chapter's section
+content or repeat its evaluation numbers; the chapter body already states those.
+Before the bibliography,
 include a separate unnumbered report-level `KẾT LUẬN` with a TOC entry. Keep this
 conclusion high-level: summarize the system/model and main workflows built,
 state whether the small-scale results support feasibility within the tested scope,
@@ -810,3 +815,23 @@ count from the aggregate across repeats (for example, `2/30` once versus `4/30`
 across three attempts); match every summary claim to its detailed table. Keep long
 reports intact unless specific redundant or unsupported material can be identified;
 do not reach a recommended page range by deleting content mechanically.
+
+## No `%` comments in `.tex` sources (mandatory)
+
+The user removes and rejects comments in `report_datn/` and `slide-datn/` `.tex`
+files (they worry about AI leftovers being visible). Do not add `%` comments when
+editing; when a task touches a file, strip existing comments too: delete
+whole-line comments, and on code lines remove the trailing comment from the
+first unescaped `%` to end of line. Skip lines inside `lstlisting`/`verbatim`
+environments. One confirmed exception: `% !TEX program = xelatex` on line 1 of
+`slide-datn/slide.tex` — that magic comment selects the required engine, keep it.
+
+## Unbreakable long tokens overflow the margin (gotcha)
+
+Lists of literal tokens like `\textnormal{\$\{\$FAKER\_NAME\}}` are unbreakable;
+a paragraph full of them ends in `Overfull \hbox` spilling past the margin. For
+those paragraphs wrap the text in `{\sloppy ...\par}`, keep each example list
+short (drop redundant examples rather than forcing breaks), and keep `\verb`
+snippets short enough for one line. After adding any such content, grep the
+build log for `Overfull \\hbox` near the edited file and fix the source, not
+the symptom.

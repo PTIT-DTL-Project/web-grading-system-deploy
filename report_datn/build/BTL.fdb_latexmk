@@ -1,15 +1,14 @@
 # Fdb version 4
-["bibtex build/BTL"] 1797439924.52518 "build/BTL.aux" "build/BTL.bbl" "build/BTL" 1797439953.95829 0
+["bibtex build/BTL"] 1797555638.27114 "build/BTL.aux" "build/BTL.bbl" "build/BTL" 1797555668.05934 0
   "./Danh_sach_tai_lieu_tham_khao.bib" 1797347669.52087 8708 401a28dba8b52ac1752bb178af861e67 ""
   "/usr/share/texmf-dist/bibtex/bst/biblatex/biblatex.bst" 1775415801 65510 9a2a51799b543ff279b8ea2dd91ec499 ""
-  "build/BTL-blx.bib" 1797439952.97211 343 eecd58be191eac03682f8fda492bb690 "pdflatex"
-  "build/BTL.aux" 1797439952.94437 86388 0c21fa206a3a4ba572eaf0798afb57d9 "pdflatex"
+  "build/BTL-blx.bib" 1797555666.88662 343 eecd58be191eac03682f8fda492bb690 "pdflatex"
+  "build/BTL.aux" 1797555666.85962 86388 7d835deaff2095de954eccf09852bfb8 "pdflatex"
   (generated)
   "build/BTL.bbl"
   "build/BTL.blg"
   (rewritten before read)
-["pdflatex"] 1797439924.6773 "/home/duongvct/Documents/workspace/PTIT/web-grading-system-deploy/report_datn/BTL.tex" "build/BTL.pdf" "BTL" 1797439953.95882 0
-  "/home/duongvct/Documents/workspace/PTIT/web-grading-system-deploy/report_datn/BTL.tex" 1797439854.83303 8578 6a954a841ad288e03538257b8305516e ""
+["pdflatex"] 1797555638.67876 "BTL.tex" "build/BTL.pdf" "BTL" 1797555668.05993 0
   "/usr/share/texmf-dist/fonts/enc/dvips/base/8r.enc" 1775415801 4850 80dc9bab7f31fb78a000ccfed0e27cab ""
   "/usr/share/texmf-dist/fonts/enc/dvips/vntex/t5.enc" 1775415801 7824 21ade6c3c7fd67cb4ace8dbc91c53118 ""
   "/usr/share/texmf-dist/fonts/map/fontname/texfonts.map" 1775415801 3524 cb3e574dea2d1052e39280babc910dc8 ""
@@ -305,13 +304,13 @@
   "Hinhve/user-chat-ai-assistant-sequence.jpg" 1795841245.12592 682672 3453e81b8afcf89e821318e4de37e623 ""
   "Hinhve/vp-erd.jpg" 1794962738.77992 1659568 1b82d30019827806cd56be1c220b476f ""
   "Tu_viet_tat.tex" 1797437844.9317 3968 875649f9563c2d1e7a13a74b00445f95 ""
-  "build/BTL.aux" 1797439952.94437 86388 0c21fa206a3a4ba572eaf0798afb57d9 "pdflatex"
-  "build/BTL.bbl" 1797439924.66238 24164 3ac5b93810dcbae8dc1aab99dd4f18a4 "bibtex build/BTL"
-  "build/BTL.lof" 1797439952.97432 10452 784f5a10e210fe19a9ea9c735bf3fef0 "pdflatex"
-  "build/BTL.lot" 1797439952.97432 7217 cf70719d73fb085b3925fe4b85e00dce "pdflatex"
-  "build/BTL.out" 1797439952.96311 34156 b684fd687272148c8d8734d620efae5a "pdflatex"
-  "build/BTL.run.xml" 1797439952.97432 2628 f693dc06f2612c61c0c342c8fb16e6db "pdflatex"
-  "build/BTL.toc" 1797439952.97432 18736 11976e2cf9cbd796fad547e2e1633d5d "pdflatex"
+  "build/BTL.aux" 1797555666.85962 86388 7d835deaff2095de954eccf09852bfb8 "pdflatex"
+  "build/BTL.bbl" 1797555638.51444 24166 26632228a074d9f38b7d6e3373260223 "bibtex build/BTL"
+  "build/BTL.lof" 1797555666.88961 10452 784f5a10e210fe19a9ea9c735bf3fef0 "pdflatex"
+  "build/BTL.lot" 1797555666.88961 7217 cf70719d73fb085b3925fe4b85e00dce "pdflatex"
+  "build/BTL.out" 1797555666.87862 34156 b684fd687272148c8d8734d620efae5a "pdflatex"
+  "build/BTL.run.xml" 1797555666.88961 2628 f693dc06f2612c61c0c342c8fb16e6db "pdflatex"
+  "build/BTL.toc" 1797555666.88961 18736 11976e2cf9cbd796fad547e2e1633d5d "pdflatex"
   (generated)
   "build/BTL-blx.bib"
   "build/BTL.aux"

@@ -1,17 +1,19 @@
 # Fdb version 4
-["xdvipdfmx"] 1796265167.7505 "slide.xdv" "slide.pdf" "slide" 1796265173.47952 0
-  "slide.xdv" 1796265167.54384 630228 ae490abc7c89bf2fb15734bcd96e5148 "xelatex"
+["xdvipdfmx"] 1797605388.58732 "slide.xdv" "slide.pdf" "slide" 1797605392.84401 0
+  "slide.xdv" 1797605388.45914 1370844 f151cf4510c101d00cc43c9bc9ade2a2 "xelatex"
   (generated)
   "slide.pdf"
   (rewritten before read)
-["xelatex"] 1796265154.29387 "slide.tex" "slide.xdv" "slide" 1796265173.45667 0
+["xelatex"] 1797605372.10093 "slide.tex" "slide.xdv" "slide" 1797605392.83781 0
   "/usr/share/texmf-dist/fonts/map/fontname/texfonts.map" 1775415801 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/share/texmf-dist/fonts/tfm/adobe/zapfding/pzdr.tfm" 1775415801 1528 f853c4d1b4e0550255e02831fdc8496f ""
   "/usr/share/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex7.tfm" 1775415801 1004 54797486969f23fa377b128694d548df ""
   "/usr/share/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex8.tfm" 1775415801 988 bdf658c3bfc2d96d3c8b02cfc1c94c20 ""
   "/usr/share/texmf-dist/fonts/tfm/public/amsfonts/symbols/msam10.tfm" 1775415801 916 f87d7c45f9c908e672703b83b72241a3 ""
+  "/usr/share/texmf-dist/fonts/tfm/public/amsfonts/symbols/msam5.tfm" 1775415801 924 9904cf1d39e9767e7a3622f2a125a565 ""
   "/usr/share/texmf-dist/fonts/tfm/public/amsfonts/symbols/msam7.tfm" 1775415801 928 2dc8d444221b7a635bb58038579b861a ""
   "/usr/share/texmf-dist/fonts/tfm/public/amsfonts/symbols/msbm10.tfm" 1775415801 908 2921f8a10601f252058503cc6570e581 ""
+  "/usr/share/texmf-dist/fonts/tfm/public/amsfonts/symbols/msbm5.tfm" 1775415801 940 75ac932a52f80982a9f8ea75d03a34cf ""
   "/usr/share/texmf-dist/fonts/tfm/public/amsfonts/symbols/msbm7.tfm" 1775415801 940 228d6584342e91276bf566bcf9716b83 ""
   "/usr/share/texmf-dist/fonts/tfm/public/cm/cmex10.tfm" 1775415801 992 662f679a0b3d2d53c1b94050fdaa3f50 ""
   "/usr/share/texmf-dist/fonts/tfm/public/cm/cmmi10.tfm" 1775415801 1528 abec98dbc43e172678c11b3b9031252a ""
@@ -157,6 +159,9 @@
   "/usr/share/texmf-dist/tex/latex/hyperref/nameref.sty" 1775415801 11459 697f11f6c439d25d39d2674b99566af4 ""
   "/usr/share/texmf-dist/tex/latex/hyperref/pd1enc.def" 1775415801 14249 b94983bbccc8d5739c16cc91d1fd1c3b ""
   "/usr/share/texmf-dist/tex/latex/hyperref/puenc.def" 1775415801 117118 2e3ba580751de5583beacf2e5fee69a9 ""
+  "/usr/share/texmf-dist/tex/latex/koma-script/scrlfile-hook.sty" 1775415801 11187 bb19b68b7570b0a5839776e49029dfc6 ""
+  "/usr/share/texmf-dist/tex/latex/koma-script/scrlfile.sty" 1775415801 3330 524ef98f49a363d012453fece1f26677 ""
+  "/usr/share/texmf-dist/tex/latex/koma-script/scrlogo.sty" 1775415801 2164 c44cdb4bc4dc3e1eacfb6a8e57830b70 ""
   "/usr/share/texmf-dist/tex/latex/kvoptions/kvoptions.sty" 1775415801 22555 6d8e155cfef6d82c3d5c742fea7c992e ""
   "/usr/share/texmf-dist/tex/latex/kvsetkeys/kvsetkeys.sty" 1775415801 13815 760b0c02f691ea230f5359c4e1de23a7 ""
   "/usr/share/texmf-dist/tex/latex/l3backend/l3backend-xetex.def" 1775415801 32682 e8e9b6eadc6ea167c7d41a9120ebbad7 ""
@@ -173,6 +178,7 @@
   "/usr/share/texmf-dist/tex/latex/polyglossia/polyglossia.sty" 1775415801 62000 2babb4f80ada1520ecfc758ea0423f77 ""
   "/usr/share/texmf-dist/tex/latex/refcount/refcount.sty" 1775415801 9878 9e94e8fa600d95f9c7731bb21dfb67a4 ""
   "/usr/share/texmf-dist/tex/latex/rerunfilecheck/rerunfilecheck.sty" 1775415801 9684 a33a14b82ce60d6e77cb9be689d79ee6 ""
+  "/usr/share/texmf-dist/tex/latex/sansmathaccent/sansmathaccent.sty" 1775415801 4282 5d27280ace1239baaa4a225df16125ff ""
   "/usr/share/texmf-dist/tex/latex/tools/array.sty" 1775415801 15651 9d7c62df82cb29a555c00550babfe364 ""
   "/usr/share/texmf-dist/tex/latex/tools/enumerate.sty" 1775415801 3468 f21ceb3448a22fec45299f924e7fc48b ""
   "/usr/share/texmf-dist/tex/latex/tools/tabularx.sty" 1775415801 7243 a2c17f18e2c9b702b84fad03d5f9c78b ""
@@ -196,12 +202,14 @@
   "pic/executor-service-architecture.png" 1796221040.04859 429123 2471710320340685572ce512986c3bf6 ""
   "pic/gitops-cicd.png" 1796221040.04945 196675 805458308b44af43a9cc6f8474d62c15 ""
   "pic/kien_truc_ai_assistant_service_v2.png" 1796221040.04889 459657 4a6f7e8a9de352aaa048beb70251171d ""
+  "pic/ui-11-tro-ly-ai-xac-nhan.png" 1797522625.57884 169388 a3c49224b2aedef7b3200c8a04b478d1 ""
+  "pic/ui-13-ket-qua-cham-bai.png" 1797522625.58084 208702 785fdc2125ef3025589396c38fade0c5 ""
   "pic/vp-erd.jpg" 1796221040.04576 1659568 1b82d30019827806cd56be1c220b476f ""
-  "slide.aux" 1796265167.54184 5462 fd9f0600298d53002bc7fd7c956b783e "xelatex"
-  "slide.nav" 1796265167.54384 2976 21ec4f972d4835001b14543527337d8a "xelatex"
-  "slide.out" 1796265167.54384 677 04c605958c81ce41e1ed7e035d7a66e7 "xelatex"
-  "slide.tex" 1796265153.97094 6764 a68e9d3406fa5b4b385b16211eb018c8 ""
-  "slide.toc" 1796265167.54384 283 3d908579e08811785c5802629cceece5 "xelatex"
+  "slide.aux" 1797605388.45728 12147 685751c23fdc7515eda55559402ceb5f "xelatex"
+  "slide.nav" 1797605388.45914 6981 dc146bf74e2fe1fd8bed9bd8428c2c06 "xelatex"
+  "slide.out" 1797605388.45914 3250 136e60be3ca1dbc58ff1aac3d3fb3ba8 "xelatex"
+  "slide.tex" 1797605326.40844 12110 9952533eae34e7fc7974ade7168d5692 ""
+  "slide.toc" 1797605388.45914 1229 b9af915a4ac0d3eca6664d0b7c0dd2b4 "xelatex"
   (generated)
   "slide.aux"
   "slide.log"
