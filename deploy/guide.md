@@ -106,6 +106,9 @@ Bạn có muốn tôi viết giúp một script tự động kiểm tra sức kh
 nohup ./cloudflare_tunnel_run.sh > /dev/null 2>&1 &
 ```
 
+```bash
+pgrep -a cloudflared
+```
 
 ## Update .env
 

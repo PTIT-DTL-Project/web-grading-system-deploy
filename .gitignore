@@ -52,3 +52,4 @@ replay_pid*
 **/backup-db/**
 .env.deploy.instabox
 .env.deploy..instabox.old
+deploy/instabox/.env.instabox
