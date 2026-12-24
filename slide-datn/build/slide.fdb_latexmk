@@ -1,14 +1,15 @@
 # Fdb version 4
-["xdvipdfmx"] 1797606220.28858 "build/slide.xdv" "build/slide.pdf" "build/slide" 1797606226.4311 0
-  "build/slide.xdv" 1797606220.06172 1370844 cf174e1c4e5d2a920ed81e4d5fc83c94 "xelatex"
+["xdvipdfmx"] 1798121813.93682 "build/slide.xdv" "build/slide.pdf" "build/slide" 1798121818.69693 0
+  "build/slide.xdv" 1798121813.72662 1831008 6d0433c270041376862a134254b54730 "xelatex"
   (generated)
   "build/slide.pdf"
   (rewritten before read)
-["xelatex"] 1797606199.11541 "slide.tex" "build/slide.xdv" "slide" 1797606226.41957 0
+["xelatex"] 1798121798.11042 "slide.tex" "build/slide.xdv" "slide" 1798121818.69304 0
   "/usr/share/texmf-dist/fonts/map/fontname/texfonts.map" 1775415801 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/share/texmf-dist/fonts/tfm/adobe/zapfding/pzdr.tfm" 1775415801 1528 f853c4d1b4e0550255e02831fdc8496f ""
   "/usr/share/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex7.tfm" 1775415801 1004 54797486969f23fa377b128694d548df ""
   "/usr/share/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex8.tfm" 1775415801 988 bdf658c3bfc2d96d3c8b02cfc1c94c20 ""
+  "/usr/share/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex9.tfm" 1775415801 996 a18840b13b499c08ac2de96a99eda4bc ""
   "/usr/share/texmf-dist/fonts/tfm/public/amsfonts/symbols/msam10.tfm" 1775415801 916 f87d7c45f9c908e672703b83b72241a3 ""
   "/usr/share/texmf-dist/fonts/tfm/public/amsfonts/symbols/msam5.tfm" 1775415801 924 9904cf1d39e9767e7a3622f2a125a565 ""
   "/usr/share/texmf-dist/fonts/tfm/public/amsfonts/symbols/msam7.tfm" 1775415801 928 2dc8d444221b7a635bb58038579b861a ""
@@ -19,12 +20,15 @@
   "/usr/share/texmf-dist/fonts/tfm/public/cm/cmmi10.tfm" 1775415801 1528 abec98dbc43e172678c11b3b9031252a ""
   "/usr/share/texmf-dist/fonts/tfm/public/cm/cmmi6.tfm" 1775415801 1512 f21f83efb36853c0b70002322c1ab3ad ""
   "/usr/share/texmf-dist/fonts/tfm/public/cm/cmmi8.tfm" 1775415801 1520 eccf95517727cb11801f4f1aee3a21b4 ""
+  "/usr/share/texmf-dist/fonts/tfm/public/cm/cmmi9.tfm" 1775415801 1524 d89e2d087a9828407a196f428428ef4a ""
   "/usr/share/texmf-dist/fonts/tfm/public/cm/cmr10.tfm" 1775415801 1296 45809c5a464d5f32c8f98ba97c1bb47f ""
   "/usr/share/texmf-dist/fonts/tfm/public/cm/cmr6.tfm" 1775415801 1300 b62933e007d01cfd073f79b963c01526 ""
   "/usr/share/texmf-dist/fonts/tfm/public/cm/cmr8.tfm" 1775415801 1292 21c1c5bfeaebccffdb478fd231a0997d ""
+  "/usr/share/texmf-dist/fonts/tfm/public/cm/cmr9.tfm" 1775415801 1292 6b21b9c2c7bebb38aa2273f7ca0fb3af ""
   "/usr/share/texmf-dist/fonts/tfm/public/cm/cmsy10.tfm" 1775415801 1124 6c73e740cf17375f03eec0ee63599741 ""
   "/usr/share/texmf-dist/fonts/tfm/public/cm/cmsy6.tfm" 1775415801 1116 933a60c408fc0a863a92debe84b2d294 ""
   "/usr/share/texmf-dist/fonts/tfm/public/cm/cmsy8.tfm" 1775415801 1120 8b7d695260f3cff42e636090a8002094 ""
+  "/usr/share/texmf-dist/fonts/tfm/public/cm/cmsy9.tfm" 1775415801 1116 25a7bf822c58caf309a702ef79f4afbb ""
   "/usr/share/texmf-dist/tex/generic/atbegshi/atbegshi.sty" 1775415801 24708 5584a51a7101caf7e6bbf1fc27d8f7b1 ""
   "/usr/share/texmf-dist/tex/generic/bigintcalc/bigintcalc.sty" 1775415801 40635 c40361e206be584d448876bba8a64a3b ""
   "/usr/share/texmf-dist/tex/generic/bitset/bitset.sty" 1775415801 33961 6b5c75130e435b2bfdb9f480a09a39f9 ""
@@ -193,11 +197,11 @@
   "/usr/share/texmf-dist/tex/latex/xcolor/xcolor.sty" 1775415801 55384 b454dec21c2d9f45ec0b793f0995b992 ""
   "/usr/share/texmf-dist/web2c/texmf.cnf" 1775415801 43569 fd570f2fa160877d211e859f687312ba ""
   "/var/lib/texmf/web2c/xetex/xelatex.fmt" 1793029364 4951053 9c299810ea67fc8f41c89dadac384b08 ""
-  "HKUSTstyle.sty" 1796220270 3454 841b55a0c90b3df9e0ce92b7ee15e139 ""
-  "build/slide.aux" 1797606220.05807 12147 685751c23fdc7515eda55559402ceb5f "xelatex"
-  "build/slide.nav" 1797606220.06172 6981 dc146bf74e2fe1fd8bed9bd8428c2c06 "xelatex"
-  "build/slide.out" 1797606220.06072 3250 136e60be3ca1dbc58ff1aac3d3fb3ba8 "xelatex"
-  "build/slide.toc" 1797606220.06172 1229 b9af915a4ac0d3eca6664d0b7c0dd2b4 "xelatex"
+  "HKUSTstyle.sty" 1798121654.38928 3513 5ba0b82e2c7e84b101aa3b2f0540fd53 ""
+  "build/slide.aux" 1798121813.72462 12973 2ce4362c1f05af26d7312b343c3da539 "xelatex"
+  "build/slide.nav" 1798121813.72662 7392 56f55927ad6f5633f7ebf74830ef62e3 "xelatex"
+  "build/slide.out" 1798121813.72662 3017 82e0e557554d76aa0bf32b594a65fabd "xelatex"
+  "build/slide.toc" 1798121813.72662 1152 ebaeb7dd1aed1093c9eb3fe38560df6b "xelatex"
   "pic/Hinh2_29_class_diagram_system.jpg" 1796221040.04264 660627 38608308549f298b534aad8b4b317e8c ""
   "pic/Hinh2_31_kien_truc_tong_the.png" 1796221040.04779 303464 6d43ed06235a5cd70f149efa4cf6a422 ""
   "pic/Hinh2_6_usecase_tong_quan.jpg" 1796221040.0414 120602 c0cce7f32ffbf6ec2e01df0ee4d098d4 ""
@@ -209,7 +213,7 @@
   "pic/ui-11-tro-ly-ai-xac-nhan.png" 1797522625.57884 169388 a3c49224b2aedef7b3200c8a04b478d1 ""
   "pic/ui-13-ket-qua-cham-bai.png" 1797522625.58084 208702 785fdc2125ef3025589396c38fade0c5 ""
   "pic/vp-erd.jpg" 1796221040.04576 1659568 1b82d30019827806cd56be1c220b476f ""
-  "slide.tex" 1797606147.52242 12135 9c64e6075ab6c0180a334893971c39fb ""
+  "slide.tex" 1798121668.40448 15354 31598e740c7fdfad3590eeb83175471a ""
   (generated)
   "build/slide.aux"
   "build/slide.log"

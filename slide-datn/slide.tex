@@ -64,6 +64,26 @@
     \tableofcontents
 \end{frame}
 
+\begin{frame}[t]{Đóng góp của thành viên}
+\small
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\highlight{Vũ Công Tuấn Dương}
+\begin{itemize}
+\item Chức năng: quản lý lớp học, quản lý bài tập, nộp bài, xem kết quả chấm
+\item Triển khai hệ thống và đánh giá hệ thống phần thời gian chấm bài
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\highlight{Hoàng Văn Khuyến}
+\begin{itemize}
+\item Chức năng: AI giải thích kết quả chấm và AI Agent hỗ trợ người dùng
+\item Đánh giá hệ thống phần dịch vụ trợ lý AI
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
 \section{Đặt vấn đề và giải pháp}
 
 \subsection{Đặt vấn đề}
@@ -315,16 +335,48 @@ Thời gian; chi phí (p50) & 13,7 giây; 0,0046 USD & Tính theo lượt; theo 
 \section{Kết luận}
 
 \begin{frame}{Kết luận}
+\small
 \begin{itemize}
     \item Đã xây dựng luồng hoàn chỉnh: giao bài, nộp bài, chấm tự động, trả kết quả
     \item Khả thi ở quy mô nhỏ: AI hội thoại 155/156 lượt, giải thích 29/30 khớp
     \item Hướng phát triển: mở rộng bộ mẫu, kiểm thử tải có kiểm soát
 \end{itemize}
+\vspace{0.25cm}
+\highlight{Hạn chế chính}
+\begin{itemize}
+    \item Chạy 1 node, 2 executor; hàng đợi chấm nằm trong bộ nhớ Pod.
+    \item Chấm bằng Docker privileged; chưa kiểm thử tải lớp lớn.
+    \item Gửi kết quả thất bại cả ba lần thì có thể mất bản ghi; chưa xử lý job RUNNING treo.
+    \item Bảo mật chưa ở mức vận hành thật: internal ingress còn mở, Keycloak chạy chế độ dev.
+\end{itemize}
+\end{frame}
+
+\begin{frame}[t]{Hướng phát triển}
+\footnotesize
+\vspace{0.1cm}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\highlight{Hiệu năng và ổn định}\par
+\begin{itemize}
+\item Chấm nhiều bài hơn: hàng đợi lưu ở cơ sở dữ liệu, tự tăng bản sao khi đông bài chờ.
+\item Không mất kết quả: hoàn thiện saga kèm outbox/lease để ghi kết quả ít nhất một lần và chấm lại bài kẹt khi Pod chết.
+\item Giảm thời gian chờ: đo thời gian dựng môi trường chấm, lưu sẵn image trên node.
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\highlight{Vận hành và kiểm thử}\par
+\begin{itemize}
+\item Bảo mật: giới hạn truy cập nội bộ, quản lý secret tập trung.
+\item Quan sát: cảnh báo tự động, gom log tập trung.
+\item Kiểm thử: chạy tải lớp lớn, thử dừng Pod, sao lưu/phục hồi, đánh giá AI rộng hơn.
+\end{itemize}
+\end{column}
+\end{columns}
 \end{frame}
 
 \begin{frame}[plain]
 \centering
-{\Large Cảm ơn thầy cô và các bạn!}
+{\Large Cảm ơn thầy cô đã lắng nghe!}
 \end{frame}
 
 \begin{frame}
