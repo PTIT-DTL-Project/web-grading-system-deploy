@@ -87,18 +87,22 @@ do_off() {
         return 0
     fi
 
-    info "Suspending ArgoCD automated sync for $app..."
-    mkdir -p "$STATE_DIR"
-    state_file="$STATE_DIR/$svc.json"
-    automated=$(kubectl get application "$app" -n "$ARGOCD_NS" \
-        -o jsonpath='{.spec.syncPolicy.automated}' 2>/dev/null) || automated=""
-    if [[ -n "$automated" && "$automated" != "null" ]]; then
-        echo "$automated" > "$state_file"
+    if [[ "$(automated_sync "$svc")" != "suspended" ]]; then
+        info "Suspending ArgoCD automated sync for $app..."
+        mkdir -p "$STATE_DIR"
+        state_file="$STATE_DIR/$svc.json"
+        automated=$(kubectl get application "$app" -n "$ARGOCD_NS" \
+            -o jsonpath='{.spec.syncPolicy.automated}' 2>/dev/null) || automated=""
+        if [[ -n "$automated" && "$automated" != "null" ]]; then
+            echo "$automated" > "$state_file"
+        fi
+        kubectl patch application "$app" -n "$ARGOCD_NS" --type=json \
+            -p='[{"op":"remove","path":"/spec/syncPolicy/automated"}]' &>/dev/null \
+            || die "failed to suspend ArgoCD sync for $app"
+        ok "ArgoCD sync suspended for $app"
+    else
+        info "ArgoCD sync already suspended for $app"
     fi
-    kubectl patch application "$app" -n "$ARGOCD_NS" --type=json \
-        -p='[{"op":"remove","path":"/spec/syncPolicy/automated"}]' &>/dev/null \
-        || die "failed to suspend ArgoCD sync for $app"
-    ok "ArgoCD sync suspended for $app"
 
     info "Scaling $deploy to 0..."
     kubectl scale "deployment/$deploy" -n "$NAMESPACE" --replicas=0
@@ -118,21 +122,7 @@ do_on() {
         target_replicas=2
     fi
 
-    if [[ "$target_replicas" -gt 1 ]]; then
-        info "Suspending ArgoCD automated sync for $app..."
-        mkdir -p "$STATE_DIR"
-        state_file="$STATE_DIR/$svc.json"
-        automated=$(kubectl get application "$app" -n "$ARGOCD_NS" \
-            -o jsonpath='{.spec.syncPolicy.automated}' 2>/dev/null) || automated=""
-        if [[ -n "$automated" && "$automated" != "null" ]]; then
-            echo "$automated" > "$state_file"
-        fi
-        kubectl patch application "$app" -n "$ARGOCD_NS" --type=json \
-            -p='[{"op":"remove","path":"/spec/syncPolicy/automated"}]' &>/dev/null \
-            || die "failed to suspend ArgoCD sync for $app"
-        ok "ArgoCD sync suspended for $app"
-        echo "$target_replicas" > "$STATE_DIR/$svc.replicas"
-    else
+    if [[ "$target_replicas" -eq 2 ]]; then
         info "Restoring ArgoCD automated sync for $app..."
         state_file="$STATE_DIR/$svc.json"
         if [[ -f "$state_file" ]]; then
@@ -145,16 +135,35 @@ do_on() {
             || die "failed to restore ArgoCD sync for $app"
         rm -f "$state_file"
         rm -f "$STATE_DIR/$svc.replicas"
+    else
+        if [[ "$(automated_sync "$svc")" != "suspended" ]]; then
+            info "Suspending ArgoCD automated sync for $app..."
+            mkdir -p "$STATE_DIR"
+            state_file="$STATE_DIR/$svc.json"
+            automated=$(kubectl get application "$app" -n "$ARGOCD_NS" \
+                -o jsonpath='{.spec.syncPolicy.automated}' 2>/dev/null) || automated=""
+            if [[ -n "$automated" && "$automated" != "null" ]]; then
+                echo "$automated" > "$state_file"
+            fi
+            kubectl patch application "$app" -n "$ARGOCD_NS" --type=json \
+                -p='[{"op":"remove","path":"/spec/syncPolicy/automated"}]' &>/dev/null \
+                || die "failed to suspend ArgoCD sync for $app"
+            ok "ArgoCD sync suspended for $app"
+        else
+            info "ArgoCD sync already suspended for $app"
+        fi
+        mkdir -p "$STATE_DIR"
+        echo "$target_replicas" > "$STATE_DIR/$svc.replicas"
     fi
 
     info "Scaling $deploy to $target_replicas..."
     kubectl scale "deployment/$deploy" -n "$NAMESPACE" --replicas="$target_replicas"
     ok "$svc is ON (replicas=$target_replicas"
 
-    if [[ "$target_replicas" -gt 1 ]]; then
-        echo -e "${YELLOW}⚠ ArgoCD sync suspended — Helm values-stg.yaml replicaCount=${target_replicas} to match, or this reverts on next sync.${NC}"
-    else
+    if [[ "$target_replicas" -eq 2 ]]; then
         ok "ArgoCD sync restored for $app"
+    else
+        echo -e "${YELLOW}⚠ ArgoCD sync suspended — Helm values-stg.yaml replicaCount=${target_replicas} to match, or this reverts on next sync.${NC}"
     fi
 
     info "Waiting for rollout..."
